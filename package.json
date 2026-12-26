@@ -1,0 +1,126 @@
+{
+  "name": "shire-reckoning",
+  "version": "5.0.7",
+  "homepage": "https://psarando.github.io/shire-reckoning",
+  "source": "src/lib.js",
+  "main": "lib/TolkienCalendars.js",
+  "types": "lib/lib.d.ts",
+  "keywords": [
+    "calendar",
+    "date",
+    "Tolkien",
+    "Shire",
+    "Rivendell",
+    "Imladris",
+    "Gondor",
+    "Numenor",
+    "lord-of-the-rings",
+    "middle-earth"
+  ],
+  "license": "EPL-1.0",
+  "files": [
+    "lib",
+    "src/lib.js",
+    "src/ui",
+    "src/ShireReckoning.ts",
+    "src/RivendellReckoning.ts",
+    "src/GondorReckoning.ts",
+    "src/Utils.ts",
+    "README.md",
+    "Middle-earth-simulation.md",
+    "Rivendell_Drift.md",
+    "Kings_Reckoning_Rules_and_Deficit.md",
+    "CHANGELOG.md"
+  ],
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/preset-env": "^7.29.7",
+    "@babel/preset-react": "^7.29.7",
+    "@babel/preset-typescript": "^7.29.7",
+    "@btmills/prettier": "^2.8.8",
+    "@storybook/addon-storysource": "^7.6.24",
+    "@storybook/addons": "^7.6.17",
+    "@storybook/react": "^7.6.24",
+    "@storybook/react-webpack5": "^7.6.24",
+    "@storybook/theming": "^7.6.24",
+    "@tsconfig/recommended": "^1.0.3",
+    "@types/react": "^18.2.34",
+    "@types/react-dom": "^18.2.14",
+    "autoprefixer": "^10.4.16",
+    "chromatic": "^7.6.0",
+    "css-minimizer-webpack-plugin": "^8.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "mini-css-extract-plugin": "^2.7.6",
+    "postcss-loader": "^7.3.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "storybook": "^7.6.24",
+    "ts-jest": "^29.4.6",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.2.2",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.6",
+    "react-dom": ">=16.8.6"
+  },
+  "scripts": {
+    "build:aglarond": "webpack --mode=production --node-env=production --config webpack.aglarond.config.js && python execution/package_aglarond_distribution.py build/aglarond",
+    "preview:aglarond": "python execution/serve_prototype.py",
+    "test:aglarond": "jest --runInBand src/aglarond/__tests__",
+    "start": "npm run storybook",
+    "storybook": "storybook dev -p 9009",
+    "build-storybook": "storybook build --output-dir build/examples",
+    "build-app": "webpack --mode=production --node-env=production --config webpack.app.config.js",
+    "build": "webpack --mode=production --node-env=production",
+    "test": "jest",
+    "test-watch": "jest --watch",
+    "prettier": "prettier --write '{src/**/,.storybook/,}*.{js,ts}'"
+  },
+  "babel": {
+    "presets": [
+      "@babel/preset-env",
+      "@babel/preset-react",
+      "@babel/preset-typescript"
+    ]
+  },
+  "postcss": {
+    "plugins": [
+      "autoprefixer"
+    ]
+  },
+  "eslintConfig": {
+    "extends": "react-app"
+  },
+  "jest": {
+    "moduleDirectories": [
+      "node_modules",
+      "src"
+    ],
+    "moduleNameMapper": {
+      "\\.(css|less)$": "<rootDir>/src/__mocks__/styleMock.js"
+    },
+    "transform": {
+      "\\.tsx?$": "ts-jest",
+      "\\.jsx?$": "babel-jest"
+    }
+  },
+  "prettier": {
+    "tabWidth": 4,
+    "trailingComma": "es5"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

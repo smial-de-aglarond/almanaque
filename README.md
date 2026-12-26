@@ -1,0 +1,32 @@
+# Almanaque de Aglarond · Calendarios de la Tierra Media
+
+Versión 1.0 beta de una guía y herramienta de consulta en español para explorar los calendarios descritos por J. R. R. Tolkien. La edición combina el motor de cálculo de Shire Reckoning con una presentación y un contenido editorial preparados para lectores de México y Latinoamérica.
+
+**Adaptación y coordinación editorial: Ororumer · Smial de Aglarond, Sociedad Tolkiendili de México, A.C.**
+
+El motor de cálculo fue creado por [Paul Sarando](https://github.com/psarando). Consulta los [avisos de procedencia y licencias](THIRD-PARTY-NOTICES.md), el [código fuente original](https://github.com/psarando/shire-reckoning) y el [texto EPL-1.0](licenses/EPL-1.0.html).
+
+## Ejecutar en local
+
+Requisitos: Node.js 22 o una versión compatible con el proyecto, npm y Python 3.12 o posterior.
+
+    npm ci
+    npm exec -- tsc --noEmit
+    npm test -- --runInBand
+    npm run build:aglarond
+
+El sitio se genera en build/aglarond/. Para servirlo localmente:
+
+    python execution/serve_prototype.py --port 8797 --directory build/aglarond
+
+Abre http://127.0.0.1:8797/. La compilación incluye el sitio, el Taller, los avisos, la licencia EPL-1.0 y aglarond-source.zip, una copia del código fuente público con los recursos necesarios para reproducir el build.
+
+## GitHub Actions
+
+.github/workflows/pages.yml se ejecuta manualmente. Con publish: false (valor predeterminado), instala dependencias, verifica TypeScript, ejecuta Jest, compila y carga un artefacto de revisión. El trabajo que despliega GitHub Pages solo se ejecuta si se selecciona expresamente publish: true. La versión beta conserva noindex,nofollow; este repositorio no debe publicarse mediante Pages mientras esa condición permanezca.
+
+## Licencias y recursos
+
+El código reutilizado conserva sus avisos y condiciones EPL-1.0. Los emblemas, textos editoriales, iconos e infografías tienen los avisos específicos descritos en THIRD-PARTY-NOTICES.md; su inclusión no los coloca bajo una licencia abierta general.
+
+No se incluyeron en el archivo fuente público los PNG originales de alta resolución de los emblemas, credenciales, archivos de trabajo ni historiales locales. El repositorio conserva las dependencias fijadas en package-lock.json y el workflow necesario para revisar la compilación.

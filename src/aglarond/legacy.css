@@ -1,0 +1,203 @@
+.workshop-shell {
+    margin: 0;
+    color: #e6f1f7;
+    background: #091e30;
+}
+.workshop-header {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0 auto;
+    padding: 26px clamp(20px, 4vw, 58px);
+    border-bottom: 1px solid #32536b;
+    background: linear-gradient(135deg, #0b2539, #12374f 60%, #0b2539);
+    line-height: 1.7;
+}
+.workshop-header h1 {
+    font: 36px Georgia, serif;
+    margin: 20px 0 12px;
+}
+.workshop-header a {
+    color: #79d7ed;
+    text-underline-offset: 4px;
+}
+.workshop-header p {
+    max-width: 900px;
+    font-size: 13px;
+}
+.workshop-header label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+    max-width: 620px;
+}
+.workshop-header select {
+    font: 14px "Segoe UI", sans-serif;
+    padding: 12px;
+    border: 1px solid #91afc0;
+    border-radius: 3px;
+    background: #102d43;
+    color: #e6f1f7;
+}
+.workshop-header .workshop-credit {
+    font-size: 11px;
+}
+.workshop-explanation {
+    max-width: 850px;
+    margin-top: 15px;
+    padding: 13px 16px;
+    border-left: 3px solid #45b6d6;
+    background: #0e2a40;
+}
+.workshop-explanation strong {
+    color: #fff;
+}
+.workshop-explanation p {
+    margin: 4px 0 0;
+}
+.workshop-header a:focus-visible,
+.workshop-header select:focus-visible {
+    outline: 3px solid #45b6d6;
+    outline-offset: 3px;
+}
+.workshop-notice {
+    border-left: 3px solid #456f8c;
+    padding: 12px 18px;
+    background: #153c54;
+}
+.workshop-canvas {
+    padding: clamp(16px, 3vw, 34px);
+    overflow: auto;
+    max-width: 100%;
+    background: #0b2233;
+    color: #e6f1f7;
+    min-height: 65vh;
+}
+.workshop-canvas > table {
+    margin: 0 !important;
+}
+.workshop-canvas .gregorian-display {
+    font-size: 0.65rem;
+}
+.workshop-canvas select,
+.workshop-canvas button,
+.workshop-canvas input {
+    font-size: 14px;
+}
+.workshop-canvas textarea {
+    max-width: calc(100vw - 90px);
+    font-size: 12px;
+}
+.workshop-canvas button:focus-visible,
+.workshop-canvas select:focus-visible,
+.workshop-canvas input:focus-visible {
+    outline: 3px solid #54c9e8;
+    outline-offset: 3px;
+}
+.workshop-shell.embedded .workshop-header { border-top: 0; }
+.workshop-shell.embedded .workshop-header > .eyebrow { display: block; }
+.workshop-shell.embedded .workshop-canvas { border-top: 1px solid #32536b; }
+.workshop-shell.historical-focused.embedded .workshop-header { padding-top: 12px; padding-bottom: 12px; }
+.workshop-shell.historical-focused.embedded .workshop-header h1 { margin: 2px 0 8px; font-size: 24px; }
+.workshop-shell.historical-focused.embedded .workshop-header > p:not(.workshop-credit),
+.workshop-shell.historical-focused.embedded .workshop-explanation { display: none; }
+.workshop-shell.historical-focused.embedded .workshop-header label { max-width: 480px; font-size: 11px; }
+.workshop-shell.historical-focused.embedded .workshop-header select { padding: 8px 10px; }
+.workshop-shell.historical-focused.embedded .workshop-credit { margin: 5px 0 0; }
+
+/* Las demostraciones conservan sus componentes y cálculos; esta capa solo
+   presenta sus controles, cuadrículas y tablas con la identidad del Almanaque. */
+.workshop-return { display: inline-block; margin-bottom: 10px; font-weight: 650; }
+.workshop-tool-title { display: flex; align-items: center; gap: 12px; }
+.workshop-tool-title .calendar-system-icon { flex: none; width: 34px; height: 34px; color: #79d7ed; }
+.workshop-tool-icons { display: grid; grid-template-columns: repeat(3, 12px); grid-template-rows: repeat(2, 12px); gap: 1px; align-content: center; justify-content: center; flex: 0 0 34px; width: 34px; height: 34px; color: #79d7ed; }
+.workshop-tool-icons .calendar-system-icon { width: 12px; height: 12px; }
+.workshop-tool-title strong { font: 23px Georgia, serif; line-height: 1.2; }
+.workshop-example-frame { max-width: 100%; color: #e6f1f7; line-height: 1.5; }
+.workshop-example-frame a { color: #82dcf0; text-underline-offset: 3px; }
+.workshop-example-frame > p { max-width: 84ch; margin: 0 auto 18px; }
+.workshop-example-frame > table { display: block; width: 100%; max-width: 100%; border: 0; border-spacing: 0; }
+.workshop-example-frame > table > tbody { display: block; }
+.workshop-example-frame > table > tbody > tr { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,28rem),1fr)); gap: 18px; align-items: start; margin: 0 0 18px; }
+.workshop-example-frame > table > tbody > tr > td,
+.workshop-example-frame > table > tbody > tr > th { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 16px !important; border: 1px solid #32536b !important; background: #102d43; border-radius: 4px; box-shadow: 0 12px 36px #020c1640; overflow-x: auto; }
+.workshop-example-frame > table > tbody > tr > td[colspan],
+.workshop-example-frame > table > tbody > tr > td[colSpan] { grid-column: 1 / -1; }
+.workshop-example-frame .shire-calendar,
+.workshop-example-frame .rivendell-calendar,
+.workshop-example-frame .gondor-calendar { box-sizing: border-box; width: min(100%, 35rem); max-width: 100%; margin: 0 auto; table-layout: fixed; border: 1px solid #456c83; border-spacing: 0; background: #102d43; color: #e6f1f7; }
+.workshop-example-frame .rivendell-calendar-vertical-weeks { width: 70rem; max-width: none; }
+.workshop-example-frame .shire-calendar caption,
+.workshop-example-frame .rivendell-calendar caption,
+.workshop-example-frame .gondor-calendar caption { box-sizing: border-box; padding: 10px 12px; border: 1px solid #456c83; border-bottom: 0; background: #153c54; color: #e6f1f7; font: 20px Georgia,serif; text-align: left; }
+.workshop-example-frame .shire-calendar td,
+.workshop-example-frame .shire-calendar th,
+.workshop-example-frame .rivendell-calendar td,
+.workshop-example-frame .rivendell-calendar th,
+.workshop-example-frame .gondor-calendar td,
+.workshop-example-frame .gondor-calendar th { box-sizing: border-box; width: auto; min-width: 0; height: 3.7rem; padding: 3px; border: 1px solid #32536b; color: #e6f1f7; overflow-wrap: anywhere; }
+.workshop-example-frame .shire-calendar th[scope="row"],
+.workshop-example-frame .rivendell-calendar th[scope="row"],
+.workshop-example-frame .gondor-calendar th[scope="row"],
+.workshop-example-frame .weekday-header { background: #12344b; color: #b9d9e8; }
+.workshop-example-frame .shire-calendar .gregorian-display,
+.workshop-example-frame .rivendell-calendar .gregorian-display,
+.workshop-example-frame .gondor-calendar .gregorian-display { color: #b9d9e8; font-size: .64rem; }
+.workshop-example-frame .shire-calendar .highlight,
+.workshop-example-frame .rivendell-calendar .highlight,
+.workshop-example-frame .gondor-calendar .highlight { background: #1a627e !important; box-shadow: inset 0 0 0 2px #a7ecfa; color: #fff; }
+.workshop-example-frame .shire-calendar .holiday,
+.workshop-example-frame .rivendell-calendar .holiday,
+.workshop-example-frame .gondor-calendar .holiday { background: #214d62; color: #ffe4a4; }
+.workshop-example-frame .afteryule, .workshop-example-frame .solmath,
+.workshop-example-frame .foreyule, .workshop-example-frame .winter,
+.workshop-example-frame .stirring { background: #173f59; color: #e6f1f7; }
+.workshop-example-frame .rethe, .workshop-example-frame .astron,
+.workshop-example-frame .thrimidge, .workshop-example-frame .spring,
+.workshop-example-frame .summer { background: #1b4d57; color: #e6f1f7; }
+.workshop-example-frame .forelithe, .workshop-example-frame .afterlithe,
+.workshop-example-frame .wedmath, .workshop-example-frame .halimath,
+.workshop-example-frame .winterfilth, .workshop-example-frame .blotmath,
+.workshop-example-frame .autumn, .workshop-example-frame .fading { background: #244858; color: #e6f1f7; }
+.workshop-example-frame select,
+.workshop-example-frame input,
+.workshop-example-frame textarea,
+.workshop-example-frame button { box-sizing: border-box; max-width: 100%; min-height: 36px; border: 1px solid #63869b; border-radius: 4px; background: #0d2a3e; color: #e6f1f7; font: inherit; }
+.workshop-example-frame select { width: auto; min-width: 9rem; padding: 6px 9px; text-overflow: ellipsis; }
+.workshop-example-frame .gregorian-month-picker,
+.workshop-example-frame .simulated-shire-month-picker { min-width: 11rem; width: max-content; max-width: 100%; }
+.workshop-example-frame button { padding: 6px 12px; cursor: pointer; }
+.workshop-example-frame button:hover { background: #1a536b; border-color: #79d7ed; }
+.workshop-example-frame input { padding: 6px 8px; }
+.workshop-example-frame textarea { display: block; width: 100%; min-width: 0; min-height: 20rem; padding: 12px; font: 12px/1.5 Consolas,monospace; resize: vertical; }
+.workshop-example-frame .gregorian-date-picker,
+.workshop-example-frame .month-picker { max-width: 100%; margin: 0; padding: 0; border-spacing: 8px; }
+.workshop-example-frame .gregorian-date-picker th,
+.workshop-example-frame .month-picker td { width: auto; height: auto; border: 0; background: transparent; color: #e6f1f7; }
+.workshop-example-frame .aglarond-data-table { display: block; max-width: 100%; margin: 20px 0; overflow-x: auto; border: 1px solid #32536b; border-collapse: collapse; background: #102d43; color: #e6f1f7; font: 13px/1.5 "Segoe UI",Arial,sans-serif; }
+.workshop-example-frame .aglarond-data-table th,
+.workshop-example-frame .aglarond-data-table td { min-width: 4.5rem; padding: 8px 10px; border: 1px solid #32536b; white-space: nowrap; text-align: left; }
+.workshop-example-frame .aglarond-data-table th { position: sticky; left: 0; background: #153c54; color: #a5e4f3; }
+.workshop-example-frame .aglarond-data-table tr:nth-child(even) td { background: #0d293d; }
+.workshop-example-frame .aglarond-data-table tr:hover td { background: #17445d; }
+.workshop-example-frame :focus-visible { outline: 3px solid #79d7ed; outline-offset: 2px; }
+@media (max-width: 600px) {
+    .workshop-header {
+        padding: 20px;
+    }
+    .workshop-header h1 {
+        font-size: 29px;
+    }
+    .workshop-canvas {
+        padding: 16px;
+    }
+    .workshop-header select {
+        width: 100%;
+    }
+    .workshop-example-frame > table > tbody > tr { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .workshop-example-frame > table > tbody > tr > td,
+    .workshop-example-frame > table > tbody > tr > th { padding: 9px !important; }
+    .workshop-example-frame .shire-calendar td,
+    .workshop-example-frame .shire-calendar th { height: 2.9rem; padding: 2px; font-size: .7rem; }
+    .workshop-example-frame .shire-calendar caption { font-size: 16px; }
+    .workshop-example-frame .gregorian-date-picker { display: block; overflow-x: auto; }
+}

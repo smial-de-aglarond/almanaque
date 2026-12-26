@@ -1,0 +1,23 @@
+# dependencies
+node_modules
+
+# testing
+coverage
+build-storybook.log
+
+# production
+build
+
+# dist
+lib
+shire-reckoning-*.tgz
+
+# misc
+.DS_Store
+.idea
+.vscode
+.module-cache
+.env
+npm-debug.log
+_site
+_config.dev.yml

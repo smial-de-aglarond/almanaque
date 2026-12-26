@@ -1,0 +1,19 @@
+.anchors-demo { margin: 24px 0; padding: clamp(14px, 3vw, 24px); border: 1px solid rgba(123, 202, 225, .34); border-radius: 14px; background: #102d43; color: #e6f1f7; }
+.anchors-demo-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; align-items: end; }
+.anchors-demo-controls label { display: block; font-weight: 700; }
+.anchors-demo-controls output { color: #e8cc8a; }
+.anchors-demo-controls input[type="range"] { display: block; width: 100%; min-height: 30px; margin: 8px 0; accent-color: #79d7ed; }
+.anchors-demo-controls p { margin: 0; color: #b9ccda; font-size: .9rem; }
+.anchors-demo-controls button { min-height: 43px; width: fit-content; padding: 9px 14px; border: 1px solid #79d7ed; border-radius: 8px; background: #173f56; color: #e6f1f7; font: inherit; cursor: pointer; }
+.anchors-demo :is(button, input):focus-visible { outline: 3px solid #e8cc8a; outline-offset: 3px; }
+.anchors-demo-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; margin: 18px 0; }
+.anchors-demo-model { min-width: 0; padding: 12px; border: 1px solid rgba(123, 202, 225, .28); border-radius: 10px; background: #12344b; }
+.anchors-demo-model h3 { margin: 0 0 11px; color: #e6f1f7; font-size: 1.06rem; }
+.anchors-demo-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.anchors-demo-strip > div { min-width: 0; padding: 9px 4px; border: 1px solid rgba(123, 202, 225, .24); border-radius: 7px; background: #173f56; text-align: center; overflow-wrap: anywhere; }
+.anchors-demo-strip > .is-active { border-color: #79d7ed; background: #1b4558; }
+.anchors-demo-strip span, .anchors-demo-strip strong { display: block; }
+.anchors-demo-strip span { color: #b9ccda; font-size: clamp(.73rem, 2.5vw, .92rem); }
+.anchors-demo-strip strong { color: #e8cc8a; font-size: clamp(.94rem, 3vw, 1.2rem); }
+.anchors-demo-result { margin: 14px 0 0; padding: 8px 0 8px 14px; border-left: 3px solid #79d7ed; color: #e6f1f7; }
+.anchors-demo-note { margin: 10px 0 0; color: #b9ccda; font-size: .88rem; }

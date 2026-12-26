@@ -1,0 +1,39 @@
+# Instalación, compilación y restauración
+
+Este documento reúne los pasos públicos para reproducir la versión 1.0 beta del Almanaque de Aglarond. La beta conserva noindex,nofollow en sus dos documentos HTML. El workflow solo se activa manualmente y tiene publish: false como valor predeterminado.
+
+## Requisitos
+
+- Node.js 22 y npm.
+- Python 3.12 o posterior.
+
+## Instalar y validar
+
+Desde la raíz del repositorio:
+
+    npm ci
+    npm exec -- tsc --noEmit
+    npm test -- --runInBand
+    npm run build:aglarond
+
+Webpack genera el sitio en build/aglarond/. El paquete incluye el Almanaque y el Taller, recursos con rutas relativas, favicons, los avisos de terceros, el texto EPL-1.0 y un ZIP fuente reproducible. Para servirlo:
+
+    python execution/serve_prototype.py --port 8797 --directory build/aglarond
+
+Abre http://127.0.0.1:8797/. Las rutas de recursos y los enlaces son relativos para admitir la raíz de un dominio y un subdirectorio de proyecto.
+
+## Revisión mediante GitHub Actions
+
+El workflow .github/workflows/pages.yml requiere ejecución manual. La opción publish: false instala con npm ci, verifica TypeScript, corre Jest, compila el sitio y conserva el resultado como artefacto de revisión. No se configura un disparador de publicación al hacer push.
+
+El job de despliegue solo se ejecuta al elegir publish: true. Para esta beta, mantén publish: false y noindex,nofollow. No habilites GitHub Pages ni retires esos metadatos como parte de la revisión del código.
+
+## Restaurar una versión
+
+Conserva el ZIP fuente, la compilación y sus sumas SHA-256 bajo una etiqueta de versión claramente identificada. Para reconstruir, extrae el ZIP fuente en una carpeta limpia y ejecuta los comandos de instalación y compilación anteriores. Para volver a una revisión de Git, selecciona el commit o tag que se haya guardado como candidato. Un despliegue de una revisión anterior requiere autorización independiente y el workflow con publish: true.
+
+## Atribución
+
+**Adaptación y coordinación editorial: Ororumer · Smial de Aglarond, Sociedad Tolkiendili de México, A.C.**
+
+El motor de cálculo fue creado por Paul Sarando. Revisa [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) para los créditos, la procedencia de los recursos y las condiciones aplicables.

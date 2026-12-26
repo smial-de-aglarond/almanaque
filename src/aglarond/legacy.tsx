@@ -1,0 +1,429 @@
+/**
+ * Galería local: integra sin modificar los componentes y ejemplos de Paul Sarando.
+ * Código original y ejemplos: Copyright (C) Paul Sarando, EPL-1.0.
+ */
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import { CalendarIcon, CalendarPanel } from "./CalendarPresentation";
+import { Names, System, civilDate, defaults, systems } from "./calendar";
+import { ExercisePreset, presetDate, workshopRoute } from "./exercisePresets";
+import "./legacy.css";
+
+type HistoricalEvent = NonNullable<ExercisePreset["event"]>;
+const historicalEventDates: Record<Exclude<HistoricalEvent, "rethe-24">, string> = {
+    "elf-new-year": "III 3019 Astron 6",
+    "rethe-8": "III 3019 Rethe 8",
+};
+
+function loadHistoricalExample(defaultModel: number, defaultEvent?: Exclude<HistoricalEvent, "rethe-24">) {
+    return () => Promise.all([
+        import("../examples/simulation/TolkienCalendars"),
+        import("../examples/simulation/DatesOfInterest"),
+    ]).then(([simulation, chronology]) => ({
+        default: ({ preset }: { preset?: ExercisePreset }) => {
+            const calendarRules = preset?.calendarRules ?? defaultModel;
+            const event = preset?.event ?? defaultEvent;
+            const eventDate = event === "rethe-24" ? "III 3019 Rethe 25" : event && historicalEventDates[event];
+            const eventIndex = eventDate
+                ? chronology.DatesOfInterest.findIndex((item) => item.displayDate === eventDate)
+                : -1;
+            if (eventDate && eventIndex < 0) throw new Error(`No se encontró la fecha interna ${eventDate}`);
+            let date: Date | undefined;
+            if (event === "rethe-24") {
+                const start = chronology.SyncAges[calendarRules]?.startDates;
+                if (!start) throw new Error("Modelo histórico no disponible");
+                date = chronology.adjustDateForCurrentEvent(new Date(2021, 0, 1), eventIndex, start.shire, start.rivendell);
+                date = new Date(date);
+                date.setDate(date.getDate() - 1);
+            }
+            return <simulation.SimulatedTolkienCalendars
+                calendarRules={calendarRules}
+                selectedEvent={event === "rethe-24" ? -1 : eventIndex}
+                date={date}
+                exactDate={event === "rethe-24"}
+                exactInternalDate={event === "rethe-24" ? "III 3019 Rethe 24" : undefined}
+                timeOfDay={preset?.timeOfDay}
+            />;
+        },
+    }));
+}
+
+function ShireYearExercise({ date, Original }: { date?: Date; Original: React.ComponentType<{ date?: Date }> }) {
+    const [selected, setSelected] = useState(date || new Date());
+    const [focus, setFocus] = useState(date || new Date());
+    const [traditional, setTraditional] = useState(false);
+    const [names, setNames] = useState<Names>("es");
+    const options = { ...defaults(), traditional };
+    const onSelect = (next: Date) => { setSelected(next); setFocus(next); };
+    return <section className="historical-workbench" aria-label="Ejercicio anual de la Comarca">
+        <div className="historical-controls">
+            <label>Año gregoriano de referencia<input type="number" min="1" max="9999" value={selected.getFullYear()} onChange={(event) => {
+                const year = Number(event.target.value);
+                if (!Number.isInteger(year) || year < 1 || year > 9999) return;
+                const next = new Date(year, selected.getMonth(), selected.getDate());
+                onSelect(next);
+            }}/></label>
+            <label>Regla de años bisiestos<select value={traditional ? "traditional" : "modern"} onChange={(event) => setTraditional(event.target.value === "traditional")}><option value="modern">Regla gregoriana para consultas modernas</option><option value="traditional">Regla tradicional del Cómputo de la Comarca</option></select></label>
+            <label>Nombres de meses y días<select value={names} onChange={(event) => setNames(event.target.value as Names)}><option value="es">Español de la interfaz</option><option value="original">Nombres hobbits de la Comarca</option><option value="bree">Nombres de Bree</option></select></label>
+        </div>
+        <p>Fecha consultada: <strong>{civilDate(selected)}</strong>. Cambiar la regla modifica los años intercalados; conserva el mismo punto de referencia civil.</p>
+        <CalendarPanel system="shire" focus={focus} date={selected} options={options} names={names} onFocus={setFocus} onSelect={onSelect} initialYearView />
+        <details className="historical-advanced"><summary>Ver la comparación anual original de las tres nomenclaturas</summary><Original key={selected.toDateString()} date={selected}/></details>
+    </section>;
+}
+
+const samples = [
+    {
+        id: "comparador",
+        name: "Todos los calendarios · sincronización",
+        load: () =>
+            import("../examples/TolkienCalendars").then((m) => ({
+                default: m.TolkienCalendarsExample,
+            })),
+    },
+    {
+        id: "simulacion",
+        name: "Simulación histórica · todas las opciones",
+        load: loadHistoricalExample(2),
+    },
+    {
+        id: "nuevo-elfico",
+        name: "Año Nuevo élfico · T.E. 3019",
+        load: loadHistoricalExample(0, "elf-new-year"),
+    },
+    {
+        id: "luna-1941",
+        name: "Simulación lunar · 1941–42",
+        load: loadHistoricalExample(4, "rethe-8"),
+    },
+    {
+        id: "luna-2017",
+        name: "Simulación lunar · 2017–18",
+        load: loadHistoricalExample(3, "rethe-8"),
+    },
+    {
+        id: "historia",
+        name: "Perspectiva histórica · tabla de sucesos",
+        load: () =>
+            import("../examples/simulation/history-perspective-table").then(
+                (m) => ({ default: m.HistoryPerspective.render })
+            ),
+    },
+    {
+        id: "icalendar",
+        name: "Generador iCalendar de la Comarca",
+        load: () =>
+            import("../examples/ICalendarGenerator").then((m) => ({
+                default: m.ICalendarGenerator,
+            })),
+    },
+    {
+        id: "comarca-anual",
+        name: "Comarca · año · tres nomenclaturas",
+        load: () =>
+            import("../examples/shire/year-view/side-by-side").then((m) => ({
+                default: ({ date }: { date?: Date }) => <ShireYearExercise date={date} Original={m.ShireCalendarYearViewExample}/>,
+            })),
+    },
+    {
+        id: "comarca-mes",
+        name: "Comarca · mes vertical",
+        load: () =>
+            import("../examples/shire/month-view/side-by-side").then((m) => ({
+                default: m.ShireCalendarMonthViewVerticalExample,
+            })),
+    },
+    {
+        id: "comarca-horizontal",
+        name: "Comarca · mes horizontal",
+        load: () =>
+            import("../examples/shire/month-view-horizontal/side-by-side").then(
+                (m) => ({ default: m.ShireCalendarMonthViewHorizontalExample })
+            ),
+    },
+    {
+        id: "comarca-estacional",
+        name: "Comarca · mismo punto estacional",
+        load: () =>
+            import("../examples/shire/new-years-day-sync/side-by-side").then(
+                (m) => ({ default: m.ShireCalendarNewYearsDaySyncExample })
+            ),
+    },
+    {
+        id: "comarca-historico",
+        name: "Comarca y Bree · reglas tradicionales",
+        load: () =>
+            import("../examples/shire/traditional-rules/side-by-side").then(
+                (m) => ({ default: m.ShireCalendarTraditionalRulesExample })
+            ),
+    },
+    {
+        id: "gondor-anual",
+        name: "Gondor · año · tres cómputos",
+        load: () =>
+            import("../examples/gondor/year-view/side-by-side").then((m) => ({
+                default: m.GondorCalendarYearViewExample,
+            })),
+    },
+    {
+        id: "gondor-mes",
+        name: "Gondor · mes vertical",
+        load: () =>
+            import("../examples/gondor/month-view/side-by-side").then((m) => ({
+                default: m.GondorCalendarMonthViewExample,
+            })),
+    },
+    {
+        id: "gondor-horizontal",
+        name: "Gondor · mes horizontal",
+        load: () =>
+            import(
+                "../examples/gondor/month-view-horizontal/side-by-side"
+            ).then((m) => ({
+                default: m.GondorCalendarMonthViewHorizontalExample,
+            })),
+    },
+    {
+        id: "gondor-estacional",
+        name: "Gondor · mismo punto estacional",
+        load: () =>
+            import("../examples/gondor/new-years-day-sync/side-by-side").then(
+                (m) => ({ default: m.GondorCalendarNewYearsDaySyncExample })
+            ),
+    },
+    {
+        id: "gondor-historico",
+        name: "Gondor · reglas tradicionales",
+        load: () =>
+            import("../examples/gondor/traditional-rules/side-by-side").then(
+                (m) => ({ default: m.GondorCalendarTraditionalRulesExample })
+            ),
+    },
+    {
+        id: "deficits",
+        name: "Gondor · tablas de déficit",
+        load: () =>
+            import("../examples/gondor/deficits").then((m) => ({
+                default: m.Deficits.render,
+            })),
+    },
+    {
+        id: "rivendel-historico",
+        name: "Rivendel · posibles calendarios históricos",
+        load: () =>
+            import("../examples/rivendell/historic/side-by-side").then((m) => ({
+                default: m.RivendellCalendarHistoricExample,
+            })),
+    },
+    {
+        id: "rivendel-anual",
+        name: "Rivendel · año · reglas e idiomas",
+        load: () =>
+            import("../examples/rivendell/year-view/side-by-side").then(
+                (m) => ({ default: m.RivendellCalendarYearViewExample })
+            ),
+    },
+    {
+        id: "rivendel-estacion",
+        name: "Rivendel · estaciones",
+        load: () =>
+            import("../examples/rivendell/season-view/side-by-side").then(
+                (m) => ({ default: m.RivendellCalendarSeasonViewExample })
+            ),
+    },
+    {
+        id: "rivendel-gregoriano",
+        name: "Rivendel · Año Nuevo frente al gregoriano",
+        load: () =>
+            import("../examples/rivendell/yestare-tables").then((m) => ({
+                default: m.ForGregorianDates.render,
+            })),
+    },
+    {
+        id: "rivendel-comarca",
+        name: "Rivendel · Año Nuevo frente a la Comarca",
+        load: () =>
+            import("../examples/rivendell/yestare-tables").then((m) => ({
+                default: m.ForShireDates.render,
+            })),
+    },
+    {
+        id: "rivendel-alineaciones",
+        name: "Rivendel · posibles alineaciones",
+        load: () =>
+            import("../examples/rivendell/yestare-tables").then((m) => ({
+                default: m.PossibleShireAlignments.render,
+            })),
+    },
+];
+const components = samples.map((s) => lazy(s.load as any));
+const workshopGroups = [
+    {
+        name: "Comparar y sincronizar",
+        ids: ["comparador", "simulacion", "nuevo-elfico", "luna-1941", "luna-2017", "historia"],
+    },
+    {
+        name: "Comarca y Bree",
+        ids: ["comarca-anual", "comarca-mes", "comarca-horizontal", "comarca-estacional", "comarca-historico"],
+    },
+    {
+        name: "Gondor",
+        ids: ["gondor-anual", "gondor-mes", "gondor-horizontal", "gondor-estacional", "gondor-historico", "deficits"],
+    },
+    {
+        name: "Rivendel",
+        ids: ["rivendel-historico", "rivendel-anual", "rivendel-estacion", "rivendel-gregoriano", "rivendel-comarca", "rivendel-alineaciones"],
+    },
+    { name: "Exportación", ids: ["icalendar"] },
+];
+const workshopDescriptions: Record<string, React.ReactNode> = {
+    comparador: "Muestra la correspondencia de una misma fecha en los cinco cómputos conservados. Sirve para comparar sus nombres y días especiales; el resultado depende de la fecha y de la sincronización elegida.",
+    simulacion: <>Esta herramienta reúne tres preguntas distintas: la cronología interna de la Tierra Media, descrita principalmente en el Apéndice B; las relaciones entre calendarios, explicadas en el Apéndice D; y su posible correspondencia con fechas gregorianas. Tolkien indica que el Año Nuevo élfico de T. E. 3019 corresponde al 6 de Astron en la Comarca; el día gregoriano cambia con el modelo y no es un dato canónico. Los esquemas lunares 1941–42, 2017–18 y 2020–21 ensayan fases que el relato describe para acompañar una relectura y la observación del cielo. Otros modelos: Beda alinea el primer año de la Cuarta Edad con 3952 a. C.; James Strom usa cálculos de Stellarium para situar el Día de Año Medio de 3019 en 4008 a. C.; Joe Bartram alinea el año hobbit 8077 con una reconstrucción publicada en 2015; y <a href="https://github.com/psarando" target="_blank" rel="noopener noreferrer">Paul Sarando<span aria-hidden="true"> ↗</span><span className="sr-only"> (abre en una pestaña nueva)</span></a> ensaya otro anclaje con Stellarium y una observación de <em>The Nature of Middle-earth</em>. Son propuestas de autores modernos, no fechas históricas establecidas por Tolkien.</>,
+    "nuevo-elfico": "Aísla el Año Nuevo élfico de T. E. 3019 para ver su relación con los otros cómputos. Tolkien indica que correspondió al 6 de Astron de la Comarca; el día gregoriano que aparece depende de la sincronización seleccionada. Cambiar el modelo no convierte esa equivalencia moderna en un hecho canónico.",
+    "luna-1941": "Relaciona fechas del relato con fases lunares reales de 1941–42. La propuesta parte de un análisis del Reader’s Companion sobre fases que Tolkien habría tenido presentes al escribir. Permite releer en paralelo con el cielo; el anclaje del año de la historia a esas fechas reales es una reconstrucción.",
+    "luna-2017": "Usa que las fases de 2017–18 repiten aproximadamente las de 1941–42 tras un ciclo de 19 años. El modelo desplaza un día la alineación para colocar la luna llena importante cerca de Rethe 7/8; otras fases descritas quedan menos ajustadas. Sirve para una relectura acompañada de observación lunar, no para fechar históricamente los sucesos.",
+    historia: "Ordena sucesos narrados y fechas de los apéndices para recorrer la cronología interna de la Tierra Media. Ayuda a estudiar qué ocurre antes y después; sus correspondencias gregorianas cambian con el modelo y no deben leerse como datación histórica de Tolkien.",
+    "icalendar": "Prepara un archivo iCalendar con fechas de la Comarca para importarlas en una agenda compatible. Es una exportación de la conversión configurada: la fecha gregoriana depende de la sincronización y no modifica el cómputo hobbit.",
+    "comarca-anual": "Presenta el año hobbit completo y permite contrastar los nombres narrativos, los de la Comarca y los de Bree. Úsalo para observar cómo se reparten meses, fiestas y días fuera de los meses; no equipara meses homónimos con meses gregorianos.",
+    "comarca-mes": "Muestra un mes hobbit y sus días en una cuadrícula vertical. Cada casilla conserva la correspondencia que produce el motor bajo la sincronización activa.",
+    "comarca-horizontal": "Presenta el mismo tipo de mes hobbit en una cuadrícula horizontal. La orientación cambia la lectura visual, no las reglas ni las fechas calculadas.",
+    "comarca-estacional": "Compara el inicio del año hobbit con un punto estacional de nuestro calendario. Sirve para estudiar una conversión moderna; el solsticio elegido no es una equivalencia establecida por Tolkien.",
+    "comarca-historico": "Contrasta la reforma del calendario de la Comarca con las reglas de Bree. Permite ver cómo cambian las fechas de los años bisiestos y los días intercalados según el cómputo descrito en el Apéndice D.",
+    "gondor-anual": "Alinea los años del Cómputo de los Reyes, el de los Senescales y el Nuevo Cómputo. Úsalo para seguir cómo cambia el inicio del año y la disposición de los días; la columna gregoriana depende de una sincronización elegida.",
+    "gondor-mes": "Explora un mes de Gondor en vista vertical y observa sus días frente a la fecha gregoriana configurada. La cuadrícula presenta el cómputo seleccionado, no un calendario gregoriano renombrado.",
+    "gondor-horizontal": "Explora un mes de Gondor en vista horizontal. Cambia la disposición de la cuadrícula, pero conserva las reglas del cómputo seleccionado.",
+    "gondor-estacional": "Compara el comienzo del año de Gondor con un anclaje estacional moderno. Ayuda a visualizar la conversión; el anclaje no es una fecha histórica afirmada por Tolkien.",
+    "gondor-historico": "Activa las reglas tradicionales de los calendarios de Gondor para estudiar sus años y días intercalados. La salida muestra las reglas descritas en el Apéndice D, mientras que el anclaje gregoriano sigue siendo una elección del modelo.",
+    deficits: "Representa el déficit que se acumula al comparar la duración calendárica con el año solar. Sirve para entender por qué se propusieron ajustes; las conclusiones dependen de las reglas y del período representado.",
+    "rivendel-historico": "Reúne alineaciones posibles del calendario de Imladris con los cómputos de la Comarca y Gondor. Tolkien da una relación conocida para T. E. 3019; extenderla a muchos siglos requiere supuestos que esta simulación muestra como hipótesis.",
+    "rivendel-anual": "Explora el loa de Imladris con sus seis estaciones, días intercalados y nombres. Permite estudiar el orden interno descrito en el Apéndice D; su posición frente al calendario gregoriano depende de la sincronización.",
+    "rivendel-estacion": "Centra la vista en las seis estaciones del loa. Ayuda a comparar duración y secuencia, sin convertirlas en seis meses gregorianos.",
+    "rivendel-gregoriano": "Sigue las fechas de Yestarë en años gregorianos bajo distintos anclajes. Es una comparación entre calendarios y sus reglas; no una afirmación de que Tolkien fijara esas fechas civiles.",
+    "rivendel-comarca": "Compara Yestarë con el inicio de año de la Comarca para ver cómo se relacionan dos cómputos. El resultado anual puede variar con la sincronización elegida.",
+    "rivendel-alineaciones": "Reúne propuestas de alineación entre el Año Nuevo de Imladris y el de la Comarca. Úsalo para contrastar supuestos explícitos; cada alineación moderna debe distinguirse de la relación puntual que Tolkien da para T. E. 3019.",
+};
+function calendarIconsForTool(id: string): System[] {
+    if (id === "comparador" || id === "simulacion" || id === "historia" || id.startsWith("luna-")) {
+        return systems.map((item) => item.id);
+    }
+    if (id.startsWith("gondor") || id === "deficits") {
+        return ["stewards", "new", "kings"];
+    }
+    if (id === "nuevo-elfico" || id.startsWith("rivendel")) return ["rivendell"];
+    if (id.startsWith("shire") || id === "icalendar") return ["shire"];
+    return ["shire"];
+}
+
+function WorkshopCalendarMark({ view }: { view: string }) {
+    const iconSystems = calendarIconsForTool(view);
+    if (iconSystems.length === 1) return <CalendarIcon system={iconSystems[0]} />;
+    return <span className="workshop-tool-icons" aria-hidden="true">
+        {iconSystems.map((system) => <CalendarIcon key={system} system={system} />)}
+    </span>;
+}
+export function Workshop({ embedded = false, initialView, route }: { embedded?: boolean; initialView?: string; route?: string } = {}) {
+    const initial = new URLSearchParams(location.search).get("vista");
+    const [view, setView] = useState(
+        samples.some((s) => s.id === initialView)
+            ? initialView!
+            : samples.some((s) => s.id === initial) ? initial! : "comparador"
+    );
+    const [activeRoute, setActiveRoute] = useState(route || location.hash.slice(1));
+    useEffect(() => {
+        if (samples.some((sample) => sample.id === initialView)) setView(initialView!);
+    }, [initialView]);
+    useEffect(() => setActiveRoute(route || location.hash.slice(1)), [route]);
+    const index = samples.findIndex((s) => s.id === view);
+    const Example = components[index] as React.ComponentType<Record<string, unknown>>;
+    const historicalFocused = view === "nuevo-elfico" || view === "simulacion";
+    const parsedRoute = workshopRoute(activeRoute);
+    const preset = parsedRoute.view === view ? parsedRoute.preset : undefined;
+    const returnSegment = parsedRoute.returnSegment;
+    const returnMatch = /^(guia|cuaderno)-(\d+)$/.exec(returnSegment || "");
+    const returnHref = returnMatch ? `#${returnMatch[1]}/${returnMatch[2]}` : null;
+    const CanvasTag = embedded ? "section" : "main";
+    return (
+        <div className={`${embedded ? "workshop-shell embedded" : "workshop-shell"}${historicalFocused ? " historical-focused" : ""}`}>
+            <header className="workshop-header">
+                {!embedded && <a href="./index.html">← Volver al almanaque de Aglarond</a>}
+                {embedded && returnHref && <a className="workshop-return" href={returnHref}>← Volver a la lectura</a>}
+                <span className="eyebrow">EXPLORACIÓN INTERACTIVA</span>
+                <h1>El Taller de los calendarios</h1>
+                <p>
+                    Compara cómputos, prueba modelos de sincronización y recorre
+                    ejemplos históricos. Cada resultado sigue las reglas del
+                    calendario elegido; una fecha gregoriana es una equivalencia
+                    del modelo seleccionado. Consulta también la{" "}
+                    <a href="https://psarando.github.io/shire-reckoning/Middle-earth-simulation.html" target="_blank" rel="noopener noreferrer">
+                        explicación original de la simulación histórica (en inglés)
+                    </a>{" "}
+                    y la{" "}
+                    <a href="https://psarando.github.io/shire-reckoning/Lunar_Readalong.html" target="_blank" rel="noopener noreferrer">
+                        guía lunar original (en inglés)
+                    </a>.
+                </p>
+                <label>
+                    Elegir herramienta o ejemplo
+                    <select
+                        value={view}
+                        onChange={(e) => {
+                            setView(e.target.value);
+                            const nextRoute = `taller/${e.target.value}${returnSegment ? `/${returnSegment}` : ""}`;
+                            setActiveRoute(nextRoute);
+                            history.replaceState(null, "", embedded ? `#${nextRoute}` : `?vista=${e.target.value}`);
+                        }}
+                    >
+                        {workshopGroups.map((group) => (
+                            <optgroup key={group.name} label={group.name}>
+                                {group.ids.map((id) => {
+                                    const s = samples.find((item) => item.id === id)!;
+                                    return <option key={s.id} value={s.id}>{s.name}</option>;
+                                })}
+                            </optgroup>
+                        ))}
+                    </select>
+                </label>
+                <div className="workshop-explanation" aria-live="polite">
+                    <div className="workshop-tool-title"><WorkshopCalendarMark view={view} /><strong>{samples[index]?.name}</strong></div>
+                    <p>{workshopDescriptions[view]}</p>
+                </div>
+                <p className="workshop-credit">
+                    Código de los calendarios y ejemplos: <a href="https://github.com/psarando" target="_blank" rel="noopener noreferrer">Paul Sarando ↗<span className="sr-only"> (abre en una pestaña nueva)</span></a> · EPL-1.0
+                    ·{" "}
+                    <a
+                        href="https://github.com/psarando/shire-reckoning"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Repositorio original ↗
+                    </a>
+                </p>
+                {view === "icalendar" && (
+                    <p className="workshop-notice">
+                        El generador original advierte que sus recurrencias
+                        pueden confundir Lithe 2 con Sobrelithe en siglos
+                        gregorianos no bisiestos. La generación de texto no
+                        certifica su importación en otra aplicación.
+                    </p>
+                )}
+            </header>
+            <CanvasTag
+                className="workshop-canvas"
+                aria-label="Herramienta interactiva del Almanaque"
+            >
+                <Suspense
+                    fallback={<p role="status">Cargando la herramienta…</p>}
+                >
+                    <div className="workshop-example-frame" data-example={view} data-preset={preset?.id || ""}>
+                        <Example
+                            key={`${view}/${preset?.id || "default"}`}
+                            preset={preset}
+                            date={presetDate(preset?.date)}
+                            shireSyncScheme={preset?.shireSyncScheme}
+                            shireRegion={preset?.shireSyncScheme === undefined ? undefined : "shire"}
+                        />
+                    </div>
+                </Suspense>
+            </CanvasTag>
+        </div>
+    );
+}
