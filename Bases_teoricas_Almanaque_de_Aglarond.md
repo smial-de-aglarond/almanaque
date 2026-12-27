@@ -155,7 +155,7 @@ El loa de Rivendel se organiza en seis períodos, y no todos tienen la misma dur
 | Hrívë | Invierno | 72 |
 | Coirë | Despertar | 54 |
 
-Los nombres españoles son ayudas de lectura; las voces élficas mantienen su identidad. El conjunto suma 360 días. Al comenzar está Yestarë; en el centro, tres Enderi; al cerrar, Mettarë: 360 + 1 + 3 + 1 = 365.
+Los nombres en español son ayudas de lectura; las voces élficas mantienen su identidad. El conjunto suma 360 días. Al comenzar está Yestarë; en el centro, tres Enderi; al cerrar, Mettarë: 360 + 1 + 3 + 1 = 365.
 
 En la regla tradicional, cada doce años se agregan tres Enderi, y cuando se completa un ciclo de 432 años se omite esa adición. El año elfo bisiesto tiene, por tanto, 368 días. Es la misma idea de corregir el exceso de fracciones del año solar, aunque repartida de otra manera.
 

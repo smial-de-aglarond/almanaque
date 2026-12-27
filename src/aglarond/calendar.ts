@@ -519,7 +519,7 @@ export const glossary: GlossaryTerm[] = [
         label: spanishMonths[i],
         forms: `Comarca: ${m.shire} · Bree: ${m.bree}`,
         source: `Apéndice D, apartado del calendario de la Comarca, Kindle pp. 604 y 610 · equivalencia editorial del nombre narrativo`,
-        note: `${["Primer", "Segundo", "Tercer", "Cuarto", "Quinto", "Sexto", "Séptimo", "Octavo", "Noveno", "Décimo", "Undécimo", "Duodécimo"][i]} mes de treinta días del calendario de la Comarca. La etiqueta española facilita la consulta; su posición hobbit no coincide necesariamente con las fechas del mes gregoriano homónimo. En Bree, este mes tiene el nombre ${m.bree}.`,
+        note: `${["Primer", "Segundo", "Tercer", "Cuarto", "Quinto", "Sexto", "Séptimo", "Octavo", "Noveno", "Décimo", "Undécimo", "Duodécimo"][i]} mes de treinta días del calendario de la Comarca. La etiqueta en español facilita la consulta; su posición hobbit no coincide necesariamente con las fechas del mes gregoriano homónimo. En Bree, este mes tiene el nombre ${m.bree}.`,
         categories: ["Comarca y Bree"] as GlossaryCategory[],
         aliases: [m.tolkien, m.shire, m.bree, `${m.shire} (mes hobbit)`, `${m.bree} (Bree)`],
     })),
@@ -528,7 +528,7 @@ export const glossary: GlossaryTerm[] = [
         label: spanishWeek[i],
         forms: `Comarca: ${w.shire} · Bree: ${w.bree}`,
         source: "Apéndice D, apartados de las semanas de la Comarca y Bree, Kindle p. 610 · equivalencia editorial",
-        note: `Día ${i + 1} de la semana de siete días en la Comarca y Bree. La etiqueta española se ofrece para leer la interfaz; no promete coincidir con el día de la semana gregoriano de la fecha convertida.`,
+        note: `Día ${i + 1} de la semana de siete días en la Comarca y Bree. La etiqueta en español se ofrece para leer la interfaz; no promete coincidir con el día de la semana gregoriano de la fecha convertida.`,
         categories: ["Comarca y Bree"] as GlossaryCategory[],
         aliases: [w.tolkien, w.shire, w.bree, `${w.shire} (Comarca)`, `${w.bree} (Bree)`],
     })),
@@ -540,7 +540,7 @@ export const glossary: GlossaryTerm[] = [
         note:
             i === 5
                 ? "Movimiento traduce Stirring: la naturaleza vuelve a ponerse en movimiento al acercarse la primavera."
-                : `Estación ${i + 1} de seis dentro del loa de Imladris. La etiqueta española es una ayuda de interfaz; se conservan los nombres quenya ${m.quenya} y sindarin ${m.sindarin}.`,
+                : `Estación ${i + 1} de seis dentro del loa de Imladris. La etiqueta en español es una ayuda de interfaz; se conservan los nombres quenya ${m.quenya} y sindarin ${m.sindarin}.`,
         categories: ["Rivendel"] as GlossaryCategory[],
         aliases: [m.english, m.quenya, m.sindarin, m.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), m.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
     })),
@@ -549,7 +549,7 @@ export const glossary: GlossaryTerm[] = [
         label: translateEnglishName(m.english),
         forms: `Quenya: ${m.quenya} · sindarin: ${m.sindarin}`,
         source: "Apéndice D, apartados de los calendarios de Gondor, Kindle pp. 608 y 610 · equivalencia editorial",
-        note: `Mes ${i + 1} en la secuencia de nombres de Gondor. ${i === 5 || i === 6 ? "En el Cómputo de los Reyes tiene treinta y un días; en los Senescales, treinta." : "Tiene treinta días en los cómputos de los Reyes y los Senescales."} El rótulo español vierte la etiqueta inglesa descriptiva para facilitar la consulta; no sustituye los nombres quenya ${m.quenya} o sindarin ${m.sindarin}.`,
+        note: `Mes ${i + 1} en la secuencia de nombres de Gondor. ${i === 5 || i === 6 ? "En el Cómputo de los Reyes tiene treinta y un días; en los Senescales, treinta." : "Tiene treinta días en los cómputos de los Reyes y los Senescales."} El rótulo en español vierte la etiqueta inglesa descriptiva para facilitar la consulta; no sustituye los nombres quenya ${m.quenya} o sindarin ${m.sindarin}.`,
         categories: ["Gondor"] as GlossaryCategory[],
         aliases: [m.english, m.quenya, m.sindarin, m.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), m.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
     })),

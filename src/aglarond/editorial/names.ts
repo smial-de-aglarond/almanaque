@@ -1,4 +1,4 @@
-/** Etiquetas inglesas del proyecto de Paul Sarando → redacción española de Aglarond.
+/** Etiquetas inglesas del proyecto de Paul Sarando → redacción en español de Aglarond.
  * Son equivalentes de interfaz, no nombres propios ni traducciones institucionales.
  * Criterio y procedencia: docs/es/06-revision-visual-y-nombres.md.
  */

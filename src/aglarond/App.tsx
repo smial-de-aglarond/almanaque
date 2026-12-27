@@ -462,7 +462,7 @@ function Glossary({ navigate, initialQuery = "" }: { navigate: (p: string) => vo
     return <div className="reading-page glossary-page">
         <span className="eyebrow">PALABRAS PARA CONSULTAR</span>
         <h1>Glosario del almanaque</h1>
-        <p className="lead">Busca los nombres españoles, hobbits, quenya, sindarin y sus variantes. Cada ficha distingue el término de Tolkien, la nomenclatura publicada y nuestra equivalencia editorial.</p>
+        <p className="lead">Busca nombres en español, nombres hobbits, términos en quenya y sindarin, y sus variantes. Cada ficha distingue el término de Tolkien, la nomenclatura publicada y nuestra equivalencia editorial.</p>
         <div className="glossary-tools"><label>Buscar un término<input type="search" placeholder="Yule, Enderi, Afteryule…" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
             <div className="glossary-categories" aria-label="Filtrar glosario por categoría">
                 {glossaryCategories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? "category-filter active" : "category-filter"} onClick={() => setCategory(item)}>{item}</button>)}
