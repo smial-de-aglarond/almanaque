@@ -29,6 +29,8 @@ export const ShireCalendarYearViewExample = (props) => {
                             region={ShireCalendar.REGION_NAMES_TOLKIEN}
                             yearView={true}
                             date={currentDate}
+                            startDate={props.startDate}
+                            calendarRules={props.calendarRules}
                             className="shire-calendar"
                         />
                     </td>
@@ -37,6 +39,8 @@ export const ShireCalendarYearViewExample = (props) => {
                             caption="Shire Reckoning year view with Shire month and weekday names"
                             yearView={true}
                             date={currentDate}
+                            startDate={props.startDate}
+                            calendarRules={props.calendarRules}
                             className="shire-calendar"
                         />
                     </td>
@@ -46,6 +50,8 @@ export const ShireCalendarYearViewExample = (props) => {
                             region={ShireCalendar.REGION_NAMES_BREE}
                             yearView={true}
                             date={currentDate}
+                            startDate={props.startDate}
+                            calendarRules={props.calendarRules}
                             className="shire-calendar"
                         />
                     </td>

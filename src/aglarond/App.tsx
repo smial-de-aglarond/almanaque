@@ -25,6 +25,7 @@ import {
     days,
     searchGlossary,
     shireSchemes,
+    shireSchemeDescriptions,
     rivendellSchemes,
     setShireScheme,
     setRivendellScheme,
@@ -38,6 +39,11 @@ import Introduction from "./editorial/Introduction";
 import { Workshop } from "./legacy";
 import { CalendarIcon, CalendarPanel as SharedCalendarPanel } from "./CalendarPresentation";
 import TheoreticalContent from "./TheoreticalContent";
+import {
+    loadShireSync,
+    restoreDefaultShireSync,
+    saveShireSync,
+} from "./syncPreference";
 
 const source = "https://github.com/psarando/shire-reckoning";
 const authorProfile = "https://github.com/psarando";
@@ -631,7 +637,9 @@ export default function App() {
     const [secondFocus, setSecondFocus] = useState(date);
     const [system, setSystem] = useState<System>("shire");
     const [names, setNames] = useState<Names>("es");
-    const [options, setOptions] = useState<Options>(defaults);
+    const [options, setOptions] = useState<Options>(() =>
+        setShireScheme(defaults(), loadShireSync())
+    );
     const [day, setDay] = useState(String(date.getDate()));
     const [month, setMonth] = useState(String(date.getMonth()));
     const [year, setYear] = useState(String(date.getFullYear()));
@@ -807,7 +815,16 @@ export default function App() {
             </header>
             <main id="contenido" tabIndex={-1}>
                 {page === "taller" ? (
-                    <Workshop embedded initialView={workshopInitialView} route={workshopPath} />
+                    <Workshop
+                        embedded
+                        initialView={workshopInitialView}
+                        route={workshopPath}
+                        initialShireSyncScheme={
+                            options.shireSync >= 0
+                                ? options.shireSync
+                                : loadShireSync()
+                        }
+                    />
                 ) : page === "calendarios" ? (
                     <>
                         <section className="hero">
@@ -1100,18 +1117,18 @@ export default function App() {
                                             «Autoría, fuentes y licencias».
                                         </p>
                                         <div className="advanced-grid">
-                                            <label>
-                                                Comarca y Gondor
-                                                <select
+                                            <div className="sync-setting">
+                                                <label>
+                                                    Comarca y Gondor
+                                                    <select
                                                     value={options.shireSync}
                                                     onChange={(e) => {
+                                                        const scheme = Number(e.target.value);
+                                                        saveShireSync(scheme);
                                                         setOptions(
                                                             setShireScheme(
                                                                 options,
-                                                                Number(
-                                                                    e.target
-                                                                        .value
-                                                                )
+                                                                scheme
                                                             )
                                                         );
                                                         setFocus(
@@ -1134,8 +1151,32 @@ export default function App() {
                                                             </option>
                                                         )
                                                     )}
-                                                </select>
-                                            </label>
+                                                    </select>
+                                                </label>
+                                                <span className="sync-explanation">
+                                                    {shireSchemeDescriptions[options.shireSync]
+                                                        || "Origen personalizado: equivalencia definida por el lector."}{" "}
+                                                    <button
+                                                        type="button"
+                                                        className="text-button"
+                                                        onClick={() => navigate("guia/8")}
+                                                    >
+                                                        Lee la explicación ampliada en la Guía
+                                                    </button>
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    className="text-button sync-reset"
+                                                    onClick={() => {
+                                                        const restored = restoreDefaultShireSync(options);
+                                                        saveShireSync(restored.shireSync);
+                                                        setOptions(restored);
+                                                        setFocus(new Date(date));
+                                                    }}
+                                                >
+                                                    Restablecer referencia predeterminada del Apéndice D
+                                                </button>
+                                            </div>
                                             <label>
                                                 Rivendel
                                                 <select

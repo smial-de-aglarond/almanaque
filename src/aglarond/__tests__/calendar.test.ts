@@ -29,23 +29,145 @@ import {
     shireSchemes,
     rivendellSchemes,
 } from "../calendar";
+import {
+    DEFAULT_SHIRE_SYNC_ID,
+    SHIRE_SYNC_STORAGE_KEY,
+    loadShireSync,
+    restoreDefaultShireSync,
+    saveShireSync,
+} from "../syncPreference";
 
 // Referencias observadas en la aplicación de Paul durante la auditoría.
 it("conserva Sobrelithe el 21 de junio de 2016 y Año Medio en 2017", () => {
     const leap = fullYearDate(2016, 5, 21),
-        common = fullYearDate(2017, 5, 21);
-    expect(selectedDay(getCalendar(leap, "shire", defaults()), leap).day).toBe(
+        common = fullYearDate(2017, 5, 21),
+        northernSolstice = setShireScheme(defaults(), 0);
+    expect(selectedDay(getCalendar(leap, "shire", northernSolstice), leap).day).toBe(
         "Overlithe"
     );
     expect(
-        selectedDay(getCalendar(common, "shire", defaults()), common).day
+        selectedDay(getCalendar(common, "shire", northernSolstice), common).day
     ).toBe("Midyear's Day");
     expect(
         dayLabel(
-            selectedDay(getCalendar(leap, "shire", defaults()), leap),
+            selectedDay(getCalendar(leap, "shire", northernSolstice), leap),
             "shire"
         )
     ).toBe("Sobrelithe");
+});
+
+it("usa la Referencia del Apéndice D por defecto y conserva sus anclajes de 2025–2026", () => {
+    const options = defaults();
+    expect(options.shireSync).toBe(1);
+    expect(options.shireEpoch).toEqual(fullYearDate(0, 11, 23));
+
+    const yuleSecond = fullYearDate(2025, 11, 23);
+    expect(
+        dayLabel(selectedDay(getCalendar(yuleSecond, "shire", options), yuleSecond), "shire", "english")
+    ).toBe("2 Yule");
+
+    const januaryFirst = fullYearDate(2026, 0, 1);
+    const afteryuleNinth = selectedDay(
+        getCalendar(januaryFirst, "shire", options),
+        januaryFirst
+    );
+    expect(afteryuleNinth.day).toBe(9);
+    expect(ShireMonths[afteryuleNinth.month].shire).toBe("Afteryule");
+
+    const rethe25Reference = fullYearDate(2026, 2, 18);
+    expect(
+        selectedDay(getCalendar(rethe25Reference, "shire", options), rethe25Reference)
+    ).toMatchObject({ day: 25, month: 2 });
+    const rethe25North = fullYearDate(2026, 2, 16);
+    expect(
+        selectedDay(
+            getCalendar(rethe25North, "shire", setShireScheme(options, 0)),
+            rethe25North
+        )
+    ).toMatchObject({ day: 25, month: 2 });
+});
+
+it("usa reglas gregorianas y conserva Año Medio y Sobrelithe en 2028", () => {
+    const options = defaults();
+    const findInternalDay = (year: number, name: string) => {
+        for (let month = 0; month < 12; month++) {
+            const dayCount = new Date(year, month + 1, 0).getDate();
+            for (let day = 1; day <= dayCount; day++) {
+                const civil = fullYearDate(year, month, day);
+                if (selectedDay(getCalendar(civil, "shire", options), civil).day === name) {
+                    return civil;
+                }
+            }
+        }
+        return undefined;
+    };
+
+    const midyear = findInternalDay(2028, "Midyear's Day");
+    const overlithe = findInternalDay(2028, "Overlithe");
+    const secondLithe = findInternalDay(2028, "2 Lithe");
+    expect(midyear).toBeDefined();
+    expect(overlithe).toBeDefined();
+    expect(secondLithe).toBeDefined();
+    expect(overlithe!.getTime() - midyear!.getTime()).toBe(24 * 60 * 60 * 1000);
+    expect(secondLithe!.getTime() - overlithe!.getTime()).toBe(24 * 60 * 60 * 1000);
+    expect(midyear).toEqual(fullYearDate(2028, 5, 22));
+    expect(overlithe).toEqual(fullYearDate(2028, 5, 23));
+    expect(secondLithe).toEqual(fullYearDate(2028, 5, 24));
+    expect(selectedDay(getCalendar(midyear!, "shire", options), midyear!).day).toBe("Midyear's Day");
+    expect(selectedDay(getCalendar(overlithe!, "shire", options), overlithe!).day).toBe("Overlithe");
+});
+
+it("persiste preferencias por identificador estable y restablece el valor predeterminado", () => {
+    let value: string | null = null;
+    const storage = {
+        getItem: () => value,
+        setItem: (_key: string, next: string) => { value = next; },
+    };
+
+    expect(loadShireSync(storage)).toBe(1);
+    saveShireSync(0, storage);
+    expect(value).toBe("north-solstice");
+    expect(loadShireSync(storage)).toBe(0);
+    saveShireSync(1, storage);
+    expect(value).toBe(DEFAULT_SHIRE_SYNC_ID);
+    expect(loadShireSync(storage)).toBe(1);
+
+    value = "2"; // índice de la versión beta interrumpida: se migra a un ID estable.
+    expect(loadShireSync(storage)).toBe(2);
+    expect(value).toBe("christmas-new-year");
+    value = "";
+    expect(loadShireSync(storage)).toBe(1);
+    value = "99";
+    expect(loadShireSync(storage)).toBe(1);
+    value = "not-a-model";
+    expect(loadShireSync(storage)).toBe(1);
+
+    const original = setShireScheme(defaults(), 0);
+    expect(restoreDefaultShireSync(original)).toMatchObject({
+        shireSync: 1,
+        shireEpoch: fullYearDate(0, 11, 23),
+        rivendellSync: original.rivendellSync,
+        rivendellRules: original.rivendellRules,
+        traditional: original.traditional,
+    });
+    expect(SHIRE_SYNC_STORAGE_KEY).toBe("aglarond.shire-sync");
+});
+
+it("tolera almacenamiento bloqueado y no persiste orígenes personalizados", () => {
+    const blockedStorage = {
+        getItem: () => { throw new Error("blocked"); },
+        setItem: () => { throw new Error("blocked"); },
+    };
+    expect(loadShireSync(blockedStorage)).toBe(1);
+    expect(() => saveShireSync(0, blockedStorage)).not.toThrow();
+
+    let value: string | null = null;
+    const storage = {
+        getItem: () => value,
+        setItem: (_key: string, next: string) => { value = next; },
+    };
+    saveShireSync(-1, storage);
+    expect(value).toBeNull();
 });
 it("mantiene los días 37 y 34 de Rivendel de las consultas de referencia", () => {
     for (const [year, day] of [
@@ -133,7 +255,8 @@ it("traduce estaciones, meses y días élficos manteniendo la rotación del Nuev
 
 it("localiza las fiestas sin cambiar su identidad o correspondencia", () => {
     const date = fullYearDate(2016, 5, 21);
-    const day = selectedDay(getCalendar(date, "stewards", defaults()), date);
+    const northernSolstice = setShireScheme(defaults(), 0);
+    const day = selectedDay(getCalendar(date, "stewards", northernSolstice), date);
     expect(day.day).toBe("Enderë");
     expect(dayLabel(day, "stewards", "english")).toBe("Middleday");
     expect(dayLabel(day, "stewards", "es")).toBe("Día medio");
@@ -142,7 +265,7 @@ it("localiza las fiestas sin cambiar su identidad o correspondencia", () => {
     expect(day.gregorian).toEqual(date);
     expect(
         dayLabel(
-            selectedDay(getCalendar(date, "new", defaults()), date),
+            selectedDay(getCalendar(date, "new", northernSolstice), date),
             "new",
             "es"
         )

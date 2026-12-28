@@ -259,14 +259,36 @@ La sincronización permite escoger la correspondencia que mejor representa lo qu
 
 **Para explorar:** [comprueba el primer anclaje en los cinco almanaques](#taller/comparador/guia-8/yule-23) y [cambia al segundo sin mover el 1 de enero de 2026](#taller/comparador/guia-8/yule-25).
 
-Es útil separar dos controles: la sincronización establece el origen de la comparación, mientras que las reglas bisiestas determinan cómo avanza el cómputo desde ese origen. Para consultar fechas modernas, el programa puede aplicar reglas gregorianas de intercalación a Comarca y Gondor; para investigar su historia puede activar las tradicionales. No son exactamente la misma operación.
+Conviene separar dos decisiones. **La sincronización** establece qué fecha gregoriana se hace corresponder con un día de la Tierra Media; si cambiamos ese origen, se desplazan las equivalencias, pero la fecha interna del relato permanece igual. **Las reglas de días adicionales** determinan cómo se cuenta el año después de ese punto: una jornada intercalada puede desplazar las equivalencias posteriores y cambiar cuándo aparece el siguiente Año Nuevo. En la consulta moderna, las opciones de Comarca y Gondor usan reglas gregorianas; las reglas tradicionales se conservan para explorar los cómputos históricos. Cambiar una no significa cambiar la otra.
 
 ### Modelos de la Comarca y Gondor
 
-1. **Día de Año Medio cerca del solsticio de verano del norte.** Es una elección estacional recomendada cuando queremos practicar el calendario en México y otros lugares del hemisferio norte. Procura que la fiesta hobbit se sitúe en torno a junio, aunque la fecha astronómica exacta no se simula año por año.
-2. **Día 9 del primer mes hobbit con nuestro 1 de enero.** Prioriza la comparación aproximada que Tolkien ofrece en el Apéndice D con el inicio de nuestro año civil.
-3. **Año Nuevo hobbit el 25 de diciembre.** Prioriza otra convención de inicio invernal, útil para explorar el modelo lunar asociado con la época de composición de la obra.
-4. **Día de Año Medio cerca del solsticio de verano del sur.** Permite que la celebración estacional corresponda aproximadamente a diciembre en el hemisferio austral. Conviene mostrar los nombres hobbits para no confundir, por ejemplo, el nombre narrativo de junio con un junio real del hemisferio sur.
+1. **Referencia del Apéndice D (predeterminada).** Parte de la correspondencia aproximada entre nuestro 1 de enero y el día 9 del primer mes de la Comarca. Con este anclaje, 2 Yule cae el 23 de diciembre. Es una referencia común para la consulta, no una equivalencia exacta ni universal de la historia con nuestro mundo.
+2. **Solsticio de verano del hemisferio norte.** Aproxima el Día de Año Medio de la Comarca al solsticio de junio del calendario gregoriano moderno. Es útil para relacionar las fiestas hobbits con las estaciones septentrionales, aunque el modelo no recalcula la fecha astronómica exacta del solsticio año por año.
+3. **Año Nuevo hobbit el 25 de diciembre.** Es otra convención de inicio invernal que permite explorar una alineación alternativa. No debe confundirse con la correspondencia aproximada del Apéndice D.
+4. **Adaptación estacional austral.** Aproxima las festividades de la Comarca a las estaciones del hemisferio sur. Cambia sus equivalencias gregorianas, no las fechas internas de los acontecimientos narrados por Tolkien. Quien consulta el Almanaque la elige; no se activa automáticamente por ubicación, país ni zona horaria.
+
+El selector de Comarca y Gondor comparte estos anclajes para esos cómputos. Rivendel conserva su referencia y sus reglas propias; elegir una sincronización hobbit no la desplaza.
+
+### Tres fechas que no debemos confundir
+
+- **Fecha del relato:** el acontecimiento tiene una fecha dentro de la cronología de la Tierra Media. Por ejemplo, la caída de Sauron se sitúa el 25 de Rethe de 1419 del Cómputo de la Comarca (T. E. 3019). Esta fecha interna no depende de la ciudad del lector ni de la sincronización moderna.
+- **Equivalencia según el modelo elegido:** el selector relaciona ese día interno con nuestro calendario civil mediante un anclaje y unas reglas. El resultado debe leerse con el nombre del modelo activo; es una conversión moderna, no una fecha histórica demostrada en nuestro mundo.
+- **Conmemoración civil de la comunidad:** una comunidad puede reunirse o leer el 25 de marzo, asociado con Tolkien Reading Day, o el 22 de septiembre, conocido como Día del Hobbit. Son fechas de conmemoración civil; no son resultados de convertir automáticamente el 25 de Rethe.
+
+### Ejemplos con reglas gregorianas
+
+En 2026, el calendario del relato conserva el mismo **25 de Rethe** aunque cambiemos el origen de la consulta. Con la referencia del Apéndice D, 2 Yule cae el 23 de diciembre de 2025 y el 1 de enero de 2026 corresponde al día 9 de Afteryule (Postyule en la edición revisada en español). El 25 de Rethe corresponde al **18 de marzo de 2026**. Con el modelo del solsticio norte, esa misma fecha hobbit corresponde al **16 de marzo de 2026**. Con la referencia del Apéndice D, el Día de Año Medio cae el **23 de junio de 2026**; con el modelo del solsticio norte, cae el **21 de junio de 2026**. Ninguna de estas fechas civiles cambia la fecha del relato.
+
+El año civil 2028 es bisiesto: el 29 de febrero ocurre antes de las fiestas de mitad de año. En la referencia del Apéndice D, el motor sitúa el Día de Año Medio el **22 de junio de 2028**, Sobrelithe el **23 de junio** y 2 Lithe el **24 de junio**. En el año común 2026, ese mismo modelo coloca el Día de Año Medio el 23 de junio y no agrega Sobrelithe; por eso, en esta equivalencia civil Año Medio queda un día antes en 2028 que en 2026. El día gregoriano intercalado y Sobrelithe son cosas distintas: el primero pertenece a nuestro calendario y modifica la posición civil de las fechas posteriores; el segundo es una jornada adicional del cómputo hobbit que el modelo gregoriano ubica después del Día de Año Medio.
+
+| Consulta moderna | Anclaje | 25 de Rethe | Mitad del año |
+| --- | --- | --- | --- |
+| 2026 · referencia del Apéndice D | 2 Yule = 23 dic 2025; 1 ene = 9 Afteryule | 18 mar 2026 | Día de Año Medio: 23 jun; sin Sobrelithe |
+| 2026 · solsticio norte | Día de Año Medio próximo al solsticio boreal | 16 mar 2026 | Día de Año Medio: 21 jun; sin Sobrelithe |
+| 2028 · referencia del Apéndice D | reglas gregorianas; incluye 29 feb | — | Día de Año Medio: 22 jun; Sobrelithe: 23 jun; 2 Lithe: 24 jun |
+
+Las fechas civiles de la tabla son resultados de estos modelos de consulta, no fechas históricas adicionales ni afirmaciones de que Tolkien fijara un anclaje universal. El detalle del origen y de las reglas se puede explorar en el [comparador de calendarios](#taller/comparador/guia-8/yule-23).
 
 ### Modelos de Rivendel
 

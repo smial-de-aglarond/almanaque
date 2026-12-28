@@ -147,7 +147,39 @@ const adjustRivendellAprilSyncScheme = (
 interface TolkienCalendarsExampleProps {
     date?: Date;
     shireSyncScheme?: number;
+    /** Labels supplied by the Aglarond shell for its integrated comparator. */
+    shireSyncLabels?: readonly string[];
+    /** Initial preference supplied by the Aglarond shell; local changes stay within this example. */
+    initialShireSyncScheme?: number;
     shireRegion?: ShireRegionEnum;
+}
+
+const defaultShireSyncLabels = [
+    "Día de Año Medio con el solsticio de verano del norte",
+    "Día 9 del primer mes hobbit con el 1 de enero gregoriano",
+    "Año Nuevo de la Comarca con Navidad",
+    "Día de Año Medio con el solsticio de verano del sur",
+];
+
+export function resolveShireSyncLabel(
+    index: number,
+    labels?: readonly string[]
+): string {
+    return labels?.[index]
+        || defaultShireSyncLabels[index]
+        || "Sincronización personalizada";
+}
+
+export function resolveInitialShireSyncScheme(
+    exercisePreset: number | undefined,
+    userPreference: number | undefined
+): number {
+    return [exercisePreset, userPreference].find((scheme) =>
+        Number.isInteger(scheme)
+        && scheme !== undefined
+        && scheme >= 0
+        && scheme < SyncShireCalendar.length
+    ) ?? 0;
 }
 
 const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
@@ -157,8 +189,10 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
     const [rivendellAlign, setRivendellAlign] = React.useState(false);
 
     const [shireSyncScheme, setShireSyncScheme] = React.useState(
-        props.shireSyncScheme !== undefined && props.shireSyncScheme >= 0 && props.shireSyncScheme < SyncShireCalendar.length
-            ? props.shireSyncScheme : 0
+        resolveInitialShireSyncScheme(
+            props.shireSyncScheme,
+            props.initialShireSyncScheme
+        )
     );
     const [shireStartDate, setShireStartDate] = React.useState(
         () => SyncShireCalendar[shireSyncScheme].startDate
@@ -413,12 +447,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
     const shireSyncOptions = shireSyncSchemes.map((sync, i) => {
         return (
             <option key={i} value={i}>
-                {[
-                    "Día de Año Medio con el solsticio de verano del norte",
-                    "Día 9 del primer mes hobbit con el 1 de enero gregoriano",
-                    "Año Nuevo de la Comarca con Navidad",
-                    "Día de Año Medio con el solsticio de verano del sur",
-                ][i] || "Sincronización personalizada"}
+                {resolveShireSyncLabel(i, props.shireSyncLabels)}
             </option>
         );
     });

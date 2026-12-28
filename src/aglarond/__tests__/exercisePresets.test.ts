@@ -1,7 +1,26 @@
 import { it, expect } from "@jest/globals";
-import { defaults, getCalendar, selectedDay, setShireScheme } from "../calendar";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { defaults, getCalendar, selectedDay, setShireScheme, shireSchemes } from "../calendar";
 import { exercisePresets, presetDate, workshopRoute } from "../exercisePresets";
+import { resolveInitialShireSyncScheme, resolveShireSyncLabel } from "../../examples/TolkienCalendars";
+import { ShireCalendarYearViewExample } from "../../examples/shire/year-view/side-by-side";
+import { GondorLeapYearRuleEnum } from "../../GondorReckoning";
 import { DatesOfInterest, SyncAges, adjustDateForCurrentEvent } from "../../examples/simulation/DatesOfInterest";
+
+it("inicializa el Taller con la preferencia vigente y da prioridad a un preset explícito", () => {
+    expect(resolveInitialShireSyncScheme(undefined, 3)).toBe(3);
+    expect(resolveInitialShireSyncScheme(2, 3)).toBe(2);
+    expect(resolveInitialShireSyncScheme(-1, 3)).toBe(3);
+    expect(resolveInitialShireSyncScheme(undefined, 99)).toBe(0);
+});
+
+it("usa en el comparador las etiquetas aprobadas por el selector principal", () => {
+    expect(shireSchemes.map((_, index) => resolveShireSyncLabel(index, shireSchemes))).toEqual(
+        shireSchemes
+    );
+    expect(resolveShireSyncLabel(4, shireSchemes)).toBe("Sincronización personalizada");
+});
 
 it("los enlaces de ejercicios se abren directamente y conservan el regreso", () => {
     for (const preset of Object.values(exercisePresets)) {
@@ -24,17 +43,41 @@ it("los dos anclajes de Yule mantienen el 1 de enero de 2026", () => {
     }
 });
 
-it("los ejercicios anuales muestran 2024 bisiesto y 2025 común bajo reglas modernas", () => {
-    const leap = getCalendar(presetDate(exercisePresets["comarca-2024"].date)!, "shire", defaults());
-    const common = getCalendar(presetDate(exercisePresets["comarca-2025"].date)!, "shire", defaults());
-    expect(leap.dates).toHaveLength(366);
-    expect(common.dates).toHaveLength(365);
-    expect(leap.dates.some((day) => day.day === "Overlithe")).toBe(true);
-    expect(common.dates.some((day) => day.day === "Overlithe")).toBe(false);
-    const historicalLeap = getCalendar(presetDate(exercisePresets["comarca-2024"].date)!, "shire", { ...defaults(), traditional: true });
-    const historicalCommon = getCalendar(presetDate(exercisePresets["comarca-2025"].date)!, "shire", { ...defaults(), traditional: true });
-    expect(historicalLeap.dates).toHaveLength(366);
-    expect(historicalCommon.dates).toHaveLength(365);
+it("alinea las tres nomenclaturas originales con el origen y las reglas de Aglarond en 2024 y 2025", () => {
+    const displayGregorian = new Intl.DateTimeFormat("es-MX", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
+
+    for (const [year, expectedLength, expectsOverlithe] of [
+        [2024, 366, true],
+        [2025, 365, false],
+    ] as const) {
+        const date = presetDate(exercisePresets[`comarca-${year}`].date)!;
+        const options = defaults();
+        const aglarond = getCalendar(date, "shire", options);
+        expect(aglarond.dates).toHaveLength(expectedLength);
+        expect(aglarond.dates.some((day) => day.day === "Overlithe")).toBe(expectsOverlithe);
+
+        const markup = renderToStaticMarkup(
+            React.createElement(ShireCalendarYearViewExample, {
+                date,
+                startDate: options.shireEpoch,
+                calendarRules: GondorLeapYearRuleEnum.GREGORIAN,
+            })
+        );
+        const calendars = markup.match(/<table class="shire-calendar">[\s\S]*?<\/table>/g) || [];
+        expect(calendars).toHaveLength(3);
+
+        const expectedDates = aglarond.dates.map((day) => displayGregorian.format(day.gregorian));
+        for (const calendar of calendars) {
+            const visibleDates = (calendar.match(/<div class="gregorian-display">[^<]*<\/div>/g) || [])
+                .map((value) => value.replace(/^.*?>/, "").replace(/<\/div>$/, ""));
+            expect(visibleDates).toEqual(expectedDates);
+        }
+    }
 });
 
 it("el 24 de Rethe se obtiene de una fecha interna existente sin añadir un acontecimiento", () => {

@@ -927,6 +927,29 @@ input::-webkit-inner-spin-button {
     grid-template-columns: 1fr 1fr;
     gap: 18px;
 }
+.sync-setting {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+}
+.sync-explanation {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+.sync-explanation .text-button {
+    display: inline;
+    margin-left: 3px;
+    white-space: normal;
+}
+.sync-reset {
+    width: fit-content;
+    max-width: 100%;
+    text-align: left;
+}
 .advanced-grid select {
     font-size: 11px;
     width: 100%;

@@ -4,7 +4,8 @@
  */
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { CalendarIcon, CalendarPanel } from "./CalendarPresentation";
-import { Names, System, civilDate, defaults, systems } from "./calendar";
+import { GondorLeapYearRuleEnum } from "../GondorReckoning";
+import { Names, System, civilDate, defaults, shireSchemes, systems } from "./calendar";
 import { ExercisePreset, presetDate, workshopRoute } from "./exercisePresets";
 import "./legacy.css";
 
@@ -47,12 +48,15 @@ function loadHistoricalExample(defaultModel: number, defaultEvent?: Exclude<Hist
     }));
 }
 
-function ShireYearExercise({ date, Original }: { date?: Date; Original: React.ComponentType<{ date?: Date }> }) {
+function ShireYearExercise({ date, Original }: { date?: Date; Original: React.ComponentType<{ date?: Date; startDate?: Date; calendarRules?: GondorLeapYearRuleEnum }> }) {
     const [selected, setSelected] = useState(date || new Date());
     const [focus, setFocus] = useState(date || new Date());
     const [traditional, setTraditional] = useState(false);
     const [names, setNames] = useState<Names>("es");
     const options = { ...defaults(), traditional };
+    const calendarRules = traditional
+        ? GondorLeapYearRuleEnum.TRADITIONAL
+        : GondorLeapYearRuleEnum.GREGORIAN;
     const onSelect = (next: Date) => { setSelected(next); setFocus(next); };
     return <section className="historical-workbench" aria-label="Ejercicio anual de la Comarca">
         <div className="historical-controls">
@@ -67,7 +71,7 @@ function ShireYearExercise({ date, Original }: { date?: Date; Original: React.Co
         </div>
         <p>Fecha consultada: <strong>{civilDate(selected)}</strong>. Cambiar la regla modifica los años intercalados; conserva el mismo punto de referencia civil.</p>
         <CalendarPanel system="shire" focus={focus} date={selected} options={options} names={names} onFocus={setFocus} onSelect={onSelect} initialYearView />
-        <details className="historical-advanced"><summary>Ver la comparación anual original de las tres nomenclaturas</summary><Original key={selected.toDateString()} date={selected}/></details>
+        <details className="historical-advanced"><summary>Ver la comparación anual original de las tres nomenclaturas</summary><Original key={selected.toDateString()} date={selected} startDate={options.shireEpoch} calendarRules={calendarRules}/></details>
     </section>;
 }
 
@@ -320,7 +324,7 @@ function WorkshopCalendarMark({ view }: { view: string }) {
         {iconSystems.map((system) => <CalendarIcon key={system} system={system} />)}
     </span>;
 }
-export function Workshop({ embedded = false, initialView, route }: { embedded?: boolean; initialView?: string; route?: string } = {}) {
+export function Workshop({ embedded = false, initialView, route, initialShireSyncScheme }: { embedded?: boolean; initialView?: string; route?: string; initialShireSyncScheme?: number } = {}) {
     const initial = new URLSearchParams(location.search).get("vista");
     const [view, setView] = useState(
         samples.some((s) => s.id === initialView)
@@ -419,6 +423,12 @@ export function Workshop({ embedded = false, initialView, route }: { embedded?: 
                             preset={preset}
                             date={presetDate(preset?.date)}
                             shireSyncScheme={preset?.shireSyncScheme}
+                            shireSyncLabels={view === "comparador" ? shireSchemes : undefined}
+                            initialShireSyncScheme={
+                                view === "comparador"
+                                    ? initialShireSyncScheme
+                                    : undefined
+                            }
                             shireRegion={preset?.shireSyncScheme === undefined ? undefined : "shire"}
                         />
                     </div>

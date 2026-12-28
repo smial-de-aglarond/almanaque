@@ -110,18 +110,24 @@ export interface Options {
     rivendellRules: RivendellRulesEnum;
 }
 export const defaults = (): Options => ({
-    shireSync: 0,
+    shireSync: 1,
     rivendellSync: 0,
-    shireEpoch: fullYearDate(0, 11, 21),
+    shireEpoch: fullYearDate(0, 11, 23),
     rivendellEpoch: fullYearDate(1, 2, 22),
     traditional: false,
     rivendellRules: RivendellRulesEnum.TRADITIONAL,
 });
 export const shireSchemes = [
     "Solsticio de verano del hemisferio norte",
-    "9 del primer mes hobbit con el 1 de enero gregoriano",
-    "Año Nuevo con el 25 de diciembre",
-    "Solsticio de verano del hemisferio sur",
+    "Referencia del Apéndice D (aproximada)",
+    "Año Nuevo hobbit el 25 de diciembre",
+    "Adaptación estacional austral",
+];
+export const shireSchemeDescriptions = [
+    "Esta sincronización aproxima el Día de Año Medio de la Comarca al solsticio de verano del calendario gregoriano moderno. Es especialmente útil para quienes desean relacionar las festividades hobbits con las estaciones del hemisferio norte.",
+    "Esta sincronización parte de la correspondencia aproximada que Tolkien establece entre nuestro 1 de enero y el noveno día del primer mes de la Comarca. Permite utilizar una referencia común independientemente del país del lector. No representa una fecha histórica exacta en nuestro mundo.",
+    "Esta sincronización coloca el Año Nuevo hobbit el 25 de diciembre como una convención alternativa de inicio invernal.",
+    "Esta alternativa aproxima las festividades de la Comarca a las estaciones del hemisferio sur. Modifica sus equivalencias gregorianas, pero no las fechas internas de los acontecimientos narrados por Tolkien. Se elige voluntariamente; no se activa por ubicación, país o zona horaria.",
 ];
 export const rivendellSchemes = [
     "Enderi cerca del 22 de septiembre",
