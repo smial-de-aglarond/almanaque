@@ -1,5 +1,5 @@
 /** Presentación nueva de Aglarond. Cálculos originales: Paul Sarando (EPL-1.0). */
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
     Calendar,
     CalendarDate,
@@ -64,6 +64,8 @@ import {
     type CivilDateParts,
 } from "./today";
 import { resolvePageFromHash } from "./routes";
+import { parseShareUrl, ShareableCalendarState } from "./shareQuery";
+import { ShareQueryControl } from "./ShareQueryControl";
 
 const source = "https://github.com/psarando/shire-reckoning";
 const authorProfile = "https://github.com/psarando";
@@ -642,14 +644,23 @@ function About() {
 
 export default function App() {
     const route = location.hash.slice(1).split("/");
-    const [page, setPage] = useState(() => resolvePageFromHash(location.hash));
+    const [startup] = useState(() => {
+        const shared = parseShareUrl(window.location.href);
+        const hasShareMarker = new URLSearchParams(window.location.search).has("ag_v");
+        return { preferences: loadGeneralPreferences(), shared, invalidShared: hasShareMarker && !shared };
+    });
+    const initialPreferences: ShareableCalendarState | ReturnType<typeof loadGeneralPreferences> = startup.shared || startup.preferences;
+    const initialShare = startup.shared;
+    const skipPreferenceSave = useRef(Boolean(initialShare));
+    const [page, setPage] = useState(() => initialShare && !location.hash ? "calendarios" : resolvePageFromHash(location.hash));
     const [workshopInitialView, setWorkshopInitialView] = useState(route[1] || "comparador");
     const [workshopPath, setWorkshopPath] = useState(location.hash.slice(1));
     const [readerSegment, setReaderSegment] = useState(route[1] || "");
-    const [initialPreferences] = useState(loadGeneralPreferences);
     const { today, timeZone, refresh: refreshToday } = useLocalToday();
     const [dateTracking, setDateTracking] = useState(() =>
-        createDateTrackingState(new Date())
+        initialShare
+            ? selectManualDate(createDateTrackingState(new Date()), initialShare.date)
+            : createDateTrackingState(new Date())
     );
     const date = useMemo(
         () => civilDateFromParts(dateTracking.query),
@@ -718,6 +729,10 @@ export default function App() {
         setSecondFocus(civilDateParts(date));
     }, [dateKey(date)]);
     useEffect(() => {
+        if (skipPreferenceSave.current) {
+            skipPreferenceSave.current = false;
+            return;
+        }
         saveGeneralPreferences({
             options,
             names,
@@ -778,6 +793,28 @@ export default function App() {
         }
         history.pushState(null, "", `#${p}`);
         window.scrollTo({ top: 0, behavior: "auto" });
+    };
+    const shareState: ShareableCalendarState = {
+        date: dateTracking.query,
+        options,
+        names,
+        system,
+        compare,
+        second,
+        yearView,
+        vertical,
+        secondYearView,
+        secondVertical,
+    };
+    const openWorkshopDate = (nextDate: Date, nextSystem: System, nextOptions?: Options, nextNames?: Names) => {
+        if (nextOptions) {
+            skipPreferenceSave.current = true;
+            updateOptions(nextOptions);
+        }
+        if (nextNames) setNames(nextNames);
+        chooseDate(nextDate);
+        chooseSystem(nextSystem);
+        navigate("calendarios");
     };
     const chooseDate = (d: Date) => {
         setDateTracking((current) => selectManualDate(current, d));
@@ -903,11 +940,23 @@ export default function App() {
                 </span>
             </header>
             <main id="contenido" tabIndex={-1}>
+                {startup.invalidShared && !["inicio", "calendarios", "efemerides"].includes(page) && <p className="share-query-warning" role="status">El enlace compartido no era válido; se abrió la página de forma segura con la fecha y preferencias locales.</p>}
                 {page === "taller" ? (
                     <Workshop
                         embedded
                         initialView={workshopInitialView}
                         route={workshopPath}
+                        initialDate={date}
+                        initialOptions={options}
+                        initialNames={names}
+                        initialSystem={system}
+                        initialSecond={second}
+                        initialCompare={compare}
+                        initialYearView={yearView}
+                        initialVertical={vertical}
+                        initialSecondYearView={secondYearView}
+                        initialSecondVertical={secondVertical}
+                        onOpenDate={openWorkshopDate}
                         initialShireSyncScheme={
                             options.shireSync >= 0
                                 ? options.shireSync
@@ -942,6 +991,8 @@ export default function App() {
                         onOptionsChange={updateOptions}
                         onChooseSystem={chooseSystem}
                         navigate={navigate}
+                        shareState={shareState}
+                        shareError={startup.invalidShared}
                     />
                 ) : page === "efemerides" ? (
                     <EphemeridesPage
@@ -971,6 +1022,8 @@ export default function App() {
                         onChooseSystem={chooseSystem}
                         navigate={navigate}
                         onOpenGuide={() => navigate("guia/8")}
+                        shareState={shareState}
+                        shareError={startup.invalidShared}
                     />
                 ) : page === "calendarios" ? (
                     <>
@@ -1093,6 +1146,7 @@ export default function App() {
                                 </p>
                             )}
                         </section>
+                        <ShareQueryControl state={shareState} initialError={startup.invalidShared} />
                         <div className="section-title calendar-section-title">
                             <div>
                                 <span className="eyebrow">

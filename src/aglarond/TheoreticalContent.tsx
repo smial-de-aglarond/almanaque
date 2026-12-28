@@ -136,7 +136,53 @@ export default function TheoreticalContent({ part, chapter, navigate }: { part: 
     return <article className="editorial-chapter" id={`capitulo-${n}`} aria-labelledby={`capitulo-${n}-titulo`}>
         <nav className="editorial-breadcrumb" aria-label="Ruta de lectura"><button type="button" onClick={() => navigate(base)}>← Índice de {part === "guia" ? "la Guía" : "Cuaderno"}</button><span>Capítulo {index + 1} de {selected.length}</span></nav>
         <header><span className="eyebrow">{part === "guia" ? groups.find((g) => g.range.includes(n))?.title : "CUADERNO DE AGLAROND"}</span><h1 id={`capitulo-${n}-titulo`}>{titleOf(current).replace(/^\d+\.\s*/, "")}</h1></header>
-        <div className="editorial-chapter-body">{renderBlocks(current.replace(/^## .+\r?\n/, ""), navigate)}{kindleNotes[n]}</div>
+        <div className="editorial-chapter-body">
+            {renderBlocks(current.replace(/^## .+\r?\n/, ""), navigate)}
+            {n === 10 && (
+                <aside className="chapter-reference lunar-date-reference">
+                    <h2>El 8 de Rethe: tres relatos bajo una misma Luna</h2>
+                    <p>
+                        El 8 de Rethe de 1419 pertenece a la cronología interna de la
+                        Guerra del Anillo y corresponde al 8 de marzo de 3019 en el
+                        Apéndice B. Su nota 32 aclara que las fechas de la narración
+                        se expresan según el Cómputo de la Comarca. En esa jornada
+                        narrativa se entrelazan tres recorridos —no necesariamente en
+                        el mismo instante—; la cronología registra la llegada de
+                        Gandalf y Pippin a Minas Tirith el 9 de Rethe:
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>Frodo y Sam:</strong> en el Libro IV, capítulo 6,
+                            dejan Henneth Annûn antes del amanecer y contemplan la Luna
+                            llena. <a href="https://cite.digitaltolkien.com/LR/4.06.001/" target="_blank" rel="noopener noreferrer">Localizador 4.06.001 ↗</a>
+                        </li>
+                        <li>
+                            <strong>Gandalf y Pippin:</strong> en el Libro V, capítulo
+                            1, avanzan hacia Minas Tirith y ven la misma Luna al
+                            ponerse; su llegada a la ciudad corresponde al 9 de Rethe.
+                            <a href="https://cite.digitaltolkien.com/LR/5.01.009/" target="_blank" rel="noopener noreferrer">Localizador 5.01.009 ↗</a>
+                        </li>
+                        <li>
+                            <strong>Aragorn y la Compañía Gris:</strong> el Libro V,
+                            capítulo 2, los sitúa en los Senderos de los Muertos desde
+                            el alba hasta su llegada a Erech a medianoche.
+                            <a href="https://cite.digitaltolkien.com/LR/5.02.123/" target="_blank" rel="noopener noreferrer">Localizador 5.02.123 ↗</a>
+                        </li>
+                    </ul>
+                    <p>
+                        La <a href="https://psarando.github.io/shire-reckoning/Lunar_Readalong.html" target="_blank" rel="noopener noreferrer">tabla lunar 2020–21 de Paul Sarando</a>
+                        asigna el 8 de Rethe al 27 de febrero de 2021 y lo aproxima a
+                        una Luna llena. Esa fecha gregoriana pertenece a una alineación
+                        moderna para acompañar la relectura: no sustituye el 8 de Rethe
+                        de la cronología ni significa que Tolkien situara la historia
+                        en 2021. El orden de las escenas y la fecha interna proceden de
+                        Tolkien; la correspondencia con 2021 es el modelo de
+                        sincronización.
+                    </p>
+                </aside>
+            )}
+            {kindleNotes[n]}
+        </div>
         <nav className="chapter-related" aria-label="Explorar este capítulo"><h2>Explora el tema</h2>{exercises[n]?.map(({ label, id, route }) => <button type="button" className="primary-button" key={id} onClick={() => navigate(route || `taller/${id}/${base}-${n}`)}>{label} →</button>)}<button type="button" className="text-button" onClick={() => navigate("calendarios")}>Consultar una fecha →</button><div className="chapter-glossary"><strong>En el glosario:</strong>{glossaryByChapter[n]?.map((term) => <button type="button" key={term} onClick={() => navigate(`glosario/${encodeURIComponent(term)}`)}>{term}</button>)}</div></nav>
         <nav className="chapter-pagination" aria-label="Capítulos anterior y siguiente">{index > 0 ? <button type="button" onClick={() => navigate(destination(numberOf(selected[index - 1])))}>← {titleOf(selected[index - 1]).replace(/^\d+\.\s*/, "")}</button> : <span/>}{index < selected.length - 1 ? <button type="button" onClick={() => navigate(destination(numberOf(selected[index + 1])))}>{titleOf(selected[index + 1]).replace(/^\d+\.\s*/, "")} →</button> : part === "guia" ? <button type="button" onClick={() => navigate("cuaderno/10")}>Bajo la misma Luna →</button> : <span/>}</nav>
     </article>;

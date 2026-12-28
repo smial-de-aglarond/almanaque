@@ -5,7 +5,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { CalendarIcon, CalendarPanel } from "./CalendarPresentation";
 import { GondorLeapYearRuleEnum } from "../GondorReckoning";
-import { Names, System, civilDate, defaults, shireSchemes, systems } from "./calendar";
+import { Names, Options, System, civilDate, defaults, shireSchemes, systems } from "./calendar";
 import { ExercisePreset, presetDate, workshopRoute } from "./exercisePresets";
 import "./legacy.css";
 
@@ -79,8 +79,18 @@ function ShireYearExercise({ date, Original }: { date?: Date; Original: React.Co
 
 const samples = [
     {
+        id: "resumen-cinco",
+        name: "Cinco cómputos · resumen y comparación",
+        load: () => import("./FiveCalendarsOverview").then((m) => ({ default: m.FiveCalendarsOverview })),
+    },
+    {
+        id: "busqueda-inversa",
+        name: "Búsqueda inversa · fecha de la Tierra Media",
+        load: () => import("./InverseSearch").then((m) => ({ default: m.InverseSearch })),
+    },
+    {
         id: "comparador",
-        name: "Todos los calendarios · sincronización",
+        name: "Comparador original · cuatro paneles configurables",
         load: () =>
             import("../examples/TolkienCalendars").then((m) => ({
                 default: m.TolkienCalendarsExample,
@@ -116,11 +126,8 @@ const samples = [
     },
     {
         id: "icalendar",
-        name: "Generador iCalendar de la Comarca",
-        load: () =>
-            import("../examples/ICalendarGenerator").then((m) => ({
-                default: m.ICalendarGenerator,
-            })),
+        name: "Exportar fechas del calendario · iCalendar",
+        load: () => import("./iCalendarExport").then((m) => ({ default: m.ICalendarExport })),
     },
     {
         id: "comarca-anual",
@@ -264,31 +271,33 @@ const samples = [
 const components = samples.map((s) => lazy(s.load as any));
 const workshopGroups = [
     {
-        name: "Comparar y sincronizar",
-        ids: ["comparador", "simulacion", "nuevo-elfico", "luna-1941", "luna-2017", "historia"],
+        name: "Comparar y consultar fechas",
+        ids: ["resumen-cinco", "comparador", "busqueda-inversa", "comarca-anual", "gondor-anual", "rivendel-anual"],
     },
     {
-        name: "Comarca y Bree",
-        ids: ["comarca-anual", "comarca-mes", "comarca-horizontal", "comarca-estacional", "comarca-historico"],
+        name: "Explorar meses, estaciones y vistas",
+        ids: ["comarca-mes", "comarca-horizontal", "comarca-estacional", "gondor-mes", "gondor-horizontal", "gondor-estacional", "rivendel-estacion"],
     },
     {
-        name: "Gondor",
-        ids: ["gondor-anual", "gondor-mes", "gondor-horizontal", "gondor-estacional", "gondor-historico", "deficits"],
+        name: "Reglas, ciclos y deriva",
+        ids: ["comarca-historico", "gondor-historico", "deficits", "rivendel-historico", "rivendel-gregoriano", "rivendel-comarca", "rivendel-alineaciones"],
     },
     {
-        name: "Rivendel",
-        ids: ["rivendel-historico", "rivendel-anual", "rivendel-estacion", "rivendel-gregoriano", "rivendel-comarca", "rivendel-alineaciones"],
+        name: "Historia y simulaciones",
+        ids: ["simulacion", "nuevo-elfico", "luna-1941", "luna-2017", "historia"],
     },
-    { name: "Exportación", ids: ["icalendar"] },
+    { name: "Exportar", ids: ["icalendar"] },
 ];
 const workshopDescriptions: Record<string, React.ReactNode> = {
-    comparador: "Muestra la correspondencia de una misma fecha en los cinco cómputos conservados. Sirve para comparar sus nombres y días especiales; el resultado depende de la fecha y de la sincronización elegida.",
+    "resumen-cinco": "Resume una misma fecha civil en los cinco cómputos. Abre cualquiera de ellos en detalle y compara dos calendarios lado a lado; navegar por sus períodos no cambia la fecha consultada.",
+    "busqueda-inversa": "Parte de un día interno, una fiesta o un día intercalario y busca sus equivalencias civiles con el motor original. Revisa el año interno y la sincronización antes de interpretar una fecha gregoriana.",
+    comparador: "Conserva el comparador original de cuatro paneles: Comarca, Rivendel, Cómputo de los Senescales y Nuevo Cómputo. Puedes cambiar fechas y sincronizaciones, y ajustar por separado los dos anclajes de Gondor. Para un resumen de los cinco cómputos, incluido el de los Reyes, usa «Cinco cómputos · resumen y comparación».",
     simulacion: <>Esta herramienta reúne tres preguntas distintas: la cronología interna de la Tierra Media, descrita principalmente en el Apéndice B; las relaciones entre calendarios, explicadas en el Apéndice D; y su posible correspondencia con fechas gregorianas. El Apéndice B fecha el encuentro de Celeborn y Thranduil el 6 de abril de 3019; su nota 32 aclara que los meses y días se expresan según la Comarca, por lo que la nomenclatura traducida da 6 de Astron. El Apéndice D relaciona de forma aproximada esa fecha con el Yestarë anual de Imladris, cuyo cómputo depende de su propio anclaje y reglas. El 6 de Astron no es un inicio universal del año élfico; la fecha gregoriana mostrada pertenece al modelo seleccionado. Los esquemas lunares 1941–42, 2017–18 y 2020–21 ensayan fases que el relato describe para acompañar una relectura y la observación del cielo. Otros modelos: Beda alinea el primer año de la Cuarta Edad con 3952 a. C.; James Strom usa cálculos de Stellarium para situar el Día de Año Medio de 3019 en 4008 a. C.; Joe Bartram alinea el año hobbit 8077 con una reconstrucción publicada en 2015; y <a href="https://github.com/psarando" target="_blank" rel="noopener noreferrer">Paul Sarando<span aria-hidden="true"> ↗</span><span className="sr-only"> (abre en una pestaña nueva)</span></a> ensaya otro anclaje con Stellarium y una observación de <em>The Nature of Middle-earth</em>. Son propuestas de autores modernos, no fechas históricas establecidas por Tolkien.</>,
     "nuevo-elfico": "Reúne una reconstrucción de Yestarë en T. E. 3019 con un hito fechado por Tolkien: el encuentro de Celeborn y Thranduil el 6 de Astron. El Apéndice D da una relación aproximada con Yestarë de Imladris; el año nuevo élfico anual se calcula con el anclaje y las reglas de Rivendel. El 6 de Astron no es una fecha universal para todos los Yestarë. La equivalencia gregoriana cambia con el modelo seleccionado.",
     "luna-1941": "Relaciona fechas del relato con fases lunares reales de 1941–42. La propuesta parte de un análisis del Reader’s Companion sobre fases que Tolkien habría tenido presentes al escribir. Permite releer en paralelo con el cielo; el anclaje del año de la historia a esas fechas reales es una reconstrucción.",
     "luna-2017": "Usa que las fases de 2017–18 repiten aproximadamente las de 1941–42 tras un ciclo de 19 años. El modelo desplaza un día la alineación para colocar la luna llena importante cerca de Rethe 7/8; otras fases descritas quedan menos ajustadas. Sirve para una relectura acompañada de observación lunar, no para fechar históricamente los sucesos.",
     historia: "Ordena sucesos narrados y fechas de los apéndices para recorrer la cronología interna de la Tierra Media. Ayuda a estudiar qué ocurre antes y después; sus correspondencias gregorianas cambian con el modelo y no deben leerse como datación histórica de Tolkien.",
-    "icalendar": "Prepara un archivo iCalendar con fechas de la Comarca para importarlas en una agenda compatible. Es una exportación de la conversión configurada: la fecha gregoriana depende de la sincronización y no modifica el cómputo hobbit.",
+    "icalendar": "Prepara un archivo iCalendar con fechas concretas del año civil elegido y los cómputos seleccionados. Las fechas se calculan con la sincronización y las reglas activas; el archivo no usa recurrencias anuales que oculten los desplazamientos.",
     "comarca-anual": "Presenta el año hobbit completo y permite contrastar los nombres narrativos, los de la Comarca y los de Bree. Úsalo para observar cómo se reparten meses, fiestas y días fuera de los meses; no equipara meses homónimos con meses gregorianos.",
     "comarca-mes": "Muestra un mes hobbit y sus días en una cuadrícula vertical. Cada casilla conserva la correspondencia que produce el motor bajo la sincronización activa.",
     "comarca-horizontal": "Presenta el mismo tipo de mes hobbit en una cuadrícula horizontal. La orientación cambia la lectura visual, no las reglas ni las fechas calculadas.",
@@ -308,7 +317,7 @@ const workshopDescriptions: Record<string, React.ReactNode> = {
     "rivendel-alineaciones": "Reúne propuestas de alineación entre el Año Nuevo de Imladris y el de la Comarca. Úsalo para contrastar supuestos explícitos; cada alineación moderna debe distinguirse de la relación puntual que Tolkien da para T. E. 3019.",
 };
 function calendarIconsForTool(id: string): System[] {
-    if (id === "comparador" || id === "simulacion" || id === "historia" || id.startsWith("luna-")) {
+    if (id === "comparador" || id === "resumen-cinco" || id === "busqueda-inversa" || id === "simulacion" || id === "historia" || id.startsWith("luna-")) {
         return systems.map((item) => item.id);
     }
     if (id.startsWith("gondor") || id === "deficits") {
@@ -326,7 +335,7 @@ function WorkshopCalendarMark({ view }: { view: string }) {
         {iconSystems.map((system) => <CalendarIcon key={system} system={system} />)}
     </span>;
 }
-export function Workshop({ embedded = false, initialView, route, initialShireSyncScheme, initialShireStartDate }: { embedded?: boolean; initialView?: string; route?: string; initialShireSyncScheme?: number; initialShireStartDate?: Date } = {}) {
+export function Workshop({ embedded = false, initialView, route, initialShireSyncScheme, initialShireStartDate, initialDate, initialOptions, initialNames, initialSystem, initialSecond, initialCompare, initialYearView, initialVertical, initialSecondYearView, initialSecondVertical, onOpenDate }: { embedded?: boolean; initialView?: string; route?: string; initialShireSyncScheme?: number; initialShireStartDate?: Date; initialDate?: Date; initialOptions?: Options; initialNames?: Names; initialSystem?: System; initialSecond?: System; initialCompare?: boolean; initialYearView?: boolean; initialVertical?: boolean; initialSecondYearView?: boolean; initialSecondVertical?: boolean; onOpenDate?: (date: Date, system: System, options?: Options, names?: Names) => void } = {}) {
     const initial = new URLSearchParams(location.search).get("vista");
     const [view, setView] = useState(
         samples.some((s) => s.id === initialView)
@@ -423,7 +432,17 @@ export function Workshop({ embedded = false, initialView, route, initialShireSyn
                         <Example
                             key={`${view}/${preset?.id || "default"}`}
                             preset={preset}
-                            date={presetDate(preset?.date)}
+                            date={preset ? presetDate(preset.date) : initialDate}
+                            options={initialOptions}
+                            names={initialNames}
+                            initialSystem={initialSystem}
+                            initialSecond={initialSecond}
+                            initialCompare={initialCompare}
+                            initialYearView={initialYearView}
+                            initialVertical={initialVertical}
+                            initialSecondYearView={initialSecondYearView}
+                            initialSecondVertical={initialSecondVertical}
+                            onOpenDate={onOpenDate}
                             shireSyncScheme={preset?.shireSyncScheme}
                             shireSyncLabels={view === "comparador" ? shireSchemes : undefined}
                             initialShireSyncScheme={

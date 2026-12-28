@@ -2307,6 +2307,129 @@ input::-webkit-inner-spin-button {
     }
 }
 
+.share-query-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0 0 22px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(13, 42, 62, .58);
+    color: var(--muted);
+    font-size: 12px;
+}
+.share-query-warning { margin: 18px auto; max-width: 1100px; padding: 10px 14px; border-left: 3px solid #e5bc6a; background: #172d3c; color: var(--ink); font-size: 12px; }
+.share-query-control > p { flex: 1 1 100%; margin: 0; }
+.share-query-link { display: flex; flex: 1 1 320px; align-items: center; gap: 8px; min-width: 0; }
+.share-query-link input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 7px 9px; border: 1px solid var(--line); background: #071a29; color: var(--ink); font-size: 11px; }
+
+.five-calendars-overview { display: grid; gap: 18px; color: var(--ink); }
+.five-calendars-heading { max-width: 920px; }
+.five-calendars-heading h2 { margin: 5px 0 8px; font-size: clamp(24px, 3vw, 34px); }
+.five-calendars-heading p { max-width: 82ch; color: var(--muted); line-height: 1.6; }
+.five-calendars-query { padding: 11px 14px; border-left: 2px solid var(--crystal); background: rgba(13, 42, 62, .6); }
+.five-calendars-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.five-calendar-summary-card { display: flex; min-width: 0; min-height: 154px; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 5px; background: #102d43; color: var(--ink); text-align: left; }
+.five-calendar-summary-card:hover, .five-calendar-summary-card:focus-visible { border-color: var(--blue); background: #153c54; }
+.five-calendar-summary-name { display: flex; align-items: center; gap: 7px; color: var(--blue); font-size: 12px; font-weight: 700; }
+.five-calendar-summary-name .calendar-system-icon { width: 24px; height: 24px; flex: none; }
+.five-calendar-summary-card > strong { font: 19px/1.2 Georgia, serif; }
+.five-calendar-summary-card > span:not(.five-calendar-summary-name), .five-calendar-summary-card small { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.five-calendar-civil-note { color: #d8ecf5 !important; }
+.five-calendars-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.five-calendars-detail { display: grid; gap: 14px; padding-top: 15px; border-top: 1px solid var(--line); }
+.five-calendars-detail-intro { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.five-calendars-detail-intro strong { color: var(--ink); font: 19px Georgia, serif; }
+.five-calendars-detail-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.five-calendars-detail-pickers label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+.five-calendars-detail-pickers select { min-width: 0; width: 100%; padding: 9px; border: 1px solid var(--line); background: #071a29; color: var(--ink); }
+.five-calendars-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
+.five-calendars-panels > * { min-width: 0; }
+.five-calendars-model-note { margin: 0; padding: 10px 13px; border-left: 2px solid var(--blue); background: #0b263a; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.workshop-example-frame .five-calendars-overview .calendar-paper { width: 100%; min-width: 0; }
+.workshop-example-frame .five-calendar-summary-card { white-space: normal; }
+
+@media (max-width: 1050px) {
+    .five-calendars-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .five-calendars-panels { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .five-calendars-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .five-calendar-summary-card { min-height: 142px; padding: 11px; }
+    .five-calendar-summary-card > strong { font-size: 16px; }
+    .five-calendars-detail-pickers { grid-template-columns: minmax(0, 1fr); }
+    .five-calendars-overview .period-heading { gap: 6px; }
+    .five-calendars-overview .period-heading h2 { font-size: 20px; }
+    .share-query-control { align-items: flex-start; }
+    .share-query-link { align-items: stretch; flex-direction: column; }
+}
+
+.inverse-search, .ical-export { display: grid; gap: 16px; max-width: 1120px; margin: 0 auto; color: var(--ink); }
+.inverse-search-heading, .ical-export-header { max-width: 850px; }
+.inverse-search-heading h2, .ical-export-header h2 { margin: 5px 0 8px; font-size: clamp(24px, 3vw, 34px); }
+.inverse-search-heading p, .ical-export-header p { color: var(--muted); line-height: 1.6; }
+.inverse-search-form, .ical-export-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 5px; background: #0d293d; }
+.inverse-search-form > label, .ical-export-controls > label { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: 12px; }
+.inverse-search-form input, .inverse-search-form select, .ical-export-controls input, .ical-export-controls select { min-width: 0; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 3px; background: #071a29; color: var(--ink); }
+.inverse-help { grid-column: 1 / -1; margin: -8px 0 0; color: var(--muted); font-size: 11px; }
+.inverse-date-kind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 9px 10px; border: 1px solid var(--line); }
+.inverse-date-kind legend { color: var(--blue); font-size: 11px; }
+.inverse-date-kind label { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.inverse-date-kind input { width: auto; flex: none; margin-top: 2px; }
+.inverse-ordinary-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, .35fr); gap: 10px; }
+.inverse-search-form > button { align-self: end; width: fit-content; }
+.inverse-active-model { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 14px; border-left: 2px solid var(--blue); background: rgba(13, 42, 62, .6); color: var(--muted); font-size: 11px; }
+.inverse-active-model strong { color: var(--ink); }
+.inverse-message, .ical-error { padding: 10px 13px; border-left: 3px solid #e5bc6a; background: #172d3c; color: var(--ink); }
+.inverse-results { display: grid; gap: 10px; }
+.inverse-results h3 { margin: 0; font: 22px Georgia, serif; }
+.inverse-results > p { margin: 0; color: var(--muted); font-size: 12px; }
+.inverse-result-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 15px; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #102d43; }
+.inverse-result-card > div:first-child { display: grid; align-content: start; gap: 5px; }
+.inverse-result-card > div:first-child > strong { font: 21px Georgia, serif; }
+.inverse-result-card > div:first-child > span:last-child { color: var(--muted); font-size: 11px; }
+.inverse-equivalences { min-width: 0; }
+.inverse-equivalences h4 { margin: 0 0 7px; color: var(--blue); font-size: 12px; }
+.inverse-equivalences p { margin: 4px 0; color: var(--muted); font-size: 11px; }
+.inverse-equivalences strong { color: var(--ink); }
+.inverse-result-card > button { grid-column: 1 / -1; justify-self: start; padding: 9px 12px; border: 1px solid var(--line); border-radius: 3px; background: #153c54; color: var(--ink); }
+.inverse-civil-note { padding-top: 10px; border-top: 1px solid var(--line); }
+
+.ical-export-controls > fieldset { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--line); }
+.ical-export-controls > fieldset legend { color: var(--blue); font-size: 11px; }
+.ical-system-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ical-system-options label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+.ical-system-options input { width: auto; }
+.ical-help { grid-column: 1 / -1; margin: -8px 0 0; color: var(--muted); font-size: 11px; }
+.ical-model-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-column: 1 / -1; }
+.ical-active-model { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-left: 2px solid var(--blue); background: #071a29; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.ical-active-model strong { color: var(--ink); }
+.ical-preview { padding: 14px; border: 1px solid var(--line); background: #102d43; }
+.ical-preview h3 { margin-bottom: 6px; font-size: 20px; }
+.ical-preview > p { color: var(--muted); font-size: 11px; }
+.ical-preview ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ical-preview li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 9px; padding: 9px; border-top: 1px solid var(--line); font-size: 11px; }
+.ical-preview li > span:last-of-type { color: var(--muted); }
+.ical-preview li button, .ical-export-actions button { padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; background: #153c54; color: var(--ink); }
+.ical-export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ical-export-actions button:disabled { opacity: .55; }
+.ical-export-actions span { color: var(--muted); font-size: 11px; }
+.ical-format-note { padding: 10px 12px; border: 1px solid var(--line); background: #0d293d; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.ical-format-note summary { color: var(--blue); font-weight: 700; }
+.ical-format-note p { margin: 8px 0 0; }
+
+@media (max-width: 760px) {
+    .inverse-search-form, .ical-export-controls { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    .inverse-help, .ical-help, .ical-model-controls, .ical-active-model { grid-column: 1; }
+    .inverse-date-kind, .ical-model-controls { grid-template-columns: minmax(0, 1fr); }
+    .inverse-result-card { grid-template-columns: minmax(0, 1fr); }
+    .ical-system-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ical-preview li { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .ical-preview li button { justify-self: start; }
+}
+
 /* Historical synchronization, presented as a native Aglarond calendar view. */
 .historical-workbench { min-width: 0; max-width: 1480px; margin: 0 auto; padding: clamp(16px, 3vw, 38px); }
 .historical-workbench-heading { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 0 18px; }

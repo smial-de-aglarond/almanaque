@@ -218,11 +218,11 @@ export const civilEfemerides: CivilCommemoration[] = [
         category: "community",
         originYear: 2003,
         localTime: { hour: 21, minute: 0 },
-        source: "La convocatoria internacional coordinada se anunció en noviembre de 2002 para el primer brindis del 3 de enero de 2003. La Tolkien Society convoca la tradición anual a las 21:00 locales.",
+        source: "Brindis internacional documentado desde 2003; la Tolkien Society convoca la tradición anual a las 21:00 locales. El anuncio de 2002 respalda esa convocatoria, pero no demuestra que no hubiera brindis anteriores.",
         sourceHref: "https://www.tolkiensociety.org/society/events/toast/",
         additionalSources: [
             {
-                label: "Anuncio del primer brindis internacional (2002)",
+                label: "Anuncio de la convocatoria internacional (2002)",
                 href: "https://www.theonering.net/torwp/2002/11/29/26059-tolkiens-eleventy-one-birthday-party-2/",
             },
             {

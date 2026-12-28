@@ -27,6 +27,8 @@ import {
 } from "./ephemerides";
 import { CivilDateParts, DateQueryMode, civilDateFromParts } from "./today";
 import { ToastCountdown } from "./ToastCountdown";
+import { ShareQueryControl } from "./ShareQueryControl";
+import { ShareableCalendarState } from "./shareQuery";
 
 type CalendarResult = {
     system: (typeof systems)[number];
@@ -162,6 +164,8 @@ interface PageCommonProps extends DateFormProps {
     onOptionsChange: (options: Options) => void;
     onChooseSystem: (system: System) => void;
     navigate: (page: string) => void;
+    shareState?: ShareableCalendarState;
+    shareError?: boolean;
 }
 
 export function HomePage(props: PageCommonProps) {
@@ -196,6 +200,8 @@ export function HomePage(props: PageCommonProps) {
             </div>
             <div className="home-query-box"><QueryDateForm {...props} idPrefix="home"/></div>
         </section>
+
+        {props.shareState && <ShareQueryControl state={props.shareState} initialError={props.shareError} />}
 
         <ToastCountdown />
 
@@ -283,6 +289,7 @@ export function EphemeridesPage(props: EphemeridesPageProps) {
             <button type="button" className="text-button" onClick={props.onOpenGuide}>Leer la explicación sobre sincronizaciones en la Guía ↗</button>
         </section>
         <QueryDateForm {...props} idPrefix="ephemerides"/>
+        {props.shareState && <ShareQueryControl state={props.shareState} initialError={props.shareError} />}
         <ToastCountdown mode="compact" />
         <section className="ephemeris-controls" aria-label="Filtros de efemérides">
             <label>Año civil<input type="number" value={civilYearInput} onChange={(event) => setCivilYearInput(event.target.value)} aria-describedby="civil-year-help"/></label>

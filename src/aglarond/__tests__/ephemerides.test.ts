@@ -133,9 +133,9 @@ describe("efemérides y proyecciones civiles", () => {
         expect(toast.originYear).toBe(2003);
         expect(toast.localTime).toEqual({ hour: 21, minute: 0 });
         expect(toast.description).toContain("¡El Profesor!");
-        expect(toast.source).toContain("primer brindis del 3 de enero de 2003");
+        expect(toast.source).toContain("documentado desde 2003");
         expect(toast.sourceHref).toBe("https://www.tolkiensociety.org/society/events/toast/");
-        expect(toast.additionalSources?.find((source) => source.label.includes("primer brindis"))?.href).toBe(
+        expect(toast.additionalSources?.find((source) => source.label.includes("convocatoria internacional"))?.href).toBe(
             "https://www.theonering.net/torwp/2002/11/29/26059-tolkiens-eleventy-one-birthday-party-2/"
         );
         expect(toast.additionalSources?.find((source) => source.label.includes("2010"))?.href).toBe(
