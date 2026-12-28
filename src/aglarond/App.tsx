@@ -13,7 +13,6 @@ import {
     Names,
     Options,
     systems,
-    defaults,
     getCalendar,
     selectedDay,
     civilDate,
@@ -34,16 +33,32 @@ import {
 } from "./calendar";
 import logo from "./assets/aglarond-textura-optimized.png";
 import society from "./assets/sociedad-tolkiendili-blanco-optimized.png";
+import "./assets/favicon.ico";
 import "./style.css";
 import Introduction from "./editorial/Introduction";
 import { Workshop } from "./legacy";
-import { CalendarIcon, CalendarPanel as SharedCalendarPanel } from "./CalendarPresentation";
+import {
+    CalendarIcon,
+    CalendarPanel as SharedCalendarPanel,
+    WeekdayHeaderCell,
+} from "./CalendarPresentation";
 import TheoreticalContent from "./TheoreticalContent";
 import {
-    loadShireSync,
     restoreDefaultShireSync,
-    saveShireSync,
 } from "./syncPreference";
+import {
+    loadGeneralPreferences,
+    resetGeneralPreferences,
+    saveGeneralPreferences,
+} from "./preferences";
+import {
+    createDateTrackingState,
+    localCivilDate,
+    returnToToday,
+    selectManualDate,
+    updateLocalToday,
+    useLocalToday,
+} from "./today";
 
 const source = "https://github.com/psarando/shire-reckoning";
 const authorProfile = "https://github.com/psarando";
@@ -200,9 +215,7 @@ function MonthGrid({
                             <thead>
                                 <tr>
                                     {labels.map((l, i) => (
-                                        <th scope="col" key={i}>
-                                            <span title={l}>{l}</span>
-                                        </th>
+                                        <WeekdayHeaderCell key={i} name={l} />
                                     ))}
                                 </tr>
                             </thead>
@@ -632,20 +645,27 @@ export default function App() {
     const [workshopInitialView, setWorkshopInitialView] = useState(route[1] || "comparador");
     const [workshopPath, setWorkshopPath] = useState(location.hash.slice(1));
     const [readerSegment, setReaderSegment] = useState(route[1] || "");
-    const [date, setDate] = useState(() => new Date());
-    const [focus, setFocus] = useState(date);
-    const [secondFocus, setSecondFocus] = useState(date);
-    const [system, setSystem] = useState<System>("shire");
-    const [names, setNames] = useState<Names>("es");
-    const [options, setOptions] = useState<Options>(() =>
-        setShireScheme(defaults(), loadShireSync())
+    const [initialPreferences] = useState(loadGeneralPreferences);
+    const { today, refresh: refreshToday } = useLocalToday();
+    const [dateTracking, setDateTracking] = useState(() =>
+        createDateTrackingState(new Date())
     );
+    const date = dateTracking.query;
+    const [focus, setFocus] = useState(() => localCivilDate());
+    const [secondFocus, setSecondFocus] = useState(() => localCivilDate());
+    const [system, setSystem] = useState<System>(initialPreferences.system);
+    const [names, setNames] = useState<Names>(initialPreferences.names);
+    const [options, setOptions] = useState<Options>(initialPreferences.options);
     const [day, setDay] = useState(String(date.getDate()));
     const [month, setMonth] = useState(String(date.getMonth()));
     const [year, setYear] = useState(String(date.getFullYear()));
     const [error, setError] = useState("");
-    const [compare, setCompare] = useState(false);
-    const [second, setSecond] = useState<System>("rivendell");
+    const [compare, setCompare] = useState(initialPreferences.compare);
+    const [second, setSecond] = useState<System>(initialPreferences.second);
+    const [yearView, setYearView] = useState(initialPreferences.yearView);
+    const [vertical, setVertical] = useState(initialPreferences.vertical);
+    const [secondYearView, setSecondYearView] = useState(initialPreferences.secondYearView);
+    const [secondVertical, setSecondVertical] = useState(initialPreferences.secondVertical);
     const [customShire, setCustomShire] = useState({
         d: "21",
         m: "11",
@@ -658,11 +678,31 @@ export default function App() {
     });
     const [customError, setCustomError] = useState("");
     useEffect(() => {
+        const updated = updateLocalToday(dateTracking, today);
+        if (updated !== dateTracking) {
+            setDateTracking(updated);
+            if (dateTracking.mode === "today") setFocus(new Date(updated.query));
+        }
+    }, [today, dateTracking]);
+    useEffect(() => {
         setDay(String(date.getDate()));
         setMonth(String(date.getMonth()));
         setYear(String(date.getFullYear()));
         setSecondFocus(new Date(date));
     }, [dateKey(date)]);
+    useEffect(() => {
+        saveGeneralPreferences({
+            options,
+            names,
+            system,
+            compare,
+            second,
+            yearView,
+            vertical,
+            secondYearView,
+            secondVertical,
+        });
+    }, [options, names, system, compare, second, yearView, vertical, secondYearView, secondVertical]);
     useEffect(() => {
         setCustomShire({
             d: String(options.shireEpoch.getDate()),
@@ -713,12 +753,32 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: "auto" });
     };
     const chooseDate = (d: Date) => {
-        setDate(new Date(d));
+        setDateTracking((current) => selectManualDate(current, d));
         setFocus(new Date(d));
         setDay(String(d.getDate()));
         setMonth(String(d.getMonth()));
         setYear(String(d.getFullYear()));
         setError("");
+    };
+    const chooseToday = () => {
+        const currentToday = refreshToday();
+        setDateTracking((current) => returnToToday(current, currentToday));
+        setFocus(new Date(currentToday));
+        setError("");
+    };
+    const restorePreferences = () => {
+        const restored = resetGeneralPreferences();
+        setOptions(restored.options);
+        setNames(restored.names);
+        setSystem(restored.system);
+        setCompare(restored.compare);
+        setSecond(restored.second);
+        setYearView(restored.yearView);
+        setVertical(restored.vertical);
+        setSecondYearView(restored.secondYearView);
+        setSecondVertical(restored.secondVertical);
+        setFocus(new Date(date));
+        setSecondFocus(new Date(date));
     };
     const chooseSystem = (s: System) => {
         setSystem(s);
@@ -822,8 +882,9 @@ export default function App() {
                         initialShireSyncScheme={
                             options.shireSync >= 0
                                 ? options.shireSync
-                                : loadShireSync()
+                                : -1
                         }
+                        initialShireStartDate={options.shireSync < 0 ? options.shireEpoch : undefined}
                     />
                 ) : page === "calendarios" ? (
                     <>
@@ -871,6 +932,13 @@ export default function App() {
                                     El punto de partida
                                 </span>
                                 <h2>Elige un día de nuestro calendario</h2>
+                                <p className="date-mode-status" aria-live="polite">
+                                    {dateTracking.mode === "today" ? (
+                                        <><strong>Hoy · seguimiento activo.</strong> Se actualizará con la fecha local del dispositivo.</>
+                                    ) : (
+                                        <><strong>Consulta manual.</strong> Hoy es {civilDate(today)}; la fecha consultada se mantendrá hasta que elijas otra o pulses Hoy.</>
+                                    )}
+                                </p>
                             </div>
                             <form onSubmit={applyDate}>
                                 <label>
@@ -923,7 +991,8 @@ export default function App() {
                                 <button
                                     type="button"
                                     className="today-button"
-                                    onClick={() => chooseDate(new Date())}
+                                    aria-pressed={dateTracking.mode === "today"}
+                                    onClick={chooseToday}
                                 >
                                     Hoy
                                 </button>
@@ -1011,10 +1080,7 @@ export default function App() {
                                                 Español · a partir del inglés
                                             </option>
                                             <option value="original">
-                                                Originales · hobbit / quenya
-                                            </option>
-                                            <option value="quenya">
-                                                Quenya · hobbit en Comarca
+                                                Originales · nombres hobbits y quenya
                                             </option>
                                             <option value="sindarin">
                                                 Sindarin · hobbit en Comarca
@@ -1023,7 +1089,7 @@ export default function App() {
                                                 Inglés del proyecto original
                                             </option>
                                             <option value="bree">
-                                                Bree · quenya en los otros
+                                                Nombres de Bree · otros cómputos
                                             </option>
                                         </select>
                                     </label>
@@ -1056,6 +1122,10 @@ export default function App() {
                                         names={names}
                                         onFocus={setFocus}
                                         onSelect={chooseDate}
+                                        yearView={yearView}
+                                        vertical={vertical}
+                                        onYearViewChange={setYearView}
+                                        onVerticalChange={setVertical}
                                     />
                                     {compare && (
                                         <div className="second-calendar">
@@ -1089,6 +1159,10 @@ export default function App() {
                                                 onFocus={setSecondFocus}
                                                 onSelect={chooseDate}
                                                 compact
+                                                yearView={secondYearView}
+                                                vertical={secondVertical}
+                                                onYearViewChange={setSecondYearView}
+                                                onVerticalChange={setSecondVertical}
                                             />
                                         </div>
                                     )}
@@ -1124,7 +1198,6 @@ export default function App() {
                                                     value={options.shireSync}
                                                     onChange={(e) => {
                                                         const scheme = Number(e.target.value);
-                                                        saveShireSync(scheme);
                                                         setOptions(
                                                             setShireScheme(
                                                                 options,
@@ -1169,7 +1242,6 @@ export default function App() {
                                                     className="text-button sync-reset"
                                                     onClick={() => {
                                                         const restored = restoreDefaultShireSync(options);
-                                                        saveShireSync(restored.shireSync);
                                                         setOptions(restored);
                                                         setFocus(new Date(date));
                                                     }}
@@ -1252,7 +1324,6 @@ export default function App() {
                                                     onChange={(e) =>
                                                         setOptions({
                                                             ...options,
-                                                            rivendellSync: -1,
                                                             rivendellRules: e
                                                                 .target
                                                                 .value as RivendellRulesEnum,
@@ -1381,6 +1452,15 @@ export default function App() {
                                                     Abrir el taller
                                                 </External>
                                             </div>
+                                        </div>
+                                        <div className="preferences-reset">
+                                            <div>
+                                                <strong>Preferencias de este dispositivo</strong>
+                                                <p>La sincronización, los nombres, el cómputo y las vistas se guardan aquí. La fecha consultada no se conserva al recargar.</p>
+                                            </div>
+                                            <button type="button" className="text-button" onClick={restorePreferences}>
+                                                Restablecer configuración general
+                                            </button>
                                         </div>
                                     </div>
                                 </details>

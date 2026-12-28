@@ -4,6 +4,16 @@ import { System, Names, Options, systems, getCalendar, selectedDay, civilDate, m
 
 const info = (s: System) => systems.find((x) => x.id === s)!;
 
+export function WeekdayHeaderCell({ name }: { name: string }) {
+    const shortName = `${Array.from(name.trim()).slice(0, 3).join("")}.`;
+    return (
+        <th scope="col" aria-label={name} title={name}>
+            <span className="weekday-header-full" aria-hidden="true">{name}</span>
+            <span className="weekday-header-short" aria-hidden="true">{shortName}</span>
+        </th>
+    );
+}
+
 export function CalendarIcon({ system }: { system: System }) {
     // Los cinco diseños proceden de Iconos_Almanaque_Aglarond.zip; todas las
     // vistas usan esta única correspondencia para evitar glifos heredados.
@@ -34,14 +44,24 @@ export function MonthGrid({ cal, system, period, names, date, onSelect, vertical
     return <>
         {special.length > 0 && <div className="intercalary"><span className="eyebrow">Fuera de los meses</span><div>{special.map((d) => <button type="button" key={dateKey(d.gregorian)} className={datesMatch(d.gregorian, date) ? "special selected-special" : "special"} aria-pressed={datesMatch(d.gregorian, date)} onClick={() => onSelect(d.gregorian)}><span aria-hidden="true">✦</span> <strong>{dayLabel(d, system, names)}</strong><span>{civilDate(d.gregorian, true)}</span></button>)}</div></div>}
         <div className={vertical ? "calendar-table-scroll" : ""}><table className={`calendar-grid ${vertical ? "transposed" : ""}`}><caption className="sr-only">{monthName(system, period, names)} · {yearText || `año ${cal.year}`}. Cada día incluye su correspondencia gregoriana.</caption>
-            {vertical ? <><thead><tr><th scope="col">Día</th>{weeks.map((_, i) => <th scope="col" key={i}>Semana {i + 1}</th>)}</tr></thead><tbody>{labels.map((l, i) => <tr key={i}><th scope="row">{l}</th>{weeks.map((w, j) => cell(w[i], `${i}-${j}`))}</tr>)}</tbody></> : <><thead><tr>{labels.map((l, i) => <th scope="col" key={i}><span title={l}>{l}</span></th>)}</tr></thead><tbody>{weeks.map((w, i) => <tr key={i}>{w.map((d, j) => cell(d, `${i}-${j}`))}</tr>)}</tbody></>}
+            {vertical ? <><thead><tr><th scope="col">Día</th>{weeks.map((_, i) => <th scope="col" key={i}>Semana {i + 1}</th>)}</tr></thead><tbody>{labels.map((l, i) => <tr key={i}><th scope="row">{l}</th>{weeks.map((w, j) => cell(w[i], `${i}-${j}`))}</tr>)}</tbody></> : <><thead><tr>{labels.map((l, i) => <WeekdayHeaderCell key={i} name={l}/>)}</tr></thead><tbody>{weeks.map((w, i) => <tr key={i}>{w.map((d, j) => cell(d, `${i}-${j}`))}</tr>)}</tbody></>}
         </table></div>
     </>;
 }
 
-export function CalendarPanel({ system, focus, date, options, names, onFocus, onSelect, compact = false, initialYearView = false, calendarFactory, yearLabel }: { system: System; focus: Date; date: Date; options: Options; names: Names; onFocus: (d: Date) => void; onSelect: (d: Date) => void; compact?: boolean; initialYearView?: boolean; calendarFactory?: (date: Date) => Calendar; yearLabel?: (cal: Calendar, system: System) => string }) {
-    const [yearView, setYearView] = useState(initialYearView);
-    const [vertical, setVertical] = useState(false);
+export function CalendarPanel({ system, focus, date, options, names, onFocus, onSelect, compact = false, initialYearView = false, yearView: controlledYearView, vertical: controlledVertical, onYearViewChange, onVerticalChange, calendarFactory, yearLabel }: { system: System; focus: Date; date: Date; options: Options; names: Names; onFocus: (d: Date) => void; onSelect: (d: Date) => void; compact?: boolean; initialYearView?: boolean; yearView?: boolean; vertical?: boolean; onYearViewChange?: (value: boolean) => void; onVerticalChange?: (value: boolean) => void; calendarFactory?: (date: Date) => Calendar; yearLabel?: (cal: Calendar, system: System) => string }) {
+    const [localYearView, setLocalYearView] = useState(initialYearView);
+    const [localVertical, setLocalVertical] = useState(false);
+    const yearView = controlledYearView ?? localYearView;
+    const vertical = controlledVertical ?? localVertical;
+    const setYearView = (value: boolean) => {
+        setLocalYearView(value);
+        onYearViewChange?.(value);
+    };
+    const setVertical = (value: boolean) => {
+        setLocalVertical(value);
+        onVerticalChange?.(value);
+    };
     const cal = useMemo(() => (calendarFactory || ((d) => getCalendar(d, system, options)))(focus), [dateKey(focus), system, options, calendarFactory]);
     const displayedYear = yearLabel?.(cal, system) || `AÑO ${cal.year.toLocaleString("es-MX", { useGrouping: false })}`;
     const period = selectedDay(cal, focus).month;

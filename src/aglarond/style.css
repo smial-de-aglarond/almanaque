@@ -319,6 +319,16 @@ main > .section-title {
     position: relative;
     margin-bottom: 40px;
 }
+.date-mode-status {
+    margin: 13px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.date-mode-status strong {
+    color: var(--blue);
+    margin-right: 4px;
+}
 .consultation h2 {
     font-size: 23px;
     margin: 4px 0 0;
@@ -981,6 +991,63 @@ input::-webkit-inner-spin-button {
     background: var(--ice);
     padding: 18px;
     border-left: 2px solid var(--line);
+}
+.preferences-reset {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 18px;
+    padding: 15px 17px;
+    border: 1px solid var(--line);
+    background: #0a2030;
+}
+.preferences-reset strong {
+    font-size: 12px;
+}
+.preferences-reset p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.preferences-reset button {
+    flex: 0 0 auto;
+}
+.workshop-canvas .aglarond-example-context {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--crystal);
+    background: #0b2637;
+    color: var(--ink);
+    font: 13px/1.55 "Segoe UI", Arial, sans-serif;
+}
+.workshop-canvas .aglarond-example-context p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font: 12px/1.55 "Segoe UI", Arial, sans-serif;
+}
+.workshop-canvas .aglarond-example-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.workshop-canvas .aglarond-example-actions button {
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: #12374f;
+    color: var(--ink);
+    font: 12px "Segoe UI", Arial, sans-serif;
+}
+.workshop-canvas .aglarond-example-actions button:hover {
+    background: #1b455e;
 }
 .original-tools > div,
 .inline-links {
@@ -1842,6 +1909,18 @@ input::-webkit-inner-spin-button {
     }
 }
 @media (max-width: 520px) {
+    .preferences-reset,
+    .workshop-canvas .aglarond-example-context {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .preferences-reset button {
+        align-self: flex-start;
+    }
+    .workshop-canvas .aglarond-example-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
     .project-resource-list {
         grid-template-columns: minmax(0, 1fr);
         gap: 9px;
@@ -2678,5 +2757,18 @@ body {
     .glossary-list summary > span {
         margin-left: 0;
         line-height: 1.5;
+    }
+}
+
+.weekday-header-short {
+    display: none;
+}
+
+@media (max-width: 520px) {
+    .calendar-grid .weekday-header-full {
+        display: none;
+    }
+    .calendar-grid .weekday-header-short {
+        display: inline;
     }
 }

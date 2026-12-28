@@ -151,6 +151,8 @@ interface TolkienCalendarsExampleProps {
     shireSyncLabels?: readonly string[];
     /** Initial preference supplied by the Aglarond shell; local changes stay within this example. */
     initialShireSyncScheme?: number;
+    /** Custom general preference, supplied only after the reader applied it explicitly. */
+    initialShireStartDate?: Date;
     shireRegion?: ShireRegionEnum;
 }
 
@@ -185,20 +187,42 @@ export function resolveInitialShireSyncScheme(
 const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
     const [currentDate, setDate] = React.useState(props.date || new Date());
 
+    const hasPresetScheme = Number.isInteger(props.shireSyncScheme)
+        && (props.shireSyncScheme as number) >= 0
+        && (props.shireSyncScheme as number) < SyncShireCalendar.length;
+    const generalCustomStart = props.initialShireSyncScheme === -1
+        && props.initialShireStartDate
+        ? new Date(props.initialShireStartDate)
+        : undefined;
+    const initialCustomScheme: ShireCalendarCustomSyncScheme | undefined =
+        !hasPresetScheme && generalCustomStart
+            ? {
+                label: "Sincronización personalizada",
+                startDate: generalCustomStart,
+                gondorLeftStartDate: new Date(generalCustomStart),
+                gondorRightStartDate: new Date(generalCustomStart),
+            }
+            : undefined;
+    const generalScheme = Number.isInteger(props.initialShireSyncScheme)
+        && (props.initialShireSyncScheme as number) >= 0
+        && (props.initialShireSyncScheme as number) < SyncShireCalendar.length
+        ? props.initialShireSyncScheme as number
+        : 0;
+    const initialExampleScheme = hasPresetScheme
+        ? props.shireSyncScheme as number
+        : generalCustomStart
+        ? SyncShireCalendar.length
+        : resolveInitialShireSyncScheme(undefined, props.initialShireSyncScheme);
+
     const [shireAlign, setShireAlign] = React.useState(false);
     const [rivendellAlign, setRivendellAlign] = React.useState(false);
 
-    const [shireSyncScheme, setShireSyncScheme] = React.useState(
-        resolveInitialShireSyncScheme(
-            props.shireSyncScheme,
-            props.initialShireSyncScheme
-        )
-    );
-    const [shireStartDate, setShireStartDate] = React.useState(
-        () => SyncShireCalendar[shireSyncScheme].startDate
-    );
     const [shireCustomSyncScheme, setShireCustomSyncScheme] =
-        React.useState<ShireCalendarCustomSyncScheme>();
+        React.useState<ShireCalendarCustomSyncScheme | undefined>(initialCustomScheme);
+    const [shireSyncScheme, setShireSyncScheme] = React.useState(initialExampleScheme);
+    const [shireStartDate, setShireStartDate] = React.useState(
+        () => new Date(initialCustomScheme?.startDate || SyncShireCalendar[initialExampleScheme].startDate)
+    );
 
     const [shireRegion, setShireRegion] = React.useState(
         props.shireRegion || ShireCalendar.REGION_NAMES_TOLKIEN
@@ -224,6 +248,61 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
     const onDateChanged = (currentDate: Date) => {
         setDate(currentDate);
     };
+
+    const applyShireConfiguration = (scheme: number, customStartDate?: Date) => {
+        const normalizedScheme = customStartDate
+            ? SyncShireCalendar.length
+            : Number.isInteger(scheme)
+                && scheme >= 0
+                && scheme < SyncShireCalendar.length
+                ? scheme
+                : 0;
+        const startDate = new Date(
+            customStartDate || SyncShireCalendar[normalizedScheme].startDate
+        );
+        const custom = customStartDate
+            ? {
+                label: "Sincronización personalizada",
+                startDate,
+                gondorLeftStartDate: new Date(startDate),
+                gondorRightStartDate: new Date(startDate),
+            }
+            : undefined;
+
+        setShireCustomSyncScheme(custom);
+        setShireSyncScheme(normalizedScheme);
+        setShireStartDate(startDate);
+        setGondorLeftStartDate(new Date(startDate));
+        setGondorRightStartDate(new Date(startDate));
+        setRivendellStartDate(
+            adjustRivendellAprilSyncScheme(
+                startDate,
+                rivendellStartDate,
+                rivendellSyncScheme
+            )
+        );
+    };
+
+    const useGeneralConfiguration = () => {
+        applyShireConfiguration(generalScheme, generalCustomStart);
+    };
+
+    const resetExampleConfiguration = () => {
+        if (hasPresetScheme) {
+            applyShireConfiguration(props.shireSyncScheme as number);
+        } else {
+            applyShireConfiguration(generalScheme, generalCustomStart);
+        }
+    };
+
+    const generalConfigurationIsActive = generalCustomStart
+        ? shireSyncScheme === SyncShireCalendar.length
+            && datesMatch(shireStartDate, generalCustomStart)
+        : shireSyncScheme === generalScheme;
+    const exampleResetIsUseful = hasPresetScheme || !generalConfigurationIsActive;
+    const activeSchemeLabel = shireSyncScheme === SyncShireCalendar.length
+        ? shireCustomSyncScheme?.label || "Sincronización personalizada"
+        : resolveShireSyncLabel(shireSyncScheme, props.shireSyncLabels);
 
     const alignChanged = (event: React.ChangeEvent<HTMLInputElement>) => {
         const checked = event.target.checked;
@@ -472,6 +551,27 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
     });
 
     return (
+        <>
+        {(props.initialShireSyncScheme !== undefined || hasPresetScheme) && (
+            <section className="aglarond-example-context" aria-label="Modelo del comparador">
+                <div>
+                    <strong>Modelo activo:</strong> {activeSchemeLabel}
+                    <p>Este ejercicio mantiene su configuración local. Sus equivalencias gregorianas dependen del modelo y no cambian las fechas internas del relato.</p>
+                </div>
+                <div className="aglarond-example-actions">
+                    {!generalConfigurationIsActive && (
+                        <button type="button" onClick={useGeneralConfiguration}>
+                            Usar mi configuración
+                        </button>
+                    )}
+                    {exampleResetIsUseful && (
+                        <button type="button" onClick={resetExampleConfiguration}>
+                            Restablecer el ejemplo
+                        </button>
+                    )}
+                </div>
+            </section>
+        )}
         <table>
             <tbody>
                 <tr>
@@ -577,6 +677,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                 </tr>
             </tbody>
         </table>
+        </>
     );
 };
 

@@ -324,7 +324,7 @@ function WorkshopCalendarMark({ view }: { view: string }) {
         {iconSystems.map((system) => <CalendarIcon key={system} system={system} />)}
     </span>;
 }
-export function Workshop({ embedded = false, initialView, route, initialShireSyncScheme }: { embedded?: boolean; initialView?: string; route?: string; initialShireSyncScheme?: number } = {}) {
+export function Workshop({ embedded = false, initialView, route, initialShireSyncScheme, initialShireStartDate }: { embedded?: boolean; initialView?: string; route?: string; initialShireSyncScheme?: number; initialShireStartDate?: Date } = {}) {
     const initial = new URLSearchParams(location.search).get("vista");
     const [view, setView] = useState(
         samples.some((s) => s.id === initialView)
@@ -427,6 +427,11 @@ export function Workshop({ embedded = false, initialView, route, initialShireSyn
                             initialShireSyncScheme={
                                 view === "comparador"
                                     ? initialShireSyncScheme
+                                    : undefined
+                            }
+                            initialShireStartDate={
+                                view === "comparador"
+                                    ? initialShireStartDate
                                     : undefined
                             }
                             shireRegion={preset?.shireSyncScheme === undefined ? undefined : "shire"}
