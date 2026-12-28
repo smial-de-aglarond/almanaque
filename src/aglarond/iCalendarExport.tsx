@@ -395,6 +395,19 @@ export function ICalendarExport({ date, options: initialOptions, names: initialN
                         </select>
                     </label>
                     <label>
+                        Reglas de intercalación de Rivendel
+                        <select
+                            value={options.rivendellRules}
+                            onChange={(event) => {
+                                const rivendellRules = event.currentTarget.value as RivendellRulesEnum;
+                                setOptions((current) => ({ ...current, rivendellRules }));
+                            }}
+                        >
+                            <option value={RivendellRulesEnum.TRADITIONAL}>Reglas tradicionales</option>
+                            <option value={RivendellRulesEnum.REFORMED}>Reglas reformadas</option>
+                        </select>
+                    </label>
+                    <label>
                         Nomenclatura
                         <select value={names} onChange={(event) => setNames(event.currentTarget.value as Names)}>
                             {namingOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}

@@ -2324,6 +2324,8 @@ input::-webkit-inner-spin-button {
 .share-query-control > p { flex: 1 1 100%; margin: 0; }
 .share-query-link { display: flex; flex: 1 1 320px; align-items: center; gap: 8px; min-width: 0; }
 .share-query-link input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 7px 9px; border: 1px solid var(--line); background: #071a29; color: var(--ink); font-size: 11px; }
+.shared-query-session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 16px; padding: 11px 14px; border: 1px solid var(--line); border-left: 3px solid var(--crystal); border-radius: 4px; background: rgba(13, 42, 62, .72); color: var(--ink); font-size: 12px; }
+.shared-query-session p { flex: 1 1 420px; margin: 0; color: var(--muted); line-height: 1.5; }
 
 .five-calendars-overview { display: grid; gap: 18px; color: var(--ink); }
 .five-calendars-heading { max-width: 920px; }

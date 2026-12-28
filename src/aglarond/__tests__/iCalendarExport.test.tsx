@@ -1,12 +1,21 @@
+/** @jest-environment jsdom */
+import React from "react";
+import { TextEncoder as NodeTextEncoder } from "util";
+import { act } from "react-dom/test-utils";
+import { createRoot, Root } from "react-dom/client";
 import { describe, expect, it } from "@jest/globals";
 import {
     calendarExportEvents,
     createICalendarText,
     escapeICalendarText,
     foldICalendarLine,
+    ICalendarExport,
 } from "../iCalendarExport";
-import { defaults, Options, setShireScheme, System } from "../calendar";
+import { defaults, Options, rivendellSchemes, setShireScheme, System } from "../calendar";
+import { RivendellRulesEnum } from "../../RivendellReckoning";
 import { SyncAges } from "../../examples/simulation/DatesOfInterest";
+
+globalThis.TextEncoder = NodeTextEncoder as typeof globalThis.TextEncoder;
 
 const dateParts = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()];
 const stamp = new Date(Date.UTC(2027, 0, 1, 0, 0, 0));
@@ -87,6 +96,28 @@ describe("exportación iCalendar de Aglarond", () => {
         expect(events.some((event) => event.label.includes("Thrimidge"))).toBe(true);
     });
 
+    it("calcula 365 o 366 días civiles para cada cómputo en años comunes y bisiestos", () => {
+        const selected: System[] = ["shire", "rivendell", "kings", "stewards", "new"];
+        selected.forEach((system) => {
+            expect(calendarExportEvents(2027, [system], defaults(), "appendixD")).toHaveLength(365);
+            expect(calendarExportEvents(2028, [system], defaults(), "appendixD")).toHaveLength(366);
+        });
+    });
+
+    it("incluye las reglas propias de Rivendel en el archivo sin cambiar su modelo", () => {
+        const options: Options = {
+            ...defaults(),
+            rivendellSync: 1,
+            rivendellRules: RivendellRulesEnum.REFORMED,
+        };
+        const unfolded = createICalendarText(2028, ["rivendell"], options, "appendixD", stamp)
+            .replace(/\r\n /g, "");
+
+        expect(unfolded).toContain(`Modelo de sincronización: ${rivendellSchemes[1]}.`);
+        expect(unfolded).toContain("Reglas: reglas reformadas.");
+        expect(unfolded).not.toContain("RRULE:");
+    });
+
     it("rechaza años a. C., cero, fuera del rango y una exportación sin cómputos", () => {
         expect(() => calendarExportEvents(0, ["shire"], defaults(), "appendixD")).toThrow(RangeError);
         expect(() => calendarExportEvents(-3953, ["shire"], defaults(), "appendixD")).toThrow(RangeError);
@@ -101,5 +132,43 @@ describe("exportación iCalendar de Aglarond", () => {
         folded.split("\r\n").forEach((line) => {
             expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
         });
+    });
+
+    it("permite cambiar reglas de Rivendel independientemente de su modelo seleccionado", () => {
+        Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+        const host = document.createElement("div");
+        const root: Root = createRoot(host);
+        const options: Options = {
+            ...defaults(),
+            rivendellSync: 1,
+            rivendellRules: RivendellRulesEnum.TRADITIONAL,
+        };
+        document.body.appendChild(host);
+
+        try {
+            act(() => root.render(<ICalendarExport date={new Date(2028, 0, 1)} options={options} names="appendixD" />));
+            const labels = Array.from(host.querySelectorAll("label"));
+            const modelSelect = labels.find((label) => label.textContent?.includes("Sincronización de Rivendel"))?.querySelector("select");
+            const rulesSelect = labels.find((label) => label.textContent?.includes("Reglas de intercalación de Rivendel"))?.querySelector("select");
+            const rivendellCheck = labels.find((label) => label.textContent?.includes("Rivendel"))?.querySelector<HTMLInputElement>("input[type=checkbox]");
+
+            expect(modelSelect?.value).toBe("1");
+            expect(rulesSelect?.value).toBe(RivendellRulesEnum.TRADITIONAL);
+            act(() => {
+                rivendellCheck!.click();
+            });
+            act(() => {
+                rulesSelect!.value = RivendellRulesEnum.REFORMED;
+                rulesSelect!.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+
+            expect(rulesSelect?.value).toBe(RivendellRulesEnum.REFORMED);
+            expect(modelSelect?.value).toBe("1");
+            expect(host.querySelector(".ical-active-model")?.textContent).toContain("reglas reformadas");
+        } finally {
+            act(() => root.unmount());
+            host.remove();
+            Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
+        }
     });
 });

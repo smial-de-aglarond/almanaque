@@ -651,7 +651,8 @@ export default function App() {
     });
     const initialPreferences: ShareableCalendarState | ReturnType<typeof loadGeneralPreferences> = startup.shared || startup.preferences;
     const initialShare = startup.shared;
-    const skipPreferenceSave = useRef(Boolean(initialShare));
+    const [sharedQueryActive, setSharedQueryActive] = useState(Boolean(initialShare));
+    const skipPreferenceSave = useRef(false);
     const [page, setPage] = useState(() => initialShare && !location.hash ? "calendarios" : resolvePageFromHash(location.hash));
     const [workshopInitialView, setWorkshopInitialView] = useState(route[1] || "comparador");
     const [workshopPath, setWorkshopPath] = useState(location.hash.slice(1));
@@ -667,10 +668,10 @@ export default function App() {
         [dateTracking.query.year, dateTracking.query.month, dateTracking.query.day, timeZone]
     );
     const [focus, setFocus] = useState<CivilDateParts>(() =>
-        civilDateParts(localCivilDate())
+        initialShare?.date ?? civilDateParts(localCivilDate())
     );
     const [secondFocus, setSecondFocus] = useState<CivilDateParts>(() =>
-        civilDateParts(localCivilDate())
+        initialShare?.date ?? civilDateParts(localCivilDate())
     );
     const [system, setSystem] = useState<System>(initialPreferences.system);
     const [names, setNames] = useState<Names>(initialPreferences.names);
@@ -729,6 +730,10 @@ export default function App() {
         setSecondFocus(civilDateParts(date));
     }, [dateKey(date)]);
     useEffect(() => {
+        if (sharedQueryActive) {
+            skipPreferenceSave.current = false;
+            return;
+        }
         if (skipPreferenceSave.current) {
             skipPreferenceSave.current = false;
             return;
@@ -744,7 +749,7 @@ export default function App() {
             secondYearView,
             secondVertical,
         });
-    }, [options, names, system, compare, second, yearView, vertical, secondYearView, secondVertical]);
+    }, [options, names, system, compare, second, yearView, vertical, secondYearView, secondVertical, sharedQueryActive]);
     useEffect(() => {
         setCustomShire({
             d: String(options.shireEpoch.getDate()),
@@ -832,6 +837,7 @@ export default function App() {
     };
     const restorePreferences = () => {
         const restored = resetGeneralPreferences();
+        setSharedQueryActive(false);
         updateOptions(restored.options);
         setNames(restored.names);
         setSystem(restored.system);
@@ -843,6 +849,26 @@ export default function App() {
         setSecondVertical(restored.secondVertical);
         setFocus(dateTracking.query);
         setSecondFocus(dateTracking.query);
+    };
+    const restoreOwnPreferences = () => {
+        const restored = loadGeneralPreferences();
+        updateOptions(restored.options);
+        setNames(restored.names);
+        setSystem(restored.system);
+        setCompare(restored.compare);
+        setSecond(restored.second);
+        setYearView(restored.yearView);
+        setVertical(restored.vertical);
+        setSecondYearView(restored.secondYearView);
+        setSecondVertical(restored.secondVertical);
+        setFocus(dateTracking.query);
+        setSecondFocus(dateTracking.query);
+        setSharedQueryActive(false);
+        const url = new URL(window.location.href);
+        for (const key of Array.from(url.searchParams.keys())) {
+            if (key.startsWith("ag_")) url.searchParams.delete(key);
+        }
+        history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     };
     const chooseSystem = (s: System) => {
         setSystem(s);
@@ -940,6 +966,16 @@ export default function App() {
                 </span>
             </header>
             <main id="contenido" tabIndex={-1}>
+                {sharedQueryActive && (
+                    <aside className="shared-query-session" aria-label="Consulta compartida">
+                        <p>
+                            Estás usando una consulta compartida. Sus ajustes son temporales y no reemplazan las preferencias guardadas en este dispositivo.
+                        </p>
+                        <button type="button" className="text-button" onClick={restoreOwnPreferences}>
+                            Volver a mis preferencias guardadas
+                        </button>
+                    </aside>
+                )}
                 {startup.invalidShared && !["inicio", "calendarios", "efemerides"].includes(page) && <p className="share-query-warning" role="status">El enlace compartido no era válido; se abrió la página de forma segura con la fecha y preferencias locales.</p>}
                 {page === "taller" ? (
                     <Workshop

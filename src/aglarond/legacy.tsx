@@ -414,10 +414,11 @@ export function Workshop({ embedded = false, initialView, route, initialShireSyn
                 </p>
                 {view === "icalendar" && (
                     <p className="workshop-notice">
-                        El generador original advierte que sus recurrencias
-                        pueden confundir Lithe 2 con Sobrelithe en siglos
-                        gregorianos no bisiestos. La generación de texto no
-                        certifica su importación en otra aplicación.
+                        Esta herramienta exporta fechas concretas para el año
+                        elegido; no crea recurrencias anuales. La advertencia
+                        del generador original sobre Lithe 2 y Sobrelithe no
+                        aplica a este archivo. La generación no certifica su
+                        importación en otra aplicación.
                     </p>
                 )}
             </header>
@@ -433,8 +434,10 @@ export function Workshop({ embedded = false, initialView, route, initialShireSyn
                             key={`${view}/${preset?.id || "default"}`}
                             preset={preset}
                             date={preset ? presetDate(preset.date) : initialDate}
+                            initialDate={preset ? presetDate(preset.date) : initialDate}
                             options={initialOptions}
                             names={initialNames}
+                            onOpenInCalendars={onOpenDate}
                             initialSystem={initialSystem}
                             initialSecond={initialSecond}
                             initialCompare={initialCompare}

@@ -29,7 +29,7 @@ export interface InverseSearchProps {
     initialDate?: Date;
     options?: Options;
     names?: Names;
-    onOpenInCalendars?: (date: Date, system: System) => void;
+    onOpenInCalendars?: (date: Date, system: System, options?: Options, names?: Names) => void;
 }
 
 const monthCount = (system: System) => system === "rivendell" ? 6 : 12;
@@ -48,13 +48,21 @@ export function InverseSearch({
     onOpenInCalendars,
 }: InverseSearchProps) {
     const [system, setSystem] = useState<System>("shire");
-    const [internalYear, setInternalYear] = useState(String(defaultYearFor(initialDate, "shire", options)));
-    const [month, setMonth] = useState("0");
-    const [day, setDay] = useState("1");
-    const [isSpecial, setIsSpecial] = useState(false);
-    const [specialDay, setSpecialDay] = useState("2 Yule");
+    const initialCalendar = getCalendar(initialDate, "shire", options);
+    const initialSelected = selectedDay(initialCalendar, initialDate);
+    const initialIsSpecial = typeof initialSelected.day === "string";
+    const [internalYear, setInternalYear] = useState(String(initialCalendar.year));
+    const [month, setMonth] = useState(String(initialSelected.month));
+    const [day, setDay] = useState(initialIsSpecial ? "1" : String(initialSelected.day));
+    const [isSpecial, setIsSpecial] = useState(initialIsSpecial);
+    const [specialDay, setSpecialDay] = useState(initialIsSpecial ? String(initialSelected.day) : specialDays.shire[0]);
     const [message, setMessage] = useState("");
     const [matches, setMatches] = useState<CalendarDate[]>([]);
+
+    const clearPreviousResults = () => {
+        setMatches([]);
+        setMessage("");
+    };
 
     const activeModel = system === "rivendell"
         ? {
@@ -129,33 +137,33 @@ export function InverseSearch({
                 <select value={system} onChange={(event) => {
                     const next = event.target.value as System;
                     setSystem(next);
+                    setInternalYear(String(defaultYearFor(initialDate, next, options)));
                     setMonth("0");
                     setDay("1");
-                    setIsSpecial(false);
-                    setMatches([]);
-                    setMessage("");
+                    setSpecialDay(specialDays[next][0]);
+                    clearPreviousResults();
                 }}>
                     {systems.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
             </label>
-            <label>{selectedYearLabel}<input aria-describedby="inverse-year-help" type="number" step="1" value={internalYear} onChange={(event) => setInternalYear(event.target.value)} /></label>
+            <label>{selectedYearLabel}<input aria-describedby="inverse-year-help" type="number" step="1" value={internalYear} onChange={(event) => { setInternalYear(event.target.value); clearPreviousResults(); }} /></label>
             <p id="inverse-year-help" className="inverse-help">Año del cómputo, no año gregoriano. Se aceptan 0 y años negativos.</p>
             <fieldset className="inverse-date-kind">
                 <legend>Tipo de fecha</legend>
-                <label><input type="radio" checked={!isSpecial} onChange={() => { setIsSpecial(false); setMessage(""); }} /> Día de un mes o estación</label>
-                <label><input type="radio" checked={isSpecial} onChange={() => { setIsSpecial(true); setMessage(""); }} /> Fiesta o día intercalario</label>
+                <label><input type="radio" checked={!isSpecial} onChange={() => { setIsSpecial(false); clearPreviousResults(); }} /> Día de un mes o estación</label>
+                <label><input type="radio" checked={isSpecial} onChange={() => { setIsSpecial(true); clearPreviousResults(); }} /> Fiesta o día intercalario</label>
             </fieldset>
             {isSpecial ? <label>Fiesta o día intercalario
-                <select value={specialDay} onChange={(event) => setSpecialDay(event.target.value)}>
+                <select value={specialDay} onChange={(event) => { setSpecialDay(event.target.value); clearPreviousResults(); }}>
                     {availableSpecialDays.map((item) => <option key={item} value={item}>{dayLabel({ day: item, month: 0, weekDay: 0, gregorian: initialDate }, system, names)}</option>)}
                 </select>
             </label> : <div className="inverse-ordinary-fields">
                 <label>{system === "rivendell" ? "Estación" : "Mes"}
-                    <select value={month} onChange={(event) => setMonth(event.target.value)}>
+                    <select value={month} onChange={(event) => { setMonth(event.target.value); clearPreviousResults(); }}>
                         {monthOptions.map((item) => <option key={item} value={item}>{monthName(system, item, names)}</option>)}
                     </select>
                 </label>
-                <label>Día<input aria-label="Día interno" type="number" step="1" min="1" max={monthDayLimit(system, Number(month))} value={day} onChange={(event) => setDay(event.target.value)} /></label>
+                <label>Día<input aria-label="Día interno" type="number" step="1" min="1" max={monthDayLimit(system, Number(month))} value={day} onChange={(event) => { setDay(event.target.value); clearPreviousResults(); }} /></label>
             </div>}
             <button className="primary-button" type="submit">Buscar fecha gregoriana</button>
         </form>
@@ -187,7 +195,7 @@ export function InverseSearch({
                             <strong>{equivalence.system.name}:</strong> {dayLabel(equivalence.day, equivalence.system.id, names)} · año {equivalence.calendar.year}
                         </p>)}
                     </div>
-                    {onOpenInCalendars && <button type="button" onClick={() => onOpenInCalendars(match.gregorian, system)}>Abrir en los almanaques conservando este modelo</button>}
+                    {onOpenInCalendars && <button type="button" onClick={() => onOpenInCalendars(match.gregorian, system, options, names)}>Abrir en los almanaques conservando este modelo</button>}
                 </article>;
             })}
             <p className="inverse-civil-note">La fecha gregoriana es una equivalencia calculada con el origen y las reglas indicados; no es una fecha civil canónica fijada por Tolkien.</p>
