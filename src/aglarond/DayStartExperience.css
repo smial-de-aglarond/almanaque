@@ -10,7 +10,7 @@
 .day-start-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .day-start-heading h2 { margin: 5px 0 5px; font-size: clamp(20px, 2.4vw, 27px); }
 .day-start-heading p { max-width: 78ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-.day-start-toggle, .day-start-location-button, .day-start-coordinates button, .day-start-clear-button {
+.day-start-toggle, .day-start-location-button, .day-start-clear-button {
     min-height: 40px;
     border: 1px solid var(--line);
     border-radius: 4px;
@@ -22,27 +22,35 @@
     cursor: pointer;
 }
 .day-start-toggle { flex: 0 0 auto; border-color: var(--crystal); color: #a5e7f2; }
-.day-start-toggle:hover, .day-start-location-button:hover, .day-start-coordinates button:hover, .day-start-clear-button:hover { background: #19435a; }
-.day-start-toggle:focus-visible, .day-start-location-button:focus-visible, .day-start-coordinates button:focus-visible, .day-start-clear-button:focus-visible, .day-start-experience select:focus-visible, .day-start-experience input:focus-visible, .day-start-guide-link:focus-visible { outline: 2px solid var(--crystal); outline-offset: 2px; }
+.day-start-toggle:hover, .day-start-location-button:hover, .day-start-clear-button:hover { background: #19435a; }
+.day-start-location-button:disabled { opacity: .55; cursor: not-allowed; }
+.day-start-toggle:focus-visible, .day-start-location-button:focus-visible, .day-start-clear-button:focus-visible, .day-start-experience select:focus-visible, .day-start-guide-link:focus-visible { outline: 2px solid var(--crystal); outline-offset: 2px; }
 .day-start-guide-link { display: inline-block; margin-top: 10px; color: #9cdeee; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
 .day-start-content { display: grid; gap: 12px; margin-top: 14px; }
 .day-start-method-note, .day-start-place-line, .day-start-empty, .day-start-feedback, .day-start-polar-note, .day-start-manual-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .day-start-method-note { max-width: 98ch; }
-.day-start-reference { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.day-start-reference label { color: var(--ink); font-size: 12px; font-weight: 650; }
+.day-start-reference { display: grid; gap: 8px; min-width: 0; }
+.day-start-reference-summary { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.day-start-reference-summary strong { color: var(--ink); }
+.day-start-location-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.day-start-city-picker, .day-start-city-confirmation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 4px; background: rgba(5, 18, 29, .42); }
+.day-start-city-picker label { color: var(--ink); font-size: 12px; font-weight: 650; }
+.day-start-city-picker select { flex: 1 1 280px; }
+.day-start-city-picker > input { flex: 1 1 220px; }
+.day-start-coordinates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; width: 100%; padding-top: 5px; }
+.day-start-coordinates p { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.day-start-coordinates label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; }
+.day-start-coordinates input { width: 150px; }
+.day-start-error { flex: 1 1 100%; margin: 0; color: #ffc0b3; font-size: 12px; }
+.day-start-city-confirmation p { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.day-start-city-confirmation p strong { color: var(--ink); }
 .day-start-experience select, .day-start-experience input { min-width: 0; min-height: 38px; border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; background: #071a29; color: var(--ink); font: inherit; font-size: 12px; }
-.day-start-reference select { min-width: min(330px, 100%); }
 .day-start-location-button, .day-start-clear-button { min-height: 38px; font-size: 12px; }
 .day-start-clear-button { background: transparent; }
 .day-start-zone { flex: 1 1 100%; width: 100%; min-width: 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .day-start-zone strong { color: var(--ink); }
 .day-start-device-date { margin: 0; color: var(--muted); font-size: 11px; }
 .day-start-device-date strong { color: var(--ink); }
-.day-start-coordinates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.day-start-coordinates label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; }
-.day-start-coordinates input { width: 150px; }
-.day-start-coordinates button { min-height: 38px; font-size: 12px; }
-.day-start-error { flex: 1 1 100%; margin: 0; color: #ffc0b3; font-size: 12px; }
 .day-start-feedback { color: #a5e7f2; }
 .day-start-place-line { padding-top: 2px; }
 .day-start-place-line strong { color: var(--ink); }
@@ -85,12 +93,16 @@
     .day-start-experience { margin: 16px 0 20px; padding: 14px 12px; }
     .day-start-heading { align-items: flex-start; flex-direction: column; gap: 11px; }
     .day-start-toggle { width: 100%; }
-    .day-start-reference { align-items: stretch; flex-direction: column; flex-wrap: nowrap; }
+    .day-start-reference { align-items: stretch; }
     .day-start-zone { flex: none; }
-    .day-start-reference select, .day-start-location-button, .day-start-clear-button { width: 100%; }
+    .day-start-location-actions { align-items: stretch; flex-direction: column; }
+    .day-start-city-picker, .day-start-city-confirmation { align-items: stretch; flex-direction: column; }
+    .day-start-city-picker select, .day-start-city-picker > input, .day-start-location-button, .day-start-clear-button { width: 100%; }
+    .day-start-city-picker select, .day-start-city-picker > input { flex: 0 0 auto; }
     .day-start-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .day-start-coordinates label { min-width: 0; }
     .day-start-coordinates input { width: 100%; }
-    .day-start-coordinates button, .day-start-error { grid-column: 1 / -1; }
+    .day-start-coordinates p, .day-start-coordinates button, .day-start-error { grid-column: 1 / -1; }
     .day-start-cards { grid-template-columns: minmax(0, 1fr); }
     .day-start-timebar-mark { min-width: 75px; font-size: 9px; }
     .day-start-midnight { min-width: 65px; }

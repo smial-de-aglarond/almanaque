@@ -5,7 +5,7 @@ import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { dayLabel, defaults, getCalendar, selectedDay, setRivendellScheme } from "../calendar";
 import { DayStartExperience, dayStartPlaces, narrativeDateForSystem } from "../DayStartExperience";
-import { SolarEvents, solarEventsForCivilDate } from "../solarTime";
+import { civilDateAt, SolarEvents, solarEventsForCivilDate } from "../solarTime";
 import { civilDateFromParts } from "../today";
 
 let host: HTMLDivElement;
@@ -13,6 +13,7 @@ let root: Root;
 let oldActEnvironment: unknown;
 
 beforeEach(() => {
+    localStorage.clear();
     oldActEnvironment = (globalThis as any).IS_REACT_ACT_ENVIRONMENT;
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     host = document.createElement("div");
@@ -24,6 +25,7 @@ afterEach(() => {
     act(() => root.unmount());
     host.remove();
     jest.useRealTimers();
+    localStorage.clear();
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: oldActEnvironment });
 });
 
@@ -34,12 +36,14 @@ function clickButton(label: string) {
 }
 
 function chooseBuenosAires() {
-    const select = host.querySelector<HTMLSelectElement>("#day-start-place");
+    clickButton("Elegir otra ciudad");
+    const select = host.querySelector<HTMLSelectElement>("#day-start-city-select");
     if (!select) throw new Error("No se encontró el selector de ciudad");
     act(() => {
         Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(select, "buenos-aires");
         select.dispatchEvent(new Event("change", { bubbles: true }));
     });
+    clickButton("Confirmar ciudad");
 }
 
 describe("experiencia opcional de comienzo del día", () => {
@@ -53,7 +57,7 @@ describe("experiencia opcional de comienzo del día", () => {
         const rivendell = host.querySelector('[data-system="rivendell"] .day-start-narrative-date')?.textContent || "";
         const gondor = host.querySelector('[data-system="stewards"] .day-start-narrative-date')?.textContent || "";
         expect(host.querySelectorAll(".day-start-card")).toHaveLength(5);
-        expect(host.textContent).toContain("Hora local: 18 de marzo de 2026 · 22:00");
+        expect(host.textContent).toContain("Hora en esa zona: 18 de marzo de 2026 · 22:00");
         expect(host.textContent).toContain("Referencia del Apéndice D");
         expect(host.textContent).toContain("Aún no llega la próxima medianoche");
         expect(shire).toContain("fecha civil aplicada a este día narrativo: 18 de marzo de 2026");
@@ -85,7 +89,7 @@ describe("experiencia opcional de comienzo del día", () => {
     it("actualiza por sí sola la fecha de Rivendel al cruzar la puesta del Sol", () => {
         const place = dayStartPlaces.find((entry) => entry.id === "buenos-aires")!;
         const date = { year: 2026, month: 2, day: 18 };
-        const sunset = solarEventsForCivilDate(date, place.latitude, place.longitude).sunset!;
+        const sunset = solarEventsForCivilDate(date, place.latitude, place.longitude, place.timeZone).sunset!;
         const beforeSunset = new Date(sunset.getTime() - 10_000);
         jest.useFakeTimers({ now: beforeSunset });
         act(() => root.render(<DayStartExperience today={date} manual={false} options={defaults()} names="appendixD" />));
@@ -173,9 +177,10 @@ describe("experiencia opcional de comienzo del día", () => {
         try {
             act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
             clickButton("Explorar el comienzo del día");
-            clickButton("Usar mi ubicación");
+            const currentReference = host.querySelector(".day-start-place-line")?.textContent;
+            clickButton("Detectar mi ciudad");
             expect(host.textContent).toContain("No se concedió permiso de ubicación");
-            expect(host.querySelector(".day-start-cards")).toBeNull();
+            expect(host.querySelector(".day-start-place-line")?.textContent).toBe(currentReference);
         } finally {
             if (original) Object.defineProperty(navigator, "geolocation", original);
             else Reflect.deleteProperty(navigator, "geolocation");
@@ -185,11 +190,8 @@ describe("experiencia opcional de comienzo del día", () => {
     it("rechaza coordenadas inválidas sin ocultar las alternativas", () => {
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
         clickButton("Explorar el comienzo del día");
-        const select = host.querySelector<HTMLSelectElement>("#day-start-place")!;
-        act(() => {
-            Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(select, "coordinates");
-            select.dispatchEvent(new Event("change", { bubbles: true }));
-        });
+        clickButton("Elegir otra ciudad");
+        clickButton("Introducir coordenadas solo esta sesión");
         const inputs = Array.from(host.querySelectorAll<HTMLInputElement>(".day-start-coordinates input"));
         const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
         act(() => {
@@ -198,9 +200,9 @@ describe("experiencia opcional de comienzo del día", () => {
             valueSetter?.call(inputs[1], "-106");
             inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
         });
-        clickButton("Aplicar coordenadas");
+        clickButton("Usar temporalmente");
         expect(host.querySelector('[role="alert"]')?.textContent).toContain("latitud entre −90 y 90");
-        expect(host.querySelector("#day-start-place")).not.toBeNull();
+        expect(host.querySelector("#day-start-city-select")).not.toBeNull();
     });
 
     it("reanuda Hoy con la hora vigente inmediatamente después de una consulta manual", () => {
@@ -209,11 +211,11 @@ describe("experiencia opcional de comienzo del día", () => {
         act(() => root.render(<DayStartExperience {...props} manual />));
         clickButton("Explorar el comienzo del día");
         chooseBuenosAires();
-        expect(host.textContent).toContain("Hora local: 18 de marzo de 2026 · 22:00");
+        expect(host.textContent).toContain("Hora en esa zona: 18 de marzo de 2026 · 22:00");
 
         now = new Date("2026-03-20T01:00:00.000Z"); // 22:00 del 19 de marzo.
         act(() => root.render(<DayStartExperience {...props} manual={false} />));
-        expect(host.textContent).toContain("Hora local: 19 de marzo de 2026 · 22:00");
+        expect(host.textContent).toContain("Hora en esa zona: 19 de marzo de 2026 · 22:00");
         expect(host.textContent).not.toContain("Consulta manual activa");
     });
 
@@ -223,5 +225,44 @@ describe("experiencia opcional de comienzo del día", () => {
         expect(narrativeDateForSystem("shire", date, new Date("2026-12-21T12:00:00Z"), polarNight)).toEqual(date);
         expect(narrativeDateForSystem("stewards", date, new Date("2026-12-21T12:00:00Z"), polarNight)).toBeUndefined();
         expect(narrativeDateForSystem("rivendell", date, new Date("2026-12-21T12:00:00Z"), polarNight)).toBeUndefined();
+    });
+
+    it("cambia los cómputos justo en medianoche, amanecer y ocaso de cada referencia local", () => {
+        const date = { year: 2026, month: 11, day: 28 };
+        const nextDate = { year: 2026, month: 11, day: 29 };
+        const ordinal = (parts: { year: number; month: number; day: number }) => parts.year * 10_000 + parts.month * 100 + parts.day;
+        const midnightFor = (timeZone: string) => {
+            let low = Date.UTC(2026, 11, 27);
+            let high = Date.UTC(2026, 11, 30);
+            while (high - low > 1) {
+                const middle = Math.floor((low + high) / 2);
+                if (ordinal(civilDateAt(new Date(middle), timeZone)) >= ordinal(nextDate)) high = middle;
+                else low = middle;
+            }
+            return new Date(high);
+        };
+
+        for (const place of dayStartPlaces) {
+            const events = solarEventsForCivilDate(date, place.latitude, place.longitude, place.timeZone);
+            expect(events.condition).toBe("normal");
+            expect(events.sunrise).not.toBeNull();
+            expect(events.sunset).not.toBeNull();
+            const midnight = midnightFor(place.timeZone);
+            const beforeMidnight = new Date(midnight.getTime() - 1);
+            expect(civilDateAt(beforeMidnight, place.timeZone)).toEqual(date);
+            expect(civilDateAt(midnight, place.timeZone)).toEqual(nextDate);
+            expect(narrativeDateForSystem("shire", civilDateAt(beforeMidnight, place.timeZone), beforeMidnight, events)).toEqual(date);
+            expect(narrativeDateForSystem("shire", civilDateAt(midnight, place.timeZone), midnight, events)).toEqual(nextDate);
+
+            const beforeSunrise = new Date(events.sunrise!.getTime() - 1);
+            expect(civilDateAt(beforeSunrise, place.timeZone)).toEqual(date);
+            expect(narrativeDateForSystem("stewards", date, beforeSunrise, events)).toEqual({ year: 2026, month: 11, day: 27 });
+            expect(narrativeDateForSystem("stewards", date, events.sunrise!, events)).toEqual(date);
+
+            const beforeSunset = new Date(events.sunset!.getTime() - 1);
+            expect(civilDateAt(beforeSunset, place.timeZone)).toEqual(date);
+            expect(narrativeDateForSystem("rivendell", date, beforeSunset, events)).toEqual(date);
+            expect(narrativeDateForSystem("rivendell", date, events.sunset!, events)).toEqual(nextDate);
+        }
     });
 });

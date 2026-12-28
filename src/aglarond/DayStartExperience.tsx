@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { civilDate, dayLabel, getCalendar, selectedDay, systems, Names, Options, System, shireSchemes, rivendellSchemes } from "./calendar";
 import { civilDateFromParts, CivilDateParts } from "./today";
 import {
@@ -9,17 +9,22 @@ import {
     SolarDateParts,
     SolarEvents,
 } from "./solarTime";
+import {
+    cityById,
+    cityForTimeZone,
+    clearSavedSolarCity,
+    loadSavedSolarCity,
+    nearestReferenceCity,
+    searchSolarCities,
+    saveSolarCity,
+    solarReferenceCities,
+    SolarReferenceCity,
+} from "./solarLocations";
 import "./DayStartExperience.css";
 
-interface ReferencePlace {
-    id: string;
-    label: string;
-    latitude: number;
-    longitude: number;
-    timeZone: string;
-    approximate: boolean;
-    source: "city" | "coordinates" | "geolocation";
-}
+type ReferencePlace = SolarReferenceCity;
+type ReferenceMode = "automatic" | "saved" | "temporary";
+type CityCandidateSource = "detected" | "manual";
 
 export interface DayStartExperienceProps {
     today: CivilDateParts;
@@ -29,13 +34,11 @@ export interface DayStartExperienceProps {
     onReturnToToday?: () => void;
     /** Test hook. The default clock reads the actual device time. */
     nowProvider?: () => Date;
+    /** Test hook; production always reads Intl's resolved IANA timezone. */
+    timeZoneProvider?: () => string;
 }
 
-export const dayStartPlaces: readonly Omit<ReferencePlace, "source">[] = [
-    { id: "ciudad-juarez", label: "Ciudad Juárez, Chihuahua", latitude: 31.6904, longitude: -106.4245, timeZone: "America/Ciudad_Juarez", approximate: true },
-    { id: "ciudad-de-mexico", label: "Ciudad de México", latitude: 19.4326, longitude: -99.1332, timeZone: "America/Mexico_City", approximate: true },
-    { id: "buenos-aires", label: "Buenos Aires", latitude: -34.6037, longitude: -58.3816, timeZone: "America/Argentina/Buenos_Aires", approximate: true },
-];
+export const dayStartPlaces = solarReferenceCities;
 
 export function addSolarCivilDays(parts: SolarDateParts, amount: number): SolarDateParts {
     const date = new Date(0);
@@ -91,7 +94,7 @@ function nextMidnightAt(now: Date, timeZone: string): Date {
 }
 
 function placeEvents(parts: SolarDateParts, place: ReferencePlace): SolarEvents {
-    return solarEventsForCivilDate(parts, place.latitude, place.longitude);
+    return solarEventsForCivilDate(parts, place.latitude, place.longitude, place.timeZone);
 }
 
 function localDayMinute(instant: Date | null, timeZone: string): number | undefined {
@@ -179,20 +182,33 @@ function activeModelDescription(options: Options): string {
 
 const deviceNow = () => new Date();
 
-export function DayStartExperience({ today, manual, options, names, onReturnToToday, nowProvider = deviceNow }: DayStartExperienceProps) {
+export function DayStartExperience({ today, manual, options, names, onReturnToToday, nowProvider = deviceNow, timeZoneProvider }: DayStartExperienceProps) {
     const [active, setActive] = useState(false);
     const [now, setNow] = useState(() => new Date(nowProvider().getTime()));
     const [place, setPlace] = useState<ReferencePlace | null>(null);
-    const [placeChoice, setPlaceChoice] = useState("");
+    const [referenceMode, setReferenceMode] = useState<ReferenceMode>("automatic");
+    const [cityPickerOpen, setCityPickerOpen] = useState(false);
+    const [cityPickerId, setCityPickerId] = useState("");
+    const [citySearch, setCitySearch] = useState("");
+    const [coordinatesOpen, setCoordinatesOpen] = useState(false);
     const [latitudeText, setLatitudeText] = useState("");
     const [longitudeText, setLongitudeText] = useState("");
-    const [geoMessage, setGeoMessage] = useState("");
     const [coordinateError, setCoordinateError] = useState("");
-    const detectDeviceTimeZone = () => {
-        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; }
-        catch { return "UTC"; }
-    };
+    const [candidateCity, setCandidateCity] = useState<ReferencePlace | null>(null);
+    const [candidateSource, setCandidateSource] = useState<CityCandidateSource | null>(null);
+    const [geolocationPending, setGeolocationPending] = useState(false);
+    const [automaticResetFailed, setAutomaticResetFailed] = useState(false);
+    const [geoMessage, setGeoMessage] = useState("");
+    const requestEpoch = useRef(0);
+    const detectDeviceTimeZone = timeZoneProvider || (() => {
+        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }
+        catch { return ""; }
+    });
     const [deviceTimeZone, setDeviceTimeZone] = useState(detectDeviceTimeZone);
+
+    useEffect(() => () => {
+        requestEpoch.current += 1;
+    }, []);
 
     const referenceDate = useMemo(() => place ? civilDateAt(now, place.timeZone) : undefined, [now, place]);
     const adjacentEvents = useMemo(() => {
@@ -205,18 +221,23 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     }, [place, referenceDate && partsKey(referenceDate)]);
 
     useEffect(() => {
-        if (!active || manual || !place || !referenceDate) return;
+        if (!active || manual) return;
         let timeout: number | undefined;
         const update = () => {
             const nextZone = detectDeviceTimeZone();
             setDeviceTimeZone(nextZone);
-            setPlace((currentPlace) => currentPlace && currentPlace.source !== "city" && currentPlace.timeZone !== nextZone
-                ? { ...currentPlace, timeZone: nextZone }
-                : currentPlace);
+            if (referenceMode === "automatic" && nextZone !== deviceTimeZone) {
+                setPlace(cityForTimeZone(nextZone) || null);
+            } else if (place?.id === "coordenadas-temporales" && nextZone !== deviceTimeZone) {
+                setPlace((current) => current?.id === "coordenadas-temporales"
+                    ? { ...current, timeZone: nextZone || "UTC" }
+                    : current);
+            }
             setNow(new Date(nowProvider().getTime()));
         };
         const schedule = () => {
             if (timeout !== undefined) window.clearTimeout(timeout);
+            if (!place || !referenceDate) return;
             const instant = nowProvider();
             const date = civilDateAt(instant, place.timeZone);
             const events = placeEvents(date, place);
@@ -251,79 +272,186 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
             window.removeEventListener("pageshow", recheck);
             document.removeEventListener("visibilitychange", visibility);
         };
-    }, [active, manual, place, place?.timeZone, referenceDate && partsKey(referenceDate), nowProvider]);
+    }, [active, manual, place, place?.timeZone, referenceDate && partsKey(referenceDate), nowProvider, timeZoneProvider, referenceMode, deviceTimeZone]);
 
-    const selectPlace = (value: string) => {
-        setPlaceChoice(value);
-        setGeoMessage("");
-        setCoordinateError("");
-        if (value === "coordinates") {
+    const invalidateGeolocation = () => {
+        requestEpoch.current += 1;
+        setGeolocationPending(false);
+    };
+
+    const activate = () => {
+        if (active) {
+            invalidateGeolocation();
+            setActive(false);
+            setCandidateCity(null);
+            setCandidateSource(null);
+            setCityPickerOpen(false);
+            setGeoMessage("");
             setPlace(null);
             return;
         }
-        const preset = dayStartPlaces.find((item) => item.id === value);
-        if (preset) setPlace({ ...preset, source: "city" });
-        else setPlace(null);
+        const timeZone = detectDeviceTimeZone();
+        const saved = loadSavedSolarCity();
+        setDeviceTimeZone(timeZone);
+        setCandidateCity(null);
+        setCandidateSource(null);
+        setCityPickerOpen(false);
+        setGeoMessage("");
+        if (saved) {
+            setPlace(saved);
+            setReferenceMode("saved");
+        } else {
+            setPlace(cityForTimeZone(timeZone) || null);
+            setReferenceMode("automatic");
+        }
+        setAutomaticResetFailed(false);
+        setNow(new Date(nowProvider().getTime()));
+        setActive(true);
+    };
+
+    const openCityPicker = () => {
+        invalidateGeolocation();
+        setCandidateCity(null);
+        setCandidateSource(null);
+        setGeoMessage("");
+        setCityPickerId(place?.id || "");
+        setCitySearch("");
+        setCityPickerOpen(true);
+    };
+
+    const chooseManualCity = (id: string) => {
+        invalidateGeolocation();
+        const city = cityById(id);
+        setCityPickerId(city?.id || "");
+        setCandidateCity(city || null);
+        setCandidateSource(city ? "manual" : null);
+        setGeoMessage("");
     };
 
     const useGeolocation = () => {
+        invalidateGeolocation();
+        setCityPickerOpen(false);
+        setCandidateCity(null);
+        setCandidateSource(null);
         setGeoMessage("");
         if (!navigator.geolocation) {
-            setGeoMessage("Este navegador no ofrece geolocalización. Elige una ciudad o introduce coordenadas.");
+            setGeoMessage("Este navegador no ofrece geolocalización. Puedes elegir manualmente una ciudad.");
             return;
         }
+        const request = requestEpoch.current;
+        setGeolocationPending(true);
+        setGeoMessage("El navegador puede pedir permiso. La ubicación precisa solo se usará para buscar una referencia pública cercana.");
         navigator.geolocation.getCurrentPosition(
             (position) => {
+                if (request !== requestEpoch.current) return;
+                setGeolocationPending(false);
                 const latitude = position.coords.latitude;
                 const longitude = position.coords.longitude;
-                if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
-                    setGeoMessage("El navegador devolvió coordenadas inválidas. Elige otra referencia.");
+                const match = nearestReferenceCity(latitude, longitude, position.coords.accuracy);
+                if (!match.ok) {
+                    setGeoMessage(match.reason === "imprecise"
+                        ? "La ubicación disponible no tiene precisión suficiente para sugerir una ciudad. Puedes elegir una manualmente."
+                        : match.reason === "no-nearby-city"
+                        ? "No encontramos una ciudad del catálogo suficientemente cercana. Puedes elegir una referencia manualmente."
+                        : "El navegador devolvió datos de ubicación inválidos. Puedes elegir una ciudad manualmente.");
                     return;
                 }
-                setPlace({ id: "geolocation", label: "Ubicación de este dispositivo (solo esta sesión)", latitude, longitude, timeZone: deviceTimeZone, approximate: false, source: "geolocation" });
-                setPlaceChoice("geolocation");
-                setLatitudeText(String(latitude));
-                setLongitudeText(String(longitude));
-                setGeoMessage("La ubicación se usa solo en esta página; no se transmite ni se guarda.");
+                // Keep only the public catalogue city. The device coordinates
+                // are deliberately not copied into state, storage, or a URL.
+                setCandidateCity(match.city);
+                setCandidateSource("detected");
+                setCityPickerOpen(false);
+                setGeoMessage(`Referencia pública cercana: ${match.city.label} (aproximada, a unos ${Math.round(match.distanceKm)} km). Confirma para usar sus coordenadas públicas.`);
             },
             (error) => {
+                if (request !== requestEpoch.current) return;
+                setGeolocationPending(false);
                 const message = error.code === error.PERMISSION_DENIED
-                    ? "No se concedió permiso de ubicación. Puedes elegir una ciudad o escribir coordenadas."
+                    ? "No se concedió permiso de ubicación. La referencia actual no cambia; puedes elegir otra ciudad."
                     : error.code === error.POSITION_UNAVAILABLE
-                    ? "El navegador no pudo determinar la ubicación. Puedes elegir una ciudad o escribir coordenadas."
-                    : "La solicitud de ubicación excedió el tiempo de espera. Puedes elegir otra referencia.";
+                    ? "El navegador no pudo determinar la ubicación. La referencia actual no cambia; puedes elegir otra ciudad."
+                    : "La solicitud de ubicación excedió el tiempo de espera. La referencia actual no cambia; puedes elegir otra ciudad.";
                 setGeoMessage(message);
             },
             { enableHighAccuracy: false, maximumAge: 60_000, timeout: 12_000 }
         );
     };
 
-    const applyCoordinates = (event: FormEvent) => {
+    const confirmCandidate = () => {
+        if (!candidateCity) return;
+        invalidateGeolocation();
+        const saved = saveSolarCity(candidateCity.id);
+        setPlace(candidateCity);
+        setReferenceMode(saved ? "saved" : "temporary");
+        setAutomaticResetFailed(false);
+        setCityPickerOpen(false);
+        setCandidateCity(null);
+        setGeoMessage(saved
+            ? `Se guardó la referencia de ${candidateCity.label} en este dispositivo. Solo se guarda el identificador público de la ciudad.`
+            : `Se usará ${candidateCity.label} durante esta sesión; el almacenamiento local no está disponible.`);
+        setCandidateSource(null);
+    };
+
+    const cancelCandidate = () => {
+        invalidateGeolocation();
+        setCandidateCity(null);
+        setCandidateSource(null);
+        setGeoMessage("");
+    };
+
+    const restoreAutomaticReference = () => {
+        invalidateGeolocation();
+        const removedSavedPreference = clearSavedSolarCity();
+        setAutomaticResetFailed(!removedSavedPreference);
+        const timeZone = detectDeviceTimeZone();
+        setDeviceTimeZone(timeZone);
+        setReferenceMode("automatic");
+        setPlace(cityForTimeZone(timeZone) || null);
+        setCandidateCity(null);
+        setCandidateSource(null);
+        setCityPickerOpen(false);
+        setGeoMessage(!removedSavedPreference
+            ? "Se usa la sugerencia de zona horaria durante esta sesión, pero no se pudo borrar la preferencia guardada; podría reaparecer al recargar. Puedes volver a intentar el restablecimiento."
+            : cityForTimeZone(timeZone)
+            ? "Se recuperó la sugerencia aproximada de la zona horaria; esta zona no identifica tu ubicación real."
+            : "No hay una referencia automática fiable para esta zona. Elige una ciudad manualmente.");
+    };
+
+    const cancelCityPicker = () => {
+        invalidateGeolocation();
+        setCityPickerOpen(false);
+        setCoordinatesOpen(false);
+        setCandidateCity(null);
+        setCandidateSource(null);
+        setGeoMessage("");
+    };
+
+    const applyTemporaryCoordinates = (event: React.FormEvent) => {
         event.preventDefault();
         const latitude = Number(latitudeText);
         const longitude = Number(longitudeText);
-        if (!latitudeText.trim() || !longitudeText.trim() || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+        if (!latitudeText.trim() || !longitudeText.trim() || !Number.isFinite(latitude) || !Number.isFinite(longitude)
+            || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
             setCoordinateError("Introduce una latitud entre −90 y 90 y una longitud entre −180 y 180.");
             return;
         }
+        invalidateGeolocation();
+        const timeZone = deviceTimeZone || "UTC";
+        setPlace({
+            id: "coordenadas-temporales",
+            label: "Coordenadas elegidas manualmente (solo esta sesión)",
+            latitude,
+            longitude,
+            timeZone,
+            aliases: [],
+        });
+        setReferenceMode("temporary");
+        setCityPickerOpen(false);
+        setCoordinatesOpen(false);
+        setCandidateCity(null);
+        setCandidateSource(null);
         setCoordinateError("");
-        setPlace({ id: "coordinates", label: "Coordenadas manuales (solo esta sesión)", latitude, longitude, timeZone: deviceTimeZone, approximate: false, source: "coordinates" });
-        setPlaceChoice("coordinates");
-        setGeoMessage("Las coordenadas se usan solo en esta página, con la zona horaria del dispositivo; no se transmiten ni se guardan.");
-    };
-
-    const clearPlace = () => {
-        setPlace(null);
-        setPlaceChoice("");
-        setLatitudeText("");
-        setLongitudeText("");
-        setGeoMessage("");
-        setCoordinateError("");
-    };
-
-    const setActiveView = () => {
-        setActive((value) => !value);
-        if (active) clearPlace();
+        setGeoMessage("Estas coordenadas se usan solo en memoria durante esta sesión; no se guardan ni se incluyen en enlaces.");
     };
 
     const events = adjacentEvents;
@@ -350,7 +478,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                 <h2 id="day-start-title">¿Cuándo comienza un nuevo día?</h2>
                 <p>Paul Sarando infiere del relato la medianoche hobbit; el Apéndice D describe la regla númenóreana de salida del Sol, heredada por Gondor, y la puesta del Sol para los Eldar. Esta experiencia opcional muestra cómo se desplazan sus fechas narrativas.</p>
             </div>
-            <button type="button" className="day-start-toggle" aria-expanded={active} aria-controls="day-start-content" onClick={setActiveView}>
+            <button type="button" className="day-start-toggle" aria-expanded={active} aria-controls="day-start-content" onClick={activate}>
                 {active ? "Desactivar experiencia" : "Explorar el comienzo del día"}
             </button>
         </div>
@@ -358,33 +486,56 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
         {active && <div id="day-start-content" className="day-start-content">
             <p className="day-start-method-note">Es una simulación didáctica con el cielo terrestre de la referencia elegida, no una ubicación geográfica real de la Tierra Media. Usa estimaciones de salida y puesta del Sol; el horizonte local puede cambiar los horarios. La fecha civil principal del Almanaque sigue siendo la del dispositivo.</p>
             <div className="day-start-reference">
-                <label htmlFor="day-start-place">Lugar de referencia</label>
-                <select id="day-start-place" value={placeChoice} onChange={(event) => selectPlace(event.currentTarget.value)}>
-                    <option value="">Elige una ciudad o referencia</option>
-                    {dayStartPlaces.map((item) => <option key={item.id} value={item.id}>{item.label} · aproximada</option>)}
-                    <option value="coordinates">Introducir coordenadas manualmente</option>
-                    {placeChoice === "geolocation" && <option value="geolocation">Ubicación de este dispositivo · esta sesión</option>}
-                </select>
-                <button type="button" className="day-start-location-button" onClick={useGeolocation}>Usar mi ubicación (solicitar permiso)</button>
-                {place && <button type="button" className="day-start-clear-button" onClick={clearPlace}>Borrar referencia</button>}
-                <span className="day-start-zone">Zona horaria del dispositivo: <strong>{deviceTimeZone}</strong></span>
+                {place ? <p className="day-start-reference-summary">
+                    <strong>Referencia solar: {place.label}{referenceMode === "temporary" ? " (temporal)" : " (aproximada)"}.</strong>{" "}
+                    {referenceMode === "automatic"
+                        ? `Detectamos tu zona horaria (${deviceTimeZone}), pero esto no indica tu ubicación real. Si deseas ajustar los horarios solares a tu ciudad, puedes permitir que el Almanaque la detecte.`
+                        : referenceMode === "saved"
+                        ? "Esta ciudad confirmada está guardada solo en este dispositivo; no guardamos la ubicación precisa."
+                        : "Esta referencia solo se usa en esta sesión y no se guarda ni se comparte."}
+                </p> : <p className="day-start-reference-summary"><strong>No hay una referencia automática fiable para la zona horaria detectada.</strong> Elige una ciudad del catálogo; no suponemos que estés en Ciudad de México.</p>}
+                <div className="day-start-location-actions">
+                    <button type="button" className="day-start-location-button" onClick={useGeolocation}>Detectar mi ciudad</button>
+                    <button type="button" className="day-start-location-button" onClick={openCityPicker}>Elegir otra ciudad</button>
+                    {(referenceMode !== "automatic" || automaticResetFailed) && <button type="button" className="day-start-clear-button" onClick={restoreAutomaticReference}>Recuperar referencia automática</button>}
+                    {referenceMode === "automatic" && place && <span className="day-start-zone">Zona horaria usada solo para sugerir: <strong>{deviceTimeZone}</strong>.</span>}
+                </div>
             </div>
+            {cityPickerOpen && <div className="day-start-city-picker">
+                <label htmlFor="day-start-city-search">Buscar ciudad</label>
+                <input id="day-start-city-search" type="search" value={citySearch} onChange={(event) => { setCitySearch(event.currentTarget.value); setCityPickerId(""); setCandidateCity(null); setCandidateSource(null); }} placeholder="Ciudad o nombre alternativo" />
+                <label htmlFor="day-start-city-select">Ciudad de referencia</label>
+                <select id="day-start-city-select" value={cityPickerId} onChange={(event) => chooseManualCity(event.currentTarget.value)}>
+                    <option value="">Selecciona una ciudad</option>
+                    {searchSolarCities(citySearch).map((item) => <option key={item.id} value={item.id}>{item.label}{item.timeZone === deviceTimeZone ? " · coincide con tu zona horaria" : ""}</option>)}
+                </select>
+                <button type="button" className="day-start-location-button" disabled={!candidateCity || candidateSource !== "manual"} onClick={confirmCandidate}>Confirmar ciudad</button>
+                <button type="button" className="day-start-clear-button" onClick={() => { invalidateGeolocation(); setCoordinatesOpen((open) => !open); setCandidateCity(null); setCandidateSource(null); setCityPickerId(""); setCoordinateError(""); }}>Introducir coordenadas solo esta sesión</button>
+                {coordinatesOpen && <form className="day-start-coordinates" onSubmit={applyTemporaryCoordinates} noValidate>
+                    <p>Las coordenadas se conservarán únicamente en la memoria de esta página; no se guardarán ni se compartirán. Se mostrarán las horas en la zona del dispositivo ({deviceTimeZone || "UTC"}).</p>
+                    <label>Latitud<input type="number" step="any" min="-90" max="90" value={latitudeText} onChange={(event) => setLatitudeText(event.currentTarget.value)} /></label>
+                    <label>Longitud<input type="number" step="any" min="-180" max="180" value={longitudeText} onChange={(event) => setLongitudeText(event.currentTarget.value)} /></label>
+                    <button type="submit" className="day-start-location-button">Usar temporalmente</button>
+                    {coordinateError && <p className="day-start-error" role="alert">{coordinateError}</p>}
+                </form>}
+                <button type="button" className="day-start-clear-button" onClick={cancelCityPicker}>Cancelar</button>
+            </div>}
             <p className="day-start-device-date">Hoy en el dispositivo: <strong>{civilDate(civilDateFromParts(today))}</strong>. La referencia solar no cambia esta fecha.</p>
-            {placeChoice === "coordinates" && <form className="day-start-coordinates" onSubmit={applyCoordinates} noValidate>
-                <label>Latitud<input type="number" step="any" min="-90" max="90" value={latitudeText} onChange={(event) => setLatitudeText(event.currentTarget.value)} /></label>
-                <label>Longitud<input type="number" step="any" min="-180" max="180" value={longitudeText} onChange={(event) => setLongitudeText(event.currentTarget.value)} /></label>
-                <button type="submit">Aplicar coordenadas</button>
-                {coordinateError && <p className="day-start-error" role="alert">{coordinateError}</p>}
-            </form>}
+            {geolocationPending && <p className="day-start-feedback" role="status">Esperando respuesta del navegador; no se comparte ninguna ubicación.</p>}
             {geoMessage && <p className="day-start-feedback" role="status">{geoMessage}</p>}
+            {candidateCity && candidateSource === "detected" && <div className="day-start-city-confirmation" role="group" aria-label="Confirmación de ciudad detectada">
+                <p><strong>¿Usar {candidateCity.label}?</strong> Para calcular se usarán las coordenadas públicas de referencia de esa ciudad; las coordenadas originales del dispositivo se descartan.</p>
+                <button type="button" className="day-start-location-button" onClick={confirmCandidate}>Confirmar ciudad y guardar</button>
+                <button type="button" className="day-start-clear-button" onClick={cancelCandidate}>Cancelar</button>
+            </div>}
             {place && <>
-                <p className="day-start-place-line"><strong>{place.label}</strong>{place.approximate ? " · coordenadas aproximadas" : ""} · zona de referencia: <code>{place.timeZone}</code>. Hora local: {formatDateAt(now, place.timeZone)} · {formatClockAt(now, place.timeZone)}. {place.timeZone !== deviceTimeZone && "Esta referencia tiene una zona distinta a la del dispositivo."}</p>
+                <p className="day-start-place-line"><strong>{place.label}</strong>{referenceMode === "temporary" ? " · referencia temporal" : " · referencia de ciudad aproximada"} · zona horaria de referencia: <code>{place.timeZone}</code>. Hora en esa zona: {formatDateAt(now, place.timeZone)} · {formatClockAt(now, place.timeZone)}. La zona horaria no identifica por sí sola tu ciudad.</p>
                 <p className="day-start-base-note">Fecha civil común para esta simulación: <strong>{formatDateAt(now, place.timeZone)}</strong>. La referencia elegida determina el cielo y la fecha civil; los resultados usan la sincronización activa —{activeModelDescription(options)}—. Son equivalencias modernas, no una datación gregoriana fijada por Tolkien.</p>
             </>}
             {manual ? <aside className="day-start-manual-note" role="note">
                 <strong>Consulta manual activa.</strong> La fecha que elegiste en los almanaques permanece intacta. Esta simulación depende del tiempo real y está pausada mientras la consulta sea manual.
                 {onReturnToToday && <button type="button" className="text-button" onClick={onReturnToToday}>Volver a Hoy para activar el seguimiento</button>}
-            </aside> : !place ? <p className="day-start-empty">Elige una ciudad, introduce coordenadas o solicita el permiso de ubicación para calcular el horizonte de referencia.</p> : <>
+            </aside> : !place ? <p className="day-start-empty">Elige otra ciudad o solicita permiso para recibir una sugerencia basada en una población cercana del catálogo local.</p> : <>
                 {events && <div className="day-start-timebar" role="img" aria-label={`En ${place.label}: medianoche; salida del Sol ${events.current.sunrise ? formatClockAt(events.current.sunrise, place.timeZone) : "no determinable"}; puesta del Sol ${events.current.sunset ? formatClockAt(events.current.sunset, place.timeZone) : "no determinable"}.`}>
                     <div className="day-start-timebar-track" />
                     <span className="day-start-timebar-mark day-start-midnight" style={markerStyle(undefined, midnightPosition)}><b>Medianoche</b><small>Comarca</small></span>

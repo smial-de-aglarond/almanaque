@@ -16,12 +16,14 @@ describe("estimaciones solares locales", () => {
         const juarezEvents = solarEventsForCivilDate(
             { year: 2026, month: 5, day: 21 },
             juarez.latitude,
-            juarez.longitude
+            juarez.longitude,
+            "America/Ciudad_Juarez"
         );
         const buenosAiresEvents = solarEventsForCivilDate(
             { year: 2026, month: 2, day: 18 },
             buenosAires.latitude,
-            buenosAires.longitude
+            buenosAires.longitude,
+            "America/Argentina/Buenos_Aires"
         );
 
         expect(juarezEvents.condition).toBe("normal");
@@ -38,16 +40,16 @@ describe("estimaciones solares locales", () => {
     });
 
     it("invierte la duración estacional entre hemisferios y acepta el 29 de febrero", () => {
-        const juarezJune = solarEventsForCivilDate({ year: 2026, month: 5, day: 21 }, juarez.latitude, juarez.longitude);
-        const juarezDecember = solarEventsForCivilDate({ year: 2026, month: 11, day: 21 }, juarez.latitude, juarez.longitude);
-        const buenosAiresJune = solarEventsForCivilDate({ year: 2026, month: 5, day: 21 }, buenosAires.latitude, buenosAires.longitude);
-        const buenosAiresDecember = solarEventsForCivilDate({ year: 2026, month: 11, day: 21 }, buenosAires.latitude, buenosAires.longitude);
+        const juarezJune = solarEventsForCivilDate({ year: 2026, month: 5, day: 21 }, juarez.latitude, juarez.longitude, "America/Ciudad_Juarez");
+        const juarezDecember = solarEventsForCivilDate({ year: 2026, month: 11, day: 21 }, juarez.latitude, juarez.longitude, "America/Ciudad_Juarez");
+        const buenosAiresJune = solarEventsForCivilDate({ year: 2026, month: 5, day: 21 }, buenosAires.latitude, buenosAires.longitude, "America/Argentina/Buenos_Aires");
+        const buenosAiresDecember = solarEventsForCivilDate({ year: 2026, month: 11, day: 21 }, buenosAires.latitude, buenosAires.longitude, "America/Argentina/Buenos_Aires");
         const length = (sunrise: Date | null, sunset: Date | null) => sunset!.getTime() - sunrise!.getTime();
 
         expect(length(juarezJune.sunrise, juarezJune.sunset)).toBeGreaterThan(length(juarezDecember.sunrise, juarezDecember.sunset));
         expect(length(buenosAiresJune.sunrise, buenosAiresJune.sunset)).toBeLessThan(length(buenosAiresDecember.sunrise, buenosAiresDecember.sunset));
 
-        const leapDay = solarEventsForCivilDate({ year: 2028, month: 1, day: 29 }, mexicoCity.latitude, mexicoCity.longitude);
+        const leapDay = solarEventsForCivilDate({ year: 2028, month: 1, day: 29 }, mexicoCity.latitude, mexicoCity.longitude, "America/Mexico_City");
         expect(leapDay.condition).toBe("normal");
         expect(leapDay.sunrise).not.toBeNull();
         expect(leapDay.sunset).not.toBeNull();
@@ -92,7 +94,7 @@ describe("estimaciones solares locales", () => {
         };
 
         for (const entry of cases) {
-            const result = solarEventsForCivilDate(entry.date, entry.place.latitude, entry.place.longitude);
+            const result = solarEventsForCivilDate(entry.date, entry.place.latitude, entry.place.longitude, entry.zone);
             expect(result.condition).toBe("normal");
             expect(result.sunrise).not.toBeNull();
             expect(result.sunset).not.toBeNull();
@@ -101,20 +103,81 @@ describe("estimaciones solares locales", () => {
         }
     });
 
+    it("mantiene salida y puesta dentro de la fecha civil local en zonas cercanas a la línea internacional", () => {
+        const cases = [
+            {
+                name: "Apia",
+                date: { year: 2026, month: 11, day: 28 },
+                latitude: -13.833,
+                longitude: -171.75,
+                timeZone: "Pacific/Apia",
+            },
+            {
+                name: "Kiritimati",
+                date: { year: 2026, month: 11, day: 28 },
+                latitude: 1.87,
+                longitude: -157.4,
+                timeZone: "Pacific/Kiritimati",
+            },
+            {
+                name: "Ciudad Juárez",
+                date: { year: 2026, month: 11, day: 28 },
+                latitude: juarez.latitude,
+                longitude: juarez.longitude,
+                timeZone: "America/Ciudad_Juarez",
+            },
+            {
+                name: "Buenos Aires",
+                date: { year: 2026, month: 11, day: 28 },
+                latitude: buenosAires.latitude,
+                longitude: buenosAires.longitude,
+                timeZone: "America/Argentina/Buenos_Aires",
+            },
+        ];
+
+        for (const place of cases) {
+            const result = solarEventsForCivilDate(
+                place.date,
+                place.latitude,
+                place.longitude,
+                place.timeZone
+            );
+            expect(result.condition).toBe("normal");
+            expect(result.sunrise).not.toBeNull();
+            expect(result.sunset).not.toBeNull();
+            expect(civilDateAt(result.sunrise!, place.timeZone)).toEqual(place.date);
+            expect(civilDateAt(result.sunset!, place.timeZone)).toEqual(place.date);
+            expect(result.sunrise!.getTime()).toBeLessThan(result.sunset!.getTime());
+        }
+    });
+
+    it("no crea transiciones al adaptar el filtrado local a latitudes altas", () => {
+        const tromsø = { latitude: 69.6492, longitude: 18.9553 };
+        expect(solarEventsForCivilDate(
+            { year: 2026, month: 5, day: 21 }, tromsø.latitude, tromsø.longitude, "Europe/Oslo"
+        )).toEqual({ sunrise: null, sunset: null, condition: "polar-day" });
+        expect(solarEventsForCivilDate(
+            { year: 2026, month: 11, day: 21 }, tromsø.latitude, tromsø.longitude, "Europe/Oslo"
+        )).toEqual({ sunrise: null, sunset: null, condition: "polar-night" });
+        expect(solarEventsForCivilDate(
+            { year: 2026, month: 11, day: 21 }, tromsø.latitude, tromsø.longitude, "Not/A_Real_Zone"
+        )).toEqual({ sunrise: null, sunset: null, condition: "invalid" });
+    });
+
     it("no inventa eventos para día polar y rechaza coordenadas o fechas inválidas", () => {
-        const polarDay = solarEventsForCivilDate({ year: 2026, month: 5, day: 21 }, 80, 0);
-        const polarNight = solarEventsForCivilDate({ year: 2026, month: 11, day: 21 }, 80, 0);
+        const polarDay = solarEventsForCivilDate({ year: 2026, month: 5, day: 21 }, 80, 0, "Etc/UTC");
+        const polarNight = solarEventsForCivilDate({ year: 2026, month: 11, day: 21 }, 80, 0, "Etc/UTC");
         expect(polarDay).toEqual({ sunrise: null, sunset: null, condition: "polar-day" });
         expect(polarNight).toEqual({ sunrise: null, sunset: null, condition: "polar-night" });
 
-        expect(solarEventsForCivilDate({ year: 2026, month: 1, day: 29 }, mexicoCity.latitude, mexicoCity.longitude).condition).toBe("invalid");
-        expect(solarEventsForCivilDate({ year: 2026, month: 0, day: 1 }, 91, 0).condition).toBe("invalid");
-        expect(solarEventsForCivilDate({ year: 2026, month: 0, day: 1 }, 0, 181).condition).toBe("invalid");
-        expect(solarEventsForCivilDate({ year: 2200, month: 0, day: 1 }, 0, 0).condition).toBe("invalid");
+        expect(solarEventsForCivilDate({ year: 2026, month: 1, day: 29 }, mexicoCity.latitude, mexicoCity.longitude, "America/Mexico_City").condition).toBe("invalid");
+        expect(solarEventsForCivilDate({ year: 2026, month: 0, day: 1 }, 91, 0, "Etc/UTC").condition).toBe("invalid");
+        expect(solarEventsForCivilDate({ year: 2026, month: 0, day: 1 }, 0, 181, "Etc/UTC").condition).toBe("invalid");
+        expect(solarEventsForCivilDate({ year: 2200, month: 0, day: 1 }, 0, 0, "Etc/UTC").condition).toBe("invalid");
     });
 
     it("permite comparar los límites exactos sin redondear el instante solar", () => {
-        const events = solarEventsForCivilDate({ year: 2026, month: 2, day: 18 }, buenosAires.latitude, buenosAires.longitude);
+        const events = solarEventsForCivilDate({ year: 2026, month: 2, day: 18 }, buenosAires.latitude, buenosAires.longitude, "America/Argentina/Buenos_Aires");
         const sunset = events.sunset!;
         expect(solarEventHasOccurred(new Date(sunset.getTime() - 1), sunset)).toBe(false);
         expect(solarEventHasOccurred(sunset, sunset)).toBe(true);

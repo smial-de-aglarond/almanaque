@@ -69,22 +69,16 @@ function validInput(parts: SolarDateParts, latitude: number, longitude: number):
         && !!utcDate(parts);
 }
 
-/**
- * Calculate approximate sunrise and sunset instants for one local civil date.
- * The date must be in the Gregorian range 1900–2100. No IANA timezone offset is
- * applied here: longitude determines the UTC instant, and the caller formats
- * it in its selected IANA timezone.
- */
-export function solarEventsForCivilDate(
+function calculateSolarEventsForUtcDate(
     parts: SolarDateParts,
     latitude: number,
     longitude: number
 ): SolarEvents {
-    if (!validInput(parts, latitude, longitude)) {
+    const date = utcDate(parts)!;
+    if (!date || !Number.isFinite(latitude) || latitude < -90 || latitude > 90
+        || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
         return { sunrise: null, sunset: null, condition: "invalid" };
     }
-
-    const date = utcDate(parts)!;
     const startOfYear = new Date(0);
     startOfYear.setUTCHours(0, 0, 0, 0);
     startOfYear.setUTCFullYear(parts.year, 0, 1);
@@ -141,6 +135,77 @@ export function solarEventsForCivilDate(
         return { sunrise: null, sunset: null, condition: "invalid" };
     }
     return { sunrise, sunset, condition: "normal" };
+}
+
+function addUtcDays(parts: SolarDateParts, amount: number): SolarDateParts | undefined {
+    const date = utcDate(parts);
+    if (!date) return undefined;
+    date.setUTCDate(date.getUTCDate() + amount);
+    return { year: date.getUTCFullYear(), month: date.getUTCMonth(), day: date.getUTCDate() };
+}
+
+function sameCivilDate(left: SolarDateParts, right: SolarDateParts): boolean {
+    return left.year === right.year && left.month === right.month && left.day === right.day;
+}
+
+/**
+ * Calculate approximate sunrise and sunset instants that fall on the requested
+ * Gregorian civil date in `timeZone`. NOAA's formula is evaluated on nearby
+ * UTC dates because the UTC solar day and a political civil date can straddle
+ * the date line differently (for example Apia and Kiritimati). Sunrise and
+ * sunset are selected independently from those candidate UTC days.
+ *
+ * The IANA zone is required because a calendar date is local to its reference
+ * place; interpreting it as a UTC date can shift solar events across midnight.
+ */
+export function solarEventsForCivilDate(
+    parts: SolarDateParts,
+    latitude: number,
+    longitude: number,
+    timeZone: string
+): SolarEvents {
+    if (!validInput(parts, latitude, longitude)) {
+        return { sunrise: null, sunset: null, condition: "invalid" };
+    }
+
+    try {
+        // Validate the IANA zone before using it in the candidate filter.
+        new Intl.DateTimeFormat("en-US", { timeZone }).format(new Date(0));
+    } catch {
+        return { sunrise: null, sunset: null, condition: "invalid" };
+    }
+
+    const candidates = [-2, -1, 0, 1, 2]
+        .map((offset) => addUtcDays(parts, offset))
+        .filter((date): date is SolarDateParts => !!date)
+        .map((date) => calculateSolarEventsForUtcDate(date, latitude, longitude));
+    const matching = (event: Date | null): event is Date =>
+        event !== null && sameCivilDate(civilDateAt(event, timeZone), parts);
+
+    // Do not assume that sunrise and sunset came from the same UTC date. Near
+    // a date-line offset they can be on adjacent UTC dates while belonging to
+    // the same civil date in the reference zone.
+    const sunrises = candidates.map((candidate) => candidate.sunrise).filter(matching);
+    const sunsets = candidates.map((candidate) => candidate.sunset).filter(matching);
+    if (sunrises.length || sunsets.length) {
+        return {
+            sunrise: sunrises[0] || null,
+            sunset: sunsets[0] || null,
+            condition: "normal",
+        };
+    }
+
+    // The event range can legitimately be empty at high latitudes. Preserve a
+    // polar diagnosis only when all adjacent UTC calculations agree; otherwise
+    // report insufficient data instead of manufacturing a transition.
+    const conditions = new Set(candidates.map((candidate) => candidate.condition));
+    if (conditions.size === 1 && conditions.has("polar-day")) {
+        return { sunrise: null, sunset: null, condition: "polar-day" };
+    }
+    if (conditions.size === 1 && conditions.has("polar-night")) {
+        return { sunrise: null, sunset: null, condition: "polar-night" };
+    }
+    return { sunrise: null, sunset: null, condition: "invalid" };
 }
 
 /** Civil date of an instant in the specified IANA zone. Invalid zones throw. */
