@@ -53,11 +53,14 @@ import {
 } from "./preferences";
 import {
     createDateTrackingState,
+    civilDateFromParts,
+    civilDateParts,
     localCivilDate,
     returnToToday,
     selectManualDate,
     updateLocalToday,
     useLocalToday,
+    type CivilDateParts,
 } from "./today";
 
 const source = "https://github.com/psarando/shire-reckoning";
@@ -646,16 +649,42 @@ export default function App() {
     const [workshopPath, setWorkshopPath] = useState(location.hash.slice(1));
     const [readerSegment, setReaderSegment] = useState(route[1] || "");
     const [initialPreferences] = useState(loadGeneralPreferences);
-    const { today, refresh: refreshToday } = useLocalToday();
+    const { today, timeZone, refresh: refreshToday } = useLocalToday();
     const [dateTracking, setDateTracking] = useState(() =>
         createDateTrackingState(new Date())
     );
-    const date = dateTracking.query;
-    const [focus, setFocus] = useState(() => localCivilDate());
-    const [secondFocus, setSecondFocus] = useState(() => localCivilDate());
+    const date = useMemo(
+        () => civilDateFromParts(dateTracking.query),
+        [dateTracking.query.year, dateTracking.query.month, dateTracking.query.day, timeZone]
+    );
+    const [focus, setFocus] = useState<CivilDateParts>(() =>
+        civilDateParts(localCivilDate())
+    );
+    const [secondFocus, setSecondFocus] = useState<CivilDateParts>(() =>
+        civilDateParts(localCivilDate())
+    );
     const [system, setSystem] = useState<System>(initialPreferences.system);
     const [names, setNames] = useState<Names>(initialPreferences.names);
-    const [options, setOptions] = useState<Options>(initialPreferences.options);
+    const [storedOptions, setStoredOptions] = useState<Options>(initialPreferences.options);
+    const [originDates, setOriginDates] = useState(() => ({
+        shire: civilDateParts(initialPreferences.options.shireEpoch),
+        rivendell: civilDateParts(initialPreferences.options.rivendellEpoch),
+    }));
+    const options = useMemo(
+        () => ({
+            ...storedOptions,
+            shireEpoch: civilDateFromParts(originDates.shire),
+            rivendellEpoch: civilDateFromParts(originDates.rivendell),
+        }),
+        [storedOptions, originDates, timeZone]
+    );
+    const updateOptions = (next: Options) => {
+        setStoredOptions(next);
+        setOriginDates({
+            shire: civilDateParts(next.shireEpoch),
+            rivendell: civilDateParts(next.rivendellEpoch),
+        });
+    };
     const [day, setDay] = useState(String(date.getDate()));
     const [month, setMonth] = useState(String(date.getMonth()));
     const [year, setYear] = useState(String(date.getFullYear()));
@@ -681,14 +710,14 @@ export default function App() {
         const updated = updateLocalToday(dateTracking, today);
         if (updated !== dateTracking) {
             setDateTracking(updated);
-            if (dateTracking.mode === "today") setFocus(new Date(updated.query));
+            if (dateTracking.mode === "today") setFocus(updated.query);
         }
     }, [today, dateTracking]);
     useEffect(() => {
         setDay(String(date.getDate()));
         setMonth(String(date.getMonth()));
         setYear(String(date.getFullYear()));
-        setSecondFocus(new Date(date));
+        setSecondFocus(civilDateParts(date));
     }, [dateKey(date)]);
     useEffect(() => {
         saveGeneralPreferences({
@@ -754,7 +783,7 @@ export default function App() {
     };
     const chooseDate = (d: Date) => {
         setDateTracking((current) => selectManualDate(current, d));
-        setFocus(new Date(d));
+        setFocus(civilDateParts(d));
         setDay(String(d.getDate()));
         setMonth(String(d.getMonth()));
         setYear(String(d.getFullYear()));
@@ -763,12 +792,12 @@ export default function App() {
     const chooseToday = () => {
         const currentToday = refreshToday();
         setDateTracking((current) => returnToToday(current, currentToday));
-        setFocus(new Date(currentToday));
+        setFocus(currentToday);
         setError("");
     };
     const restorePreferences = () => {
         const restored = resetGeneralPreferences();
-        setOptions(restored.options);
+        updateOptions(restored.options);
         setNames(restored.names);
         setSystem(restored.system);
         setCompare(restored.compare);
@@ -777,12 +806,12 @@ export default function App() {
         setVertical(restored.vertical);
         setSecondYearView(restored.secondYearView);
         setSecondVertical(restored.secondVertical);
-        setFocus(new Date(date));
-        setSecondFocus(new Date(date));
+        setFocus(dateTracking.query);
+        setSecondFocus(dateTracking.query);
     };
     const chooseSystem = (s: System) => {
         setSystem(s);
-        setFocus(new Date(date));
+        setFocus(dateTracking.query);
     };
     function applyDate(e: React.FormEvent) {
         e.preventDefault();
@@ -805,14 +834,14 @@ export default function App() {
             return;
         }
         setCustomError("");
-        setOptions({
+        updateOptions({
             ...options,
             shireSync: -1,
             rivendellSync: -1,
             shireEpoch: sh,
             rivendellEpoch: rv,
         });
-        setFocus(new Date(date));
+        setFocus(dateTracking.query);
     }
     return (
         <>
@@ -936,7 +965,7 @@ export default function App() {
                                     {dateTracking.mode === "today" ? (
                                         <><strong>Hoy · seguimiento activo.</strong> Se actualizará con la fecha local del dispositivo.</>
                                     ) : (
-                                        <><strong>Consulta manual.</strong> Hoy es {civilDate(today)}; la fecha consultada se mantendrá hasta que elijas otra o pulses Hoy.</>
+                                        <><strong>Consulta manual.</strong> Hoy es {civilDate(civilDateFromParts(today))}; la fecha consultada se mantendrá hasta que elijas otra o pulses Hoy.</>
                                     )}
                                 </p>
                             </div>
@@ -1116,11 +1145,11 @@ export default function App() {
                                 >
                                     <SharedCalendarPanel
                                         system={system}
-                                        focus={focus}
+                                        focus={civilDateFromParts(focus)}
                                         date={date}
                                         options={options}
                                         names={names}
-                                        onFocus={setFocus}
+                                        onFocus={(nextFocus) => setFocus(civilDateParts(nextFocus))}
                                         onSelect={chooseDate}
                                         yearView={yearView}
                                         vertical={vertical}
@@ -1152,11 +1181,11 @@ export default function App() {
                                             </label>
                                             <SharedCalendarPanel
                                                 system={second}
-                                                focus={secondFocus}
+                                                focus={civilDateFromParts(secondFocus)}
                                                 date={date}
                                                 options={options}
                                                 names={names}
-                                                onFocus={setSecondFocus}
+                                                onFocus={(nextFocus) => setSecondFocus(civilDateParts(nextFocus))}
                                                 onSelect={chooseDate}
                                                 compact
                                                 yearView={secondYearView}
@@ -1198,15 +1227,13 @@ export default function App() {
                                                     value={options.shireSync}
                                                     onChange={(e) => {
                                                         const scheme = Number(e.target.value);
-                                                        setOptions(
+                                                        updateOptions(
                                                             setShireScheme(
                                                                 options,
                                                                 scheme
                                                             )
                                                         );
-                                                        setFocus(
-                                                            new Date(date)
-                                                        );
+                                                        setFocus(dateTracking.query);
                                                     }}
                                                 >
                                                     {options.shireSync < 0 && (
@@ -1242,8 +1269,8 @@ export default function App() {
                                                     className="text-button sync-reset"
                                                     onClick={() => {
                                                         const restored = restoreDefaultShireSync(options);
-                                                        setOptions(restored);
-                                                        setFocus(new Date(date));
+                                                        updateOptions(restored);
+                                                        setFocus(dateTracking.query);
                                                     }}
                                                 >
                                                     Restablecer referencia predeterminada del Apéndice D
@@ -1256,7 +1283,7 @@ export default function App() {
                                                         options.rivendellSync
                                                     }
                                                     onChange={(e) => {
-                                                        setOptions(
+                                                        updateOptions(
                                                             setRivendellScheme(
                                                                 options,
                                                                 Number(
@@ -1265,9 +1292,7 @@ export default function App() {
                                                                 )
                                                             )
                                                         );
-                                                        setFocus(
-                                                            new Date(date)
-                                                        );
+                                                        setFocus(dateTracking.query);
                                                     }}
                                                 >
                                                     {options.rivendellSync
@@ -1297,7 +1322,7 @@ export default function App() {
                                                             : "modern"
                                                     }
                                                     onChange={(e) =>
-                                                        setOptions({
+                                                        updateOptions({
                                                             ...options,
                                                             traditional:
                                                                 e.target.value
@@ -1322,7 +1347,7 @@ export default function App() {
                                                         options.rivendellRules
                                                     }
                                                     onChange={(e) =>
-                                                        setOptions({
+                                                        updateOptions({
                                                             ...options,
                                                             rivendellRules: e
                                                                 .target

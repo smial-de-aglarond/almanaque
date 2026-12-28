@@ -183,6 +183,19 @@ it("recupera valores desconocidos y JSON corrupto con valores seguros", () => {
     });
 });
 
+it("rechaza una nomenclatura corrupta aunque se convierta implícitamente a un nombre válido", () => {
+    const storage = new MemoryStorage({
+        [GENERAL_PREFERENCES_STORAGE_KEY]: JSON.stringify({
+            version: GENERAL_PREFERENCES_VERSION,
+            shireSync: "appendix-d",
+            rivendellSync: "enderi-september-22",
+            names: ["bree"],
+        }),
+    });
+
+    expect(loadGeneralPreferences(storage).names).toBe("es");
+});
+
 it("ignora un esquema de versión desconocida y conserva el modelo heredado válido", () => {
     const storage = new MemoryStorage({
         [SHIRE_SYNC_STORAGE_KEY]: "christmas-new-year",

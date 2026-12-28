@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as typescript from "typescript";
 import {
+    civilDateFromParts,
+    civilDateParts,
     createDateTrackingState,
+    type CivilDateParts,
     localCivilDate,
     nextLocalMidnight,
     returnToToday,
@@ -27,15 +30,20 @@ function inTimeZone<T>(timeZone: string, run: () => T): T {
     }
 }
 
-const parts = (date: Date) => [
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    date.getHours(),
-    date.getMinutes(),
-    date.getSeconds(),
-    date.getMilliseconds(),
-];
+const parts = (value: Date | CivilDateParts) => {
+    if (!(value instanceof Date)) {
+        return [value.year, value.month, value.day, 0, 0, 0, 0];
+    }
+    return [
+        value.getFullYear(),
+        value.getMonth(),
+        value.getDate(),
+        value.getHours(),
+        value.getMinutes(),
+        value.getSeconds(),
+        value.getMilliseconds(),
+    ];
+};
 
 function localCivilPartsInChildTimeZone(timeZone: string, instant: Date) {
     const source = readFileSync(resolve(__dirname, "../today.ts"), "utf8");
@@ -138,6 +146,71 @@ it("a las 04:00 UTC distingue Hoy en Ciudad Juárez y Buenos Aires", () => {
     expect(juarez).toEqual([2026, 11, 31, 0, 0]);
     expect(buenosAires).toEqual([2027, 0, 1, 0, 0]);
 });
+
+it.each([
+    {
+        from: "America/Argentina/Buenos_Aires",
+        to: "America/Ciudad_Juarez",
+        civil: { year: 2027, month: 0, day: 1 },
+    },
+    {
+        from: "America/Ciudad_Juarez",
+        to: "America/Argentina/Buenos_Aires",
+        civil: { year: 2026, month: 11, day: 31 },
+    },
+    {
+        from: "America/Argentina/Buenos_Aires",
+        to: "America/Ciudad_Juarez",
+        civil: { year: 0, month: 0, day: 1 },
+    },
+    {
+        from: "America/Ciudad_Juarez",
+        to: "America/Argentina/Buenos_Aires",
+        civil: { year: -44, month: 2, day: 15 },
+    },
+])(
+    "conserva consulta, origen y foco civil al cambiar la zona $from → $to ($civil.year)",
+    ({ from, to, civil }) => {
+        const previousTimeZone = process.env.TZ;
+        try {
+            process.env.TZ = from;
+            const selected = civilDateFromParts(civil);
+            const tracking = selectManualDate(
+                createDateTrackingState(new Date(2027, 0, 1, 12)),
+                selected
+            );
+            const origin = civilDateParts(civilDateFromParts(civil));
+            const focus = civilDateParts(civilDateFromParts(civil));
+
+            expect(tracking.query).toEqual(civil);
+            process.env.TZ = to;
+
+            expect(parts(civilDateFromParts(tracking.query))).toEqual([
+                civil.year, civil.month, civil.day, 0, 0, 0, 0,
+            ]);
+            expect(parts(civilDateFromParts(origin))).toEqual([
+                civil.year, civil.month, civil.day, 0, 0, 0, 0,
+            ]);
+            expect(parts(civilDateFromParts(focus))).toEqual([
+                civil.year, civil.month, civil.day, 0, 0, 0, 0,
+            ]);
+            const todayAdvanced = updateLocalToday(
+                tracking,
+                new Date(2027, 0, 2, 12)
+            );
+            expect(todayAdvanced.query).toEqual(civil);
+            expect(todayAdvanced.mode).toBe("manual");
+
+            process.env.TZ = from;
+            expect(parts(civilDateFromParts(tracking.query))).toEqual([
+                civil.year, civil.month, civil.day, 0, 0, 0, 0,
+            ]);
+        } finally {
+            if (previousTimeZone === undefined) delete process.env.TZ;
+            else process.env.TZ = previousTimeZone;
+        }
+    }
+);
 
 it("no cambia el estado de Hoy si solo avanza la hora dentro del mismo día", () => {
     inTimeZone("America/Ciudad_Juarez", () => {

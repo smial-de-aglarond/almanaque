@@ -4,11 +4,11 @@ import { act } from "react-dom/test-utils";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
 import { dateKey } from "../calendar";
-import { useLocalToday } from "../today";
+import { civilDateFromParts, useLocalToday } from "../today";
 
 function TodayProbe() {
     const { today } = useLocalToday();
-    return <output data-testid="today">{dateKey(today)}</output>;
+    return <output data-testid="today">{dateKey(civilDateFromParts(today))}</output>;
 }
 
 let host: HTMLDivElement;

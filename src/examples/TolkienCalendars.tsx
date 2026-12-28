@@ -561,12 +561,12 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                 <div className="aglarond-example-actions">
                     {!generalConfigurationIsActive && (
                         <button type="button" onClick={useGeneralConfiguration}>
-                            Usar mi configuración
+                            Usar mi sincronización de Comarca y Gondor
                         </button>
                     )}
                     {exampleResetIsUseful && (
                         <button type="button" onClick={resetExampleConfiguration}>
-                            Restablecer el ejemplo
+                            Restablecer la sincronización del ejemplo
                         </button>
                     )}
                 </div>

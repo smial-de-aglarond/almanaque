@@ -1,12 +1,36 @@
 import { useCallback, useEffect, useState } from "react";
-import { dateKey } from "./calendar";
-
 export type DateQueryMode = "today" | "manual";
 
+export interface CivilDateParts {
+    year: number;
+    month: number;
+    day: number;
+}
+
 export interface DateTrackingState {
-    today: Date;
-    query: Date;
+    today: CivilDateParts;
+    query: CivilDateParts;
     mode: DateQueryMode;
+}
+
+export function civilDateParts(date: Date): CivilDateParts {
+    return {
+        year: date.getFullYear(),
+        month: date.getMonth(),
+        day: date.getDate(),
+    };
+}
+
+export function civilDateFromParts(parts: CivilDateParts): Date {
+    // setFullYear avoids Date's special 1900 offset for constructor years 0–99.
+    const date = new Date(0);
+    date.setFullYear(parts.year, parts.month, parts.day);
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
+
+export function civilPartsKey(parts: CivilDateParts): string {
+    return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 export function localCivilDate(instant: Date = new Date()): Date {
@@ -23,23 +47,29 @@ export function nextLocalMidnight(now: Date): Date {
 }
 
 export function createDateTrackingState(now: Date): DateTrackingState {
-    const today = localCivilDate(now);
+    const today = civilDateParts(localCivilDate(now));
     return { today, query: today, mode: "today" };
 }
 
 export function selectManualDate(
     state: DateTrackingState,
-    selected: Date
+    selected: Date | CivilDateParts
 ): DateTrackingState {
-    return { ...state, query: localCivilDate(selected), mode: "manual" };
+    return {
+        ...state,
+        query: selected instanceof Date ? civilDateParts(selected) : { ...selected },
+        mode: "manual",
+    };
 }
 
 export function updateLocalToday(
     state: DateTrackingState,
-    now: Date
+    now: Date | CivilDateParts
 ): DateTrackingState {
-    const today = localCivilDate(now);
-    if (dateKey(today) === dateKey(state.today)) return state;
+    const today = now instanceof Date
+        ? civilDateParts(localCivilDate(now))
+        : { ...now };
+    if (civilPartsKey(today) === civilPartsKey(state.today)) return state;
     return {
         ...state,
         today,
@@ -49,19 +79,45 @@ export function updateLocalToday(
 
 export function returnToToday(
     state: DateTrackingState,
-    now: Date
+    now: Date | CivilDateParts
 ): DateTrackingState {
-    const today = localCivilDate(now);
+    const today = now instanceof Date
+        ? civilDateParts(localCivilDate(now))
+        : { ...now };
     return { today, query: today, mode: "today" };
 }
 
-export function useLocalToday(): { today: Date; refresh: () => Date } {
-    const [today, setToday] = useState(() => localCivilDate());
+interface LocalTodaySnapshot {
+    today: CivilDateParts;
+    timeZone: string;
+}
+
+function localTimeZone(): string {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || "local";
+    } catch {
+        return "local";
+    }
+}
+
+export function useLocalToday(): {
+    today: CivilDateParts;
+    timeZone: string;
+    refresh: () => CivilDateParts;
+} {
+    const [snapshot, setSnapshot] = useState<LocalTodaySnapshot>(() => ({
+        today: civilDateParts(localCivilDate()),
+        timeZone: localTimeZone(),
+    }));
 
     const refresh = useCallback(() => {
-        const next = localCivilDate();
-        setToday((current) =>
-            dateKey(current) === dateKey(next) ? current : next
+        const next = civilDateParts(localCivilDate());
+        const timeZone = localTimeZone();
+        setSnapshot((current) =>
+            civilPartsKey(current.today) === civilPartsKey(next)
+                && current.timeZone === timeZone
+                ? current
+                : { today: next, timeZone }
         );
         return next;
     }, []);
@@ -103,5 +159,5 @@ export function useLocalToday(): { today: Date; refresh: () => Date } {
         };
     }, [refresh]);
 
-    return { today, refresh };
+    return { today: snapshot.today, timeZone: snapshot.timeZone, refresh };
 }
