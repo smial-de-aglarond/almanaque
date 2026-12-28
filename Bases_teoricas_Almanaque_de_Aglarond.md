@@ -21,7 +21,7 @@ Por ejemplo, decir que un suceso ocurrió el 25 de marzo en el relato no basta p
 
 ### El mismo día, contado de otra manera
 
-Imaginemos que dos almanaques comienzan juntos el 1 de enero. En el de la Comarca, la primera jornada es 2 Yule, que no pertenece a ningún mes. Después vienen treinta días de Afteryule, treinta de Solmath y los primeros veinticinco de Rethe.
+Imaginemos que dos almanaques comienzan juntos el 1 de enero. En el de la Comarca, la primera jornada es 2 Yule, que no pertenece a ningún mes. Después vienen treinta días de **Postyule** (Afteryule en inglés), treinta de Solmath y los primeros veinticinco de Rethe.
 
 **1 + 30 + 30 + 25 = 86.**
 
@@ -119,6 +119,31 @@ Estas jornadas tienen su propia identidad y no pertenecen a ningún mes:
 
 :::figure:03_anio_comarca|Los doce meses aportan 360 días. Yule, Lithe y el Día de Año Medio completan el año de 365; Sobrelithe añade un día cuando corresponde un bisiesto. La reforma hobbit excluye el Día de Año Medio y Sobrelithe del ciclo semanal, de modo que permanecen 52 semanas de siete días incluso en los años bisiestos. Las otras jornadas festivas quedan fuera de los meses, pero no de la semana. Los nombres de los meses en la ilustración son las formas hobbits.
 
+### Nombres de la Comarca en la edición en español
+
+La tabla visual del Apéndice D en la edición revisada en español documenta formas como **Postyule** y **Antelithe**. Como la tabla está impresa como imagen, una búsqueda de texto en el archivo Kindle no encuentra todas sus etiquetas. Por eso corregimos la afirmación anterior de que Postyule no aparecía publicado: sí figura en la tabla. La edición ilustrada por el autor de 2025 confirma estas formas en su propia tabla. No reproducimos ninguna página ni imagen del libro.
+
+| Forma del original inglés | Forma documentada en la edición en español |
+| --- | --- |
+| Afteryule | Postyule |
+| Solmath | Solmath |
+| Rethe | Rethe |
+| Astron | Astron |
+| Thrimidge | Thrimidge |
+| Forelithe | Antelithe |
+| Afterlithe | Postlithe |
+| Wedmath | Wedmath |
+| Halimath | Halimath |
+| Winterfilth | Crudo Invierno |
+| Blotmath | Blotmath |
+| Foreyule | Anteyule |
+
+La semana hobbit aparece con estos nombres en la edición consultada: **Dister** (Sterday), **Disol** (Sunday), **Dilún** (Monday), **Dimar** (Trewsday), **Dimer** —también **Dimier**— (Hevensday), **Dijov** (Mersday) y **Dialt** (Highday). Los términos ingleses sirven como apoyo para comparar fuentes; el Almanaque ofrece la nomenclatura publicada en español como opción recomendada.
+
+También verás meses rotulados como enero, febrero y marzo en la narración traducida. Es una convención del juego de traducción de Tolkien y una ayuda de lectura: Postyule no se vuelve enero gregoriano, ni los meses de la Comarca tienen las duraciones de nuestros meses. En la consulta, cambiar la nomenclatura modifica el rótulo, no las fechas ni las reglas. Los nombres de Bree se presentan por separado porque son vocabulario propio de esa comunidad.
+
+Conviene mantener aparte **Yule**, **Lithe**, el **Día de Año Medio** y **Sobrelithe**. 1 Yule cierra el año y 2 Yule lo abre; los días de Lithe se sitúan alrededor del Día de Año Medio. Las jornadas de Yule y Lithe están fuera de los meses, pero conservan día semanal. Tras la reforma, el Día de Año Medio queda fuera tanto de los meses como de la semana; Sobrelithe se añade en años hobbits bisiestos y también queda fuera de la semana.
+
 **Para explorar:** [mira el año ordinario 2025](#taller/comarca-anual/guia-4/comarca-2025) y [el bisiesto 2024](#taller/comarca-anual/guia-4/comarca-2024) en la vista anual de la Comarca. Los dos ejemplos utilizan reglas modernas; después puedes probar las tradicionales.
 
 ### La reforma de la Comarca
@@ -156,6 +181,8 @@ El loa de Rivendel se organiza en seis períodos, y no todos tienen la misma dur
 | Coirë | Despertar | 54 |
 
 Los nombres en español son ayudas de lectura; las voces élficas mantienen su identidad. El conjunto suma 360 días. Al comenzar está Yestarë; en el centro, tres Enderi; al cerrar, Mettarë: 360 + 1 + 3 + 1 = 365.
+
+El Apéndice D proporciona los nombres quenya. Las formas sindarin Iestor, Methor, Enedhor, Lawenedh, Ethuilor, Iavassor y Corvor son propuestas lingüísticas modernas de Elaran que aparecen recogidas en el trabajo de Paul Sarando; no deben atribuirse a Tolkien. Las descripciones españolas que acompañan a las estaciones son glosas para orientar al lector, no sustitutos de los nombres élficos.
 
 En la regla tradicional, cada doce años se agregan tres Enderi, y cuando se completa un ciclo de 432 años se omite esa adición. El año elfo bisiesto tiene, por tanto, 368 días. Es la misma idea de corregir el exceso de fracciones del año solar, aunque repartida de otra manera.
 
@@ -198,6 +225,8 @@ Así, aquello que había sido una referencia estacional pasa a convivir con la m
 ### Comparación de las semanas
 
 Es importante no confundir la semana de estos cómputos con la de Imladris. En Gondor el día dedicado al Árbol es Aldëa, en cuarta posición, mientras que Eärenya ocupa la sexta y Valanya o Tárion la séptima. En Rivendel, Aldúya evoca los Dos Árboles y no hay Eärenya en su semana de seis días.
+
+Eärenya es el sexto día de la semana de siete jornadas de Gondor. La decisión de incorporarlo al orden semanal no lo convierte en un día intercalario ni lo coloca fuera de la semana. Aldúya y Aldëa comparten posición, pero pertenecen a listas y cómputos diferentes: el cuarto día de Rivendel no es el cuarto día de Gondor.
 
 | Posición | Rivendel | Gondor |
 | --- | --- | --- |
@@ -247,11 +276,11 @@ Imagina dos cintas de papel con fechas. Si movemos una cinta dos casillas hacia 
 
 Supongamos que 2 Yule, el primer día del año hobbit, cae el 23 de diciembre en un modelo. En otro, decidimos que coincida con el 25 de diciembre. Los días siguientes se desplazan exactamente dos jornadas, porque no hemos cambiado su orden ni su duración.
 
-Mueve el inicio del modelo B y selecciona un día de Afteryule. Observa qué sucede con las dos fechas civiles. Prueba primero el 9 de Afteryule: verás que en el modelo A corresponde al 1 de enero y en el B al 3 de enero. Si retrocedes el origen de B al 23 de diciembre, las dos fechas vuelven a coincidir.
+Mueve el inicio del modelo B y selecciona un día de Postyule (Afteryule en inglés). Observa qué sucede con las dos fechas civiles. Prueba primero el 9 de Postyule: verás que en el modelo A corresponde al 1 de enero y en el B al 3 de enero. Si retrocedes el origen de B al 23 de diciembre, las dos fechas vuelven a coincidir.
 
 :::anchors-demo
 
-:::figure-details:04_anclajes|Ver esquema|El 9 de Afteryule corresponde al 1 de enero con 2 Yule el 23 de diciembre, y al 3 de enero si situamos 2 Yule el 25 de diciembre. La separación entre fechas hobbits no cambia.
+:::figure-details:04_anclajes|Ver esquema|El 9 de Postyule (Afteryule en inglés) corresponde al 1 de enero con 2 Yule el 23 de diciembre, y al 3 de enero si situamos 2 Yule el 25 de diciembre. La separación entre fechas hobbits no cambia.
 
 La sincronización permite escoger la correspondencia que mejor representa lo que queremos estudiar: una estación, una fiesta o una relectura de la historia. No convierte ninguna de ellas en el calendario verdadero de nuestro mundo.
 
@@ -278,13 +307,13 @@ El selector de Comarca y Gondor comparte estos anclajes para esos cómputos. Riv
 
 ### Ejemplos con reglas gregorianas
 
-En 2026, el calendario del relato conserva el mismo **25 de Rethe** aunque cambiemos el origen de la consulta. Con la referencia del Apéndice D, 2 Yule cae el 23 de diciembre de 2025 y el 1 de enero de 2026 corresponde al día 9 de Afteryule (Postyule en la edición revisada en español). El 25 de Rethe corresponde al **18 de marzo de 2026**. Con el modelo del solsticio norte, esa misma fecha hobbit corresponde al **16 de marzo de 2026**. Con la referencia del Apéndice D, el Día de Año Medio cae el **23 de junio de 2026**; con el modelo del solsticio norte, cae el **21 de junio de 2026**. Ninguna de estas fechas civiles cambia la fecha del relato.
+En 2026, el calendario del relato conserva el mismo **25 de Rethe** aunque cambiemos el origen de la consulta. Con la referencia del Apéndice D, 2 Yule cae el 23 de diciembre de 2025 y el 1 de enero de 2026 corresponde al día 9 de Postyule (Afteryule en inglés). El 25 de Rethe corresponde al **18 de marzo de 2026**. Con el modelo del solsticio norte, esa misma fecha hobbit corresponde al **16 de marzo de 2026**. Con la referencia del Apéndice D, el Día de Año Medio cae el **23 de junio de 2026**; con el modelo del solsticio norte, cae el **21 de junio de 2026**. Ninguna de estas fechas civiles cambia la fecha del relato.
 
 El año civil 2028 es bisiesto: el 29 de febrero ocurre antes de las fiestas de mitad de año. En la referencia del Apéndice D, el motor sitúa el Día de Año Medio el **22 de junio de 2028**, Sobrelithe el **23 de junio** y 2 Lithe el **24 de junio**. En el año común 2026, ese mismo modelo coloca el Día de Año Medio el 23 de junio y no agrega Sobrelithe; por eso, en esta equivalencia civil Año Medio queda un día antes en 2028 que en 2026. El día gregoriano intercalado y Sobrelithe son cosas distintas: el primero pertenece a nuestro calendario y modifica la posición civil de las fechas posteriores; el segundo es una jornada adicional del cómputo hobbit que el modelo gregoriano ubica después del Día de Año Medio.
 
 | Consulta moderna | Anclaje | 25 de Rethe | Mitad del año |
 | --- | --- | --- | --- |
-| 2026 · referencia del Apéndice D | 2 Yule = 23 dic 2025; 1 ene = 9 Afteryule | 18 mar 2026 | Día de Año Medio: 23 jun; sin Sobrelithe |
+| 2026 · referencia del Apéndice D | 2 Yule = 23 dic 2025; 1 ene = 9 Postyule | 18 mar 2026 | Día de Año Medio: 23 jun; sin Sobrelithe |
 | 2026 · solsticio norte | Día de Año Medio próximo al solsticio boreal | 16 mar 2026 | Día de Año Medio: 21 jun; sin Sobrelithe |
 | 2028 · referencia del Apéndice D | reglas gregorianas; incluye 29 feb | — | Día de Año Medio: 22 jun; Sobrelithe: 23 jun; 2 Lithe: 24 jun |
 
@@ -300,7 +329,7 @@ Las fechas civiles de la tabla son resultados de estos modelos de consulta, no f
 
 **Pruébalo:** muestra una misma fecha civil con las opciones primera y segunda. Comprueba qué período aparece, y distingue si además cambió el sistema de intercalación. Después compara las opciones primera y quinta para ver la relación estacional desde los dos hemisferios.
 
-*Fuente de los modelos: [Paul Sarando, opciones de sincronización de Shire Reckoning](https://psarando.github.io/shire-reckoning/). La cuenta de Afteryule es un ejemplo aritmético de Aglarond.*
+*Fuente de los modelos: [Paul Sarando, opciones de sincronización de Shire Reckoning](https://psarando.github.io/shire-reckoning/). La cuenta del noveno día de Postyule es un ejemplo aritmético de Aglarond.*
 
 ## 9. Sincronización histórica: los mismos acontecimientos en diferentes escalas de tiempo
 
@@ -381,7 +410,7 @@ El valor de este ejercicio está en distinguir la relación interna que Tolkien 
 
 ### ¿Cómo leer las fechas de la cronología?
 
-Las abreviaturas S. E., T. E. y C. E. identifican Segunda, Tercera y Cuarta Edad. El año de la Comarca tiene su propia numeración. Según el Apéndice D, el año 1 del Cómputo de la Comarca corresponde a 1601 de la Tercera Edad; por tanto, 3019 − 1600 = 1419 de la Comarca. La coincidencia de esos dos números no necesita ningún anclaje gregoriano. Es una equivalencia interna de la historia. El año 1300 de la Tercera Edad corresponde al inicio tradicional de la numeración de Bree.
+Las abreviaturas S. E., T. E. y C. E. identifican la Segunda, Tercera y Cuarta Edad. **C. C.** indica el Cómputo de la Comarca; **S. R.** aparece en fuentes en inglés como *Shire Reckoning* para ese mismo cómputo. **a. C.** significa «antes de Cristo» y se usa para una equivalencia gregoriana, no para fechar la cronología interna de Tolkien. El año de la Comarca tiene su propia numeración. Según el Apéndice D, el año 1 del Cómputo de la Comarca corresponde a 1601 de la Tercera Edad; por tanto, 3019 − 1600 = 1419 de la Comarca. La coincidencia de esos dos números no necesita ningún anclaje gregoriano. Es una equivalencia interna de la historia. El año 1300 de la Tercera Edad corresponde al inicio tradicional de la numeración de Bree.
 
 **Para explorar:** busca un acontecimiento de 3019 y cambia el modelo sin cambiarlo. El panel deberá presentar tanto su fecha dentro de la narración como la fecha civil correspondiente al modelo.
 

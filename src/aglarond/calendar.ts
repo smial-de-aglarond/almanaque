@@ -25,7 +25,7 @@ import {
     RivendellRulesEnum,
     makeRivendellCalendarDates,
 } from "../RivendellReckoning";
-import { translateEnglishName } from "./editorial/names";
+import { appendixDName, translateEnglishName } from "./editorial/names";
 
 export type System = "shire" | "rivendell" | "stewards" | "new" | "kings";
 export type Names =
@@ -34,7 +34,8 @@ export type Names =
     | "quenya"
     | "sindarin"
     | "english"
-    | "bree";
+    | "bree"
+    | "appendixD";
 export const systems: {
     id: System;
     name: string;
@@ -90,6 +91,15 @@ export function searchGlossary(
             .replace(/[^a-z0-9]+/g, " ")
             .trim();
     const needle = normalize(query);
+    const singularNeedles = new Set([needle]);
+    // Accept ordinary English and Spanish plurals without changing the stored
+    // term. For forms ending in -es, test both common singular spellings.
+    if (needle.endsWith("s") && needle.length > 1) {
+        singularNeedles.add(needle.slice(0, -1));
+    }
+    if (needle.endsWith("es") && needle.length > 2) {
+        singularNeedles.add(needle.slice(0, -2));
+    }
     return glossary.filter((term) => {
         if (category !== "Todas" && !term.categories.includes(category)) {
             return false;
@@ -97,7 +107,7 @@ export function searchGlossary(
         const searchable = normalize(
             [term.original, term.label, term.forms, term.note, ...(term.aliases || [])].join(" ")
         );
-        return !needle || searchable.includes(needle);
+        return !needle || [...singularNeedles].some((candidate) => searchable.includes(candidate));
     });
 }
 
@@ -228,6 +238,8 @@ export const spanishMonths = ShireMonths.map((m) =>
 export const spanishWeek = ShireWeekdays.map((w) =>
     translateEnglishName(w.tolkien)
 );
+const spanishConjunction = (name: string): string =>
+    name.replace(/\s+or\s+/gi, " o ");
 export const days: Record<
     string,
     { es: string; note: string; origin: string }
@@ -249,7 +261,7 @@ export const days: Record<
     },
     "2 Lithe": {
         es: "Lithe 2",
-        note: "Un día de celebración entre Antelithe y Postlithe. Forma parte de la semana.",
+        note: "Un día de celebración entre Antelithe y Postlithe. En los años bisiestos de la Comarca, se celebra después de Sobrelithe. Forma parte de la semana.",
         origin: "Apéndice D, nota 1, Kindle p. 726",
     },
     "Midyear's Day": {
@@ -259,7 +271,7 @@ export const days: Record<
     },
     Overlithe: {
         es: "Sobrelithe",
-        note: "El día adicional de los años bisiestos hobbits. Después de la reforma de la Comarca queda fuera de la semana.",
+        note: "El día adicional de los años bisiestos hobbits. Después de la reforma de la Comarca queda fuera de los meses y de la semana, a diferencia de Yule y Lithe, que están fuera de los meses pero conservan día semanal.",
         origin: "Apéndice D, nota 1, Kindle p. 726",
     },
     Yestarë: {
@@ -308,8 +320,11 @@ export function monthName(
     index: number,
     names: Names = "es"
 ): string {
-    if (system === "shire")
-        return names === "es"
+    if (system === "shire") {
+        const month = ShireMonths[index];
+        return names === "appendixD"
+            ? appendixDName(month.shire)
+            : names === "es"
             ? spanishMonths[index]
             : ShireMonths[index][
                   names === "bree"
@@ -318,6 +333,7 @@ export function monthName(
                       ? ShireRegionEnum.TOLKIEN
                       : ShireRegionEnum.SHIRE
               ];
+    }
     const key =
         names === "sindarin"
             ? "sindarin"
@@ -328,11 +344,15 @@ export function monthName(
         system === "rivendell"
             ? RivendellMonths[index]
             : GondorMonths[(index + (system === "new" ? 3 : 0)) % 12];
-    return names === "es" ? translateEnglishName(month.english) : month[key];
+    return names === "es" || names === "appendixD"
+        ? translateEnglishName(month.english)
+        : month[key];
 }
 export function weekdayNames(system: System, names: Names = "es"): string[] {
     if (system === "shire")
-        return names === "es"
+        return names === "appendixD"
+            ? ShireWeekdays.map((w) => appendixDName(w.shire))
+            : names === "es"
             ? spanishWeek
             : ShireWeekdays.map(
                   (w) =>
@@ -351,7 +371,9 @@ export function weekdayNames(system: System, names: Names = "es"): string[] {
             ? "english"
             : "quenya";
     return (system === "rivendell" ? RivendellWeekdays : GondorWeekdays).map(
-        (w) => (names === "es" ? translateEnglishName(w.english) : w[key])
+        (w) => (names === "es" || names === "appendixD"
+            ? translateEnglishName(w.english)
+            : names === "english" ? w[key] : spanishConjunction(w[key]))
     );
 }
 export function dayLabel(
@@ -361,20 +383,26 @@ export function dayLabel(
 ): string {
     if (typeof d.day === "number") {
         const month = monthName(system, d.month, names);
-        return names === "es" && month.startsWith("Mes ")
+        return (names === "es" || names === "appendixD") && month.startsWith("Mes ")
             ? `${d.day} del ${month.toLocaleLowerCase("es-MX")}`
             : `${d.day} de ${month}`;
     }
     if (system === "shire") {
         if (names === "bree" && "region" in d)
             return (d as any).region?.bree || d.day;
-        return names === "es" ? days[d.day]?.es || d.day : d.day;
+        return names === "es" || names === "appendixD"
+            ? days[d.day]?.es || d.day
+            : d.day;
     }
     const holiday = (
         system === "rivendell" ? RivendellHolidays : GondorHolidays
     )[d.day];
-    if (!holiday) return names === "es" ? days[d.day]?.es || d.day : d.day;
-    if (names === "es") return translateEnglishName(holiday.english);
+    if (!holiday)
+        return names === "es" || names === "appendixD"
+            ? days[d.day]?.es || d.day
+            : d.day;
+    if (names === "es" || names === "appendixD")
+        return translateEnglishName(holiday.english);
     return holiday[
         names === "english"
             ? "english"
@@ -416,22 +444,27 @@ export type GlossaryCategory =
     | "Gondor"
     | "Festividades"
     | "Conceptos cronológicos";
+const appendixDShireSource =
+    "Apéndice D, tabla de meses y días, edición revisada en español de 2024 (ISBN digital 978-84-450-7793-1) y edición ilustrada de 2025 (ISBN 978-84-450-1958-0); traducción de Luis Domènech y Matilde Horne, revisión coordinada por Martin Simonson y realizada por Mónica Sanz Rodríguez.";
+const modernSindarinHolidays = new Set([
+    "Yestarë", "Enderë", "Mettarë", "Loëndë", "Tuilérë", "Yáviérë", "Cormarë",
+]);
 export const glossary: GlossaryTerm[] = [
     {
         original: "Shire Reckoning",
         label: "Cómputo de la Comarca",
-        forms: "Shire",
+        forms: "Shire nombra la región de la Comarca; Shire Reckoning, su sistema de calendario",
         source: "Apéndice D, pp. Kindle 604, 608 y 610",
-        note: "La Comarca conserva su propio cómputo; no es simplemente nuestro calendario con otros nombres.",
+        note: "La Comarca es la región habitada por los hobbits; su cómputo es el sistema calendárico que usan allí. No es simplemente nuestro calendario con otros nombres.",
         categories: ["Comarca y Bree"],
         aliases: ["Shire", "Shire Reckoning", "Hobbit calendar", "calendario hobbit"],
     },
     {
         original: "Rivendell Reckoning",
         label: "Cómputo de Rivendel",
-        forms: "Imladris",
+        forms: "Imladris es el nombre sindarin del lugar; el Cómputo de Rivendel es su sistema de calendario",
         source: "Apéndice D, pp. Kindle 605–606 y 610",
-        note: "Cómputo de Imladris: su año solar, o loa, se divide en seis estaciones y sus semanas tienen seis días. No es un calendario gregoriano con otros nombres.",
+        note: "Imladris es el lugar llamado Rivendel en español. El Cómputo de Rivendel describe cómo se cuenta el tiempo allí: su loa se divide en seis estaciones y sus semanas tienen seis días. No es un calendario gregoriano con otros nombres.",
         categories: ["Rivendel"],
         aliases: ["Imladris", "Rivendell", "Rivendell Reckoning", "calendario élfico"],
     },
@@ -440,7 +473,7 @@ export const glossary: GlossaryTerm[] = [
         label: "Cómputo de los Senescales",
         forms: "—",
         source: "Apéndice D, apartado del Cómputo de los Senescales, Kindle p. 608",
-        note: "Revisión del cómputo de Gondor bajo los Senescales. Reorganiza el año y sus días festivos; los detalles deben leerse dentro de la historia del reino.",
+        note: "Revisión del cómputo de Gondor bajo Mardil, el primer Senescal Regente. Entró en vigor en T. E. 2060, después de una corrección especial de dos días en 2059. Reorganiza el año y sus días festivos.",
         categories: ["Gondor"],
         aliases: ["Stewards Reckoning", "Cómputo de los Senescales", "calendario de los Senescales"],
     },
@@ -458,9 +491,81 @@ export const glossary: GlossaryTerm[] = [
         label: "Nuevo Cómputo",
         forms: "—",
         source: "Apéndice D, apartado del Nuevo Cómputo, Kindle p. 613 y nota 8, p. 733",
-        note: "Cómputo del Reino Restaurado. Su primer día cae en primavera y desplaza el inicio del año respecto de las tradiciones anteriores; véase también la nota 8 sobre Yestarë.",
+        note: "Cómputo del Reino Restaurado después de la caída de Sauron. Su año comienza en primavera y el nuevo inicio recuerda ese acontecimiento; desplaza el comienzo respecto de las tradiciones anteriores. Véase también la nota 8 sobre Yestarë.",
         categories: ["Gondor", "Conceptos cronológicos"],
         aliases: ["New Reckoning", "cómputo del Reino Restaurado"],
+    },
+    {
+        original: "T. E.",
+        label: "Tercera Edad",
+        forms: "Abreviatura cronológica: T. E. · por ejemplo, T. E. 3019",
+        source: "Apéndice B, encabezados de la cronología",
+        note: "Abreviatura de Tercera Edad, uno de los períodos de la cronología interna de la Tierra Media. En una ficha como T. E. 3019, el año pertenece a esa cronología narrativa, no al calendario gregoriano.",
+        categories: ["Conceptos cronológicos"],
+        aliases: ["TE", "T E", "Tercera Edad", "T. E. 3019", "TE 3019"],
+    },
+    {
+        original: "S. E.",
+        label: "Segunda Edad",
+        forms: "Abreviatura cronológica: S. E.",
+        source: "Apéndice B, encabezados de la cronología",
+        note: "Abreviatura de Segunda Edad, uno de los períodos de la cronología interna de la Tierra Media. Su número de año pertenece al relato y no al calendario gregoriano.",
+        categories: ["Conceptos cronológicos"],
+        aliases: ["SE", "S E", "Segunda Edad"],
+    },
+    {
+        original: "C. E.",
+        label: "Cuarta Edad",
+        forms: "Abreviatura cronológica: C. E.",
+        source: "Apéndice B, encabezados de la cronología",
+        note: "Abreviatura de Cuarta Edad, el período de la cronología interna posterior a la Guerra del Anillo. Su número de año pertenece al relato y no al calendario gregoriano.",
+        categories: ["Conceptos cronológicos"],
+        aliases: ["CE", "C E", "Cuarta Edad"],
+    },
+    {
+        original: "C. C.",
+        label: "Cómputo de la Comarca",
+        forms: "Abreviatura cronológica: C. C. · por ejemplo, C. C. 1419",
+        source: "Apéndice B, entrada de T. E. 3019; Apéndice D, Cómputo de la Comarca",
+        note: "Abreviatura de Cómputo de la Comarca. Distingue el año hobbit 1419 del año de la Tercera Edad 3019 con el que se relaciona en la cronología.",
+        categories: ["Comarca y Bree", "Conceptos cronológicos"],
+        aliases: ["CC", "C C", "Cómputo de la Comarca", "C. C. 1419"],
+    },
+    {
+        original: "S. R.",
+        label: "Cómputo de la Comarca (forma inglesa)",
+        forms: "Abreviatura inglesa: S. R. · Shire Reckoning",
+        source: "Apéndice D, nomenclatura de la Comarca; forma inglesa en fuentes bibliográficas",
+        note: "S. R. abrevia Shire Reckoning en referencias en inglés. En español, esta edición usa C. C. para Cómputo de la Comarca. Ambas formas nombran el mismo cómputo; no son dos calendarios distintos.",
+        categories: ["Comarca y Bree", "Conceptos cronológicos"],
+        aliases: ["SR", "S R", "Shire Reckoning", "C. C.", "C.C.", "Cómputo de la Comarca"],
+    },
+    {
+        original: "a. C.",
+        label: "antes de Cristo",
+        forms: "Rótulo de fecha civil: a. C.",
+        source: "Convención de escritura civil empleada por la interfaz",
+        note: "La interfaz añade a. C. a las equivalencias gregorianas anteriores a nuestra era. Es una etiqueta civil, no parte de la cronología interna de Tolkien; el año astronómico cero se muestra como 1 a. C.",
+        categories: ["Conceptos cronológicos"],
+        aliases: ["AC", "a C", "antes de Cristo", "años antes de Cristo", "a. C. 3954"],
+    },
+    {
+        original: "Traditional Rivendell rules",
+        label: "Reglas tradicionales de Rivendel",
+        forms: "Descripción de Imladris en el Apéndice D",
+        source: "Apéndice D, apartado del calendario de Imladris, Kindle pp. 605–606",
+        note: "Las reglas tradicionales describen el año élfico de Imladris: el loa se organiza en seis estaciones y su calendario añade los Enderi en el centro del año; en el ciclo de doce años se duplican, salvo la excepción indicada por Tolkien al cerrar un ciclo de 432 años. Es la regla de la obra, no una adaptación moderna.",
+        categories: ["Rivendel", "Conceptos cronológicos"],
+        aliases: ["regla tradicional", "reglas tradicionales", "cómputo tradicional de Rivendel", "Imladris traditional calendar"],
+    },
+    {
+        original: "Reformed Rivendell rules",
+        label: "Reglas reformadas de Rivendel",
+        forms: "Alternativa moderna de consulta · un día medio bisiesto reformado",
+        source: "Regla de consulta propuesta en el motor de Paul Sarando; véase el código original RivendellReckoning.ts y su análisis Rivendell_Drift.md.",
+        note: "Es una alternativa moderna del motor, no una regla escrita por Tolkien. Usa la secuencia de años bisiestos gregorianos para alinear el loa de la consulta y muestra un «Día medio bisiesto» reformado; no sustituye los Enderi ni la excepción tradicional de 432 años.",
+        categories: ["Rivendel", "Conceptos cronológicos"],
+        aliases: ["regla reformada", "reglas reformadas", "Enderë reformado", "Reformed Enderë", "día medio bisiesto", "Paul Sarando"],
     },
     {
         original: "yén",
@@ -485,16 +590,16 @@ export const glossary: GlossaryTerm[] = [
         label: "Duración media del año solar",
         forms: "365 días, 5 horas, 48 minutos y 46 segundos",
         source: "Apéndice D, segunda nota numerada 2 (duración del año solar), Kindle p. 727",
-        note: "Valor medio que el texto usa para explicar los ajustes de calendario. En el ejemplar Kindle esta nota tiene el mismo número que una nota distinta sobre Yule; se identifica aquí por su tema.",
+        note: "Valor medio que el texto usa para explicar los ajustes de calendario: es una aproximación expresada con precisión en horas, no una constante exacta universal para toda definición astronómica del año. En el ejemplar Kindle esta nota tiene el mismo número que una nota distinta sobre Yule; se identifica aquí por su tema.",
         categories: ["Conceptos cronológicos"],
         aliases: ["año solar", "año medio", "duración del año", "365 días", "365.2422 días", "nota 2 año solar"],
     },
     {
         original: "Gregorian synchronization",
-        label: "Alineación del día 9 del primer mes hobbit",
-        forms: "Nombre inglés del mes en el motor: Afteryule",
-        source: "Apéndice D, calendario de la Comarca, Kindle p. 610; fecha gregoriana: esquema de sincronización del motor",
-        note: "La sincronización fija el día 9 del primer mes hobbit (Afteryule en el nombre inglés del motor) como equivalente al 1 de enero gregoriano. Es un punto de partida moderno para relacionar calendarios, no una fecha que Tolkien establezca como hecho histórico. «Postyule» no aparece en las búsquedas de texto de esta edición Kindle y no se presenta como variante publicada.",
+        label: "Referencia del Apéndice D: 9 de Postyule / Afteryule",
+        forms: "Edición en español: Postyule · forma inglesa: Afteryule",
+        source: `${appendixDShireSource} La equivalencia con el 1 de enero es una sincronización moderna de consulta, no una fecha histórica fijada por Tolkien.`,
+        note: "La tabla visual del Apéndice D en las dos ediciones revisadas consultadas confirma Postyule como nombre en español de Afteryule. Por separado, la sincronización moderna usada aquí relaciona aproximadamente el día 9 de ese mes con el 1 de enero gregoriano. Esto no convierte Postyule en enero gregoriano ni afirma que ambos calendarios sean idénticos.",
         categories: ["Comarca y Bree", "Conceptos cronológicos"],
         aliases: ["9 de Afteryule", "9 Postyule (rótulo previo de Aglarond)", "Postyule", "1 de enero", "9 del primer mes", "sincronización de enero"],
     },
@@ -503,14 +608,16 @@ export const glossary: GlossaryTerm[] = [
             (RivendellHolidays[original] || GondorHolidays[original])?.english
             || original,
         label: t.es,
-        forms: [
-            original,
-            (RivendellHolidays[original] || GondorHolidays[original])?.sindarin,
-        ]
-            .filter(Boolean)
-            .join(" · "),
-        source: `${t.origin} · equivalencia editorial de la etiqueta inglesa`,
-        note: t.note,
+        forms: (() => {
+            const holiday = RivendellHolidays[original] || GondorHolidays[original];
+            return holiday
+                ? `Quenya: ${original} · sindarin: ${spanishConjunction(holiday.sindarin)}`
+                : original;
+        })(),
+        source: modernSindarinHolidays.has(original)
+            ? `${t.origin} · nombre quenya del Apéndice D; la forma sindarin procede de una propuesta moderna atribuida a Elaran y recogida en los datos originales de Paul Sarando. La fuente primaria de Elaran no se cotejó en esta revisión.`
+            : `${t.origin} · equivalencia editorial de la etiqueta inglesa`,
+        note: `${t.note}${modernSindarinHolidays.has(original) ? " La forma sindarin no se atribuye a Tolkien: aparece en los datos del proyecto original como una propuesta moderna atribuida a Elaran; su publicación primaria queda pendiente de cotejo." : ""}`,
         categories: ["Festividades"] as GlossaryCategory[],
         aliases: [
             original,
@@ -521,22 +628,22 @@ export const glossary: GlossaryTerm[] = [
         ],
     })),
     ...ShireMonths.map((m, i) => ({
-        original: m.tolkien,
-        label: spanishMonths[i],
-        forms: `Comarca: ${m.shire} · Bree: ${m.bree}`,
-        source: `Apéndice D, apartado del calendario de la Comarca, Kindle pp. 604 y 610 · equivalencia editorial del nombre narrativo`,
-        note: `${["Primer", "Segundo", "Tercer", "Cuarto", "Quinto", "Sexto", "Séptimo", "Octavo", "Noveno", "Décimo", "Undécimo", "Duodécimo"][i]} mes de treinta días del calendario de la Comarca. La etiqueta en español facilita la consulta; su posición hobbit no coincide necesariamente con las fechas del mes gregoriano homónimo. En Bree, este mes tiene el nombre ${m.bree}.`,
+        original: m.shire,
+        label: appendixDName(m.shire),
+        forms: `Forma inglesa de referencia: ${m.shire} · nombre narrativo: ${m.tolkien} (${translateEnglishName(m.tolkien)}) · Bree: ${m.bree}`,
+        source: appendixDShireSource,
+        note: `${["Primer", "Segundo", "Tercer", "Cuarto", "Quinto", "Sexto", "Séptimo", "Octavo", "Noveno", "Décimo", "Undécimo", "Duodécimo"][i]} mes, de treinta días, del Cómputo de la Comarca. La tabla de la edición en español ofrece «${appendixDName(m.shire)}»; la forma inglesa de referencia es «${m.shire}». Los rótulos narrativos como ${m.tolkien} facilitan la lectura, pero no convierten el mes hobbit en un mes gregoriano. En Bree se usa «${m.bree}».`,
         categories: ["Comarca y Bree"] as GlossaryCategory[],
-        aliases: [m.tolkien, m.shire, m.bree, `${m.shire} (mes hobbit)`, `${m.bree} (Bree)`],
+        aliases: [m.tolkien, translateEnglishName(m.tolkien), appendixDName(m.shire), m.shire, m.bree, `${m.shire} (mes hobbit)`, `${m.bree} (Bree)`],
     })),
     ...ShireWeekdays.map((w, i) => ({
-        original: w.tolkien,
-        label: spanishWeek[i],
-        forms: `Comarca: ${w.shire} · Bree: ${w.bree}`,
-        source: "Apéndice D, apartados de las semanas de la Comarca y Bree, Kindle p. 610 · equivalencia editorial",
-        note: `Día ${i + 1} de la semana de siete días en la Comarca y Bree. La etiqueta en español se ofrece para leer la interfaz; no promete coincidir con el día de la semana gregoriano de la fecha convertida.`,
+        original: w.shire,
+        label: appendixDName(w.shire),
+        forms: `Forma inglesa de referencia: ${w.shire} · nombre narrativo: ${w.tolkien} (${translateEnglishName(w.tolkien)}) · Bree: ${w.bree}`,
+        source: appendixDShireSource,
+        note: `Día ${i + 1} de la semana de siete días en la Comarca y Bree. La tabla de la edición en español emplea «${appendixDName(w.shire)}»; la forma inglesa de referencia es «${w.shire}». No promete coincidir con el día de la semana gregoriano de la fecha convertida.`,
         categories: ["Comarca y Bree"] as GlossaryCategory[],
-        aliases: [w.tolkien, w.shire, w.bree, `${w.shire} (Comarca)`, `${w.bree} (Bree)`],
+        aliases: [w.tolkien, translateEnglishName(w.tolkien), appendixDName(w.shire), w.shire, w.bree, `${w.shire} (Comarca)`, `${w.bree} (Bree)`, ...(w.shire === "Hevensday" ? ["Dimier"] : [])],
     })),
     ...RivendellMonths.map((m, i) => ({
         original: m.english,
@@ -546,7 +653,11 @@ export const glossary: GlossaryTerm[] = [
         note:
             i === 5
                 ? "Movimiento traduce Stirring: la naturaleza vuelve a ponerse en movimiento al acercarse la primavera."
-                : `Estación ${i + 1} de seis dentro del loa de Imladris. La etiqueta en español es una ayuda de interfaz; se conservan los nombres quenya ${m.quenya} y sindarin ${m.sindarin}.`,
+                : i === 2
+                  ? `Estación ${i + 1} de seis dentro del loa de Imladris. Otoño se acompaña aquí con la glosa «época de frutos» para orientar la lectura de Yávië; se conservan los nombres quenya ${m.quenya} y sindarin ${m.sindarin}.`
+                  : i === 3
+                    ? `Estación ${i + 1} de seis dentro del loa de Imladris. Marchitamiento también puede leerse como declinación del año; es una glosa descriptiva, no un nombre propio. Se conservan los nombres quenya ${m.quenya} y sindarin ${m.sindarin}.`
+                    : `Estación ${i + 1} de seis dentro del loa de Imladris. La etiqueta en español es una ayuda de interfaz; se conservan los nombres quenya ${m.quenya} y sindarin ${m.sindarin}.`,
         categories: ["Rivendel"] as GlossaryCategory[],
         aliases: [m.english, m.quenya, m.sindarin, m.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), m.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
     })),
@@ -554,10 +665,10 @@ export const glossary: GlossaryTerm[] = [
         original: m.english,
         label: translateEnglishName(m.english),
         forms: `Quenya: ${m.quenya} · sindarin: ${m.sindarin}`,
-        source: "Apéndice D, apartados de los calendarios de Gondor, Kindle pp. 608 y 610 · equivalencia editorial",
+        source: "Apéndice D, apartados de los calendarios de Gondor y tabla de nombres quenya/sindarin (edición digital revisada de 2024, ISBN 978-84-450-7793-1; edición ilustrada de 2025, ISBN 978-84-450-1958-0).",
         note: `Mes ${i + 1} en la secuencia de nombres de Gondor. ${i === 5 || i === 6 ? "En el Cómputo de los Reyes tiene treinta y un días; en los Senescales, treinta." : "Tiene treinta días en los cómputos de los Reyes y los Senescales."} El rótulo en español vierte la etiqueta inglesa descriptiva para facilitar la consulta; no sustituye los nombres quenya ${m.quenya} o sindarin ${m.sindarin}.`,
         categories: ["Gondor"] as GlossaryCategory[],
-        aliases: [m.english, m.quenya, m.sindarin, m.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), m.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
+        aliases: [m.english, ...(m.english === "Wet Month" ? ["Wet Month", "Mes lluvioso", "Mes húmedo"] : []), m.quenya, m.sindarin, m.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), m.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
     })),
     ...[
         ...RivendellWeekdays,
@@ -582,15 +693,15 @@ export const glossary: GlossaryTerm[] = [
         return {
         original: w.english,
         label: translateEnglishName(w.english),
-        forms: `Quenya: ${w.quenya} · sindarin: ${w.sindarin}`,
+        forms: `Quenya: ${spanishConjunction(w.quenya)} · sindarin: ${spanishConjunction(w.sindarin)}`,
         source: "Apéndice D, apartado de las semanas élficas y de Gondor, Kindle p. 610 · equivalencia editorial",
-        note: `Las semanas de Imladris y Gondor se describen por separado; algunos nombres coinciden y otros ocupan posiciones distintas. Se conservan los nombres quenya ${w.quenya} y sindarin ${w.sindarin}; el español es un rótulo de consulta.`,
+        note: `Las semanas de Imladris y Gondor se describen por separado; algunos nombres coinciden y otros ocupan posiciones distintas. Se conservan los nombres quenya ${spanishConjunction(w.quenya)} y sindarin ${spanishConjunction(w.sindarin)}; el español es un rótulo de consulta.${w.english === "Two Trees Day" ? " Aldúya es el cuarto día de Rivendel; no es el Aldëa de Gondor." : ""}${w.english === "White Tree's Day" ? " Aldëa es el cuarto día de Gondor y se distingue de Aldúya, el día de los Dos Árboles de Rivendel." : ""}${w.english === "Sea Day" ? " Eärenya es el sexto día de Gondor, no una jornada intercalaria." : ""}`,
         categories: [
             ...(RivendellWeekdays.some((r) => r.english === w.english) ? ["Rivendel" as const] : []),
             ...(GondorWeekdays.some((g) => g.english === w.english) ? ["Gondor" as const] : []),
         ],
         positions,
-        aliases: [w.english, w.quenya, w.sindarin, w.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), w.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
+        aliases: [w.english, w.quenya, spanishConjunction(w.quenya), w.sindarin, spanishConjunction(w.sindarin), w.quenya.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), w.sindarin.normalize("NFD").replace(/[\u0300-\u036f]/g, "")],
     };
     }),
 ];

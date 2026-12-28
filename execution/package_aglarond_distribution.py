@@ -75,6 +75,17 @@ def source_entries() -> list[Path]:
     return sorted(set(entries), key=lambda path: path.relative_to(ROOT).as_posix())
 
 
+def public_source_bytes(path: Path) -> bytes:
+    """Return source bytes with the non-published editorial checklist removed."""
+    if path.relative_to(ROOT).as_posix() != "Bases_teoricas_Almanaque_de_Aglarond.md":
+        return path.read_bytes()
+    source = path.read_text(encoding="utf-8")
+    marker = "## Verificaciones de integración (no publicar)"
+    if marker in source:
+        source = source.split(marker, 1)[0].rstrip() + "\n"
+    return source.encode("utf-8")
+
+
 def build_distribution(build_dir: Path) -> Path:
     build_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "THIRD-PARTY-NOTICES.md", build_dir / "THIRD-PARTY-NOTICES.md")
@@ -96,7 +107,7 @@ def build_distribution(build_dir: Path) -> Path:
             info.compress_type = zipfile.ZIP_STORED
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, path.read_bytes())
+            archive.writestr(info, public_source_bytes(path))
 
     with zipfile.ZipFile(archive_path) as archive:
         names = archive.namelist()
@@ -118,6 +129,9 @@ def build_distribution(build_dir: Path) -> Path:
         for marker in PRIVATE_MARKERS:
             if re.search(marker, content, flags=re.IGNORECASE):
                 raise RuntimeError(f"El paquete fuente contiene un marcador privado: {marker}")
+        public_theory = archive.read("Bases_teoricas_Almanaque_de_Aglarond.md").decode("utf-8")
+        if "## Verificaciones de integración (no publicar)" in public_theory:
+            raise RuntimeError("El paquete fuente incluye la lista de verificaciones editoriales internas.")
     return archive_path
 
 

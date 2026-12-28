@@ -60,3 +60,33 @@ export const englishNames: Record<string, string> = {
 
 export const translateEnglishName = (name: string): string =>
     englishNames[name] ?? name;
+
+/**
+ * Nombres hobbits documentados en la tabla de meses y días de la edición en
+ * español del Apéndice D. Las claves mantienen las formas del proyecto
+ * original; estos rótulos solo afectan la presentación.
+ */
+export const appendixDShireNames: Record<string, string> = {
+    Afteryule: "Postyule",
+    Solmath: "Solmath",
+    Rethe: "Rethe",
+    Astron: "Astron",
+    Thrimidge: "Thrimidge",
+    Forelithe: "Antelithe",
+    Afterlithe: "Postlithe",
+    Wedmath: "Wedmath",
+    Halimath: "Halimath",
+    Winterfilth: "Crudo Invierno",
+    Blotmath: "Blotmath",
+    Foreyule: "Anteyule",
+    Sterday: "Dister",
+    Sunday: "Disol",
+    Monday: "Dilún",
+    Trewsday: "Dimar",
+    Hevensday: "Dimer",
+    Mersday: "Dijov",
+    Highday: "Dialt",
+};
+
+export const appendixDName = (name: string): string =>
+    appendixDShireNames[name] ?? name;

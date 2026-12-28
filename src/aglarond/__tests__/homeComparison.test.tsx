@@ -221,3 +221,103 @@ it("muestra el origen personalizado como modelo activo en el selector de efemér
     expect(host.querySelector(".ephemeris-active-model")?.textContent).toContain("Origen personalizado");
 });
 
+it("integra vida de Tolkien y primeras publicaciones en las categorías civiles", () => {
+    const date = fullYearDate(2027, 0, 1);
+    const options = defaults();
+    const results = systems.map((system) => {
+        const cal = getCalendar(date, system.id, options);
+        return { system, cal, day: selectedDay(cal, date) };
+    });
+
+    act(() => root.render(<EphemeridesPage
+        date={date}
+        today={civilDateParts(date)}
+        timeZone="America/Mexico_City"
+        mode="manual"
+        day="1"
+        month="1"
+        year="2027"
+        error=""
+        idPrefix="civil-categories"
+        onDayChange={jest.fn()}
+        onMonthChange={jest.fn()}
+        onYearChange={jest.fn()}
+        onSubmit={jest.fn()}
+        onToday={jest.fn()}
+        options={options}
+        names="appendixD"
+        results={results}
+        activeSystem="shire"
+        onOpenCalendar={jest.fn()}
+        onOptionsChange={jest.fn()}
+        onChooseSystem={jest.fn()}
+        navigate={jest.fn()}
+        onOpenGuide={jest.fn()}
+    />));
+
+    const typeLabel = Array.from(host.querySelectorAll<HTMLLabelElement>(".ephemeris-controls label"))
+        .find((label) => label.textContent?.includes("Tipo de fecha"));
+    const select = typeLabel?.querySelector<HTMLSelectElement>("select");
+    expect(select?.textContent).toContain("Vida de J. R. R. Tolkien");
+    expect(select?.textContent).toContain("Aniversarios de publicación");
+    expect(host.querySelector(".ephemeris-results")?.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(host.querySelector(".ephemeris-results")?.textContent).toContain("Primera publicación de El Hobbit");
+    expect(host.querySelector(".ephemeris-results")?.textContent).toContain("3 de enero de 1892");
+    expect(host.querySelector(".ephemeris-results")?.textContent).toContain("21 de septiembre de 1937");
+    expect(host.textContent).toContain("primera aparición británica en inglés");
+
+    if (!select) throw new Error("No se encontró el filtro de categorías civiles.");
+    select.value = "publication";
+    act(() => select.dispatchEvent(new Event("change", { bubbles: true })));
+    expect(host.querySelectorAll(".ephemeris-results .ephemeris-card")).toHaveLength(9);
+    expect(host.querySelector(".ephemeris-results")?.textContent).not.toContain("Natalicio de J. R. R. Tolkien");
+    expect(host.querySelector(".ephemeris-results")?.textContent).toContain("90 años");
+});
+
+it("presenta las fechas narrativas con la nomenclatura seleccionada en efemérides", () => {
+    const date = fullYearDate(2027, 0, 1);
+    const options = defaults();
+    const results = systems.map((system) => {
+        const cal = getCalendar(date, system.id, options);
+        return { system, cal, day: selectedDay(cal, date) };
+    });
+
+    act(() => root.render(<EphemeridesPage
+        date={date}
+        today={civilDateParts(date)}
+        timeZone="America/Mexico_City"
+        mode="manual"
+        day="1"
+        month="1"
+        year="2027"
+        error=""
+        idPrefix="localized-story-date"
+        onDayChange={jest.fn()}
+        onMonthChange={jest.fn()}
+        onYearChange={jest.fn()}
+        onSubmit={jest.fn()}
+        onToday={jest.fn()}
+        options={options}
+        names="appendixD"
+        results={results}
+        activeSystem="shire"
+        onOpenCalendar={jest.fn()}
+        onOptionsChange={jest.fn()}
+        onChooseSystem={jest.fn()}
+        navigate={jest.fn()}
+        onOpenGuide={jest.fn()}
+    />));
+
+    const typeLabel = Array.from(host.querySelectorAll<HTMLLabelElement>(".ephemeris-controls label"))
+        .find((label) => label.textContent?.includes("Tipo de fecha"));
+    const select = typeLabel?.querySelector<HTMLSelectElement>("select");
+    if (!select) throw new Error("No se encontró el filtro de categorías civiles.");
+    select.value = "story";
+    act(() => select.dispatchEvent(new Event("change", { bubbles: true })));
+
+    const weathertop = Array.from(host.querySelectorAll<HTMLElement>(".ephemeris-card"))
+        .find((card) => card.querySelector("h3")?.textContent?.includes("Cima de los Vientos"));
+    expect(weathertop?.textContent).toContain("6 de Crudo Invierno");
+    expect(weathertop?.textContent).not.toContain("Winterfilth");
+});
+

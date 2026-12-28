@@ -23,8 +23,14 @@ export interface CivilCommemoration {
     description: string;
     month: number;
     day: number;
+    category: "community" | "tolkien-life" | "publication";
+    /** Year of the historical event or first publication, when applicable. */
+    originYear?: number;
+    /** Local recurring time for an observance such as the annual toast. */
+    localTime?: { hour: number; minute: number };
     source: string;
     sourceHref: string;
+    additionalSources?: Array<{ label: string; href: string }>;
 }
 
 export interface StoryOccurrence {
@@ -38,6 +44,8 @@ export interface CommemorationOccurrence {
     kind: "community";
     event: CivilCommemoration;
     date: Date;
+    /** Full years elapsed since the event/publication, absent before its origin year. */
+    yearsElapsed?: number;
 }
 
 export type EfemerideOccurrence = StoryOccurrence | CommemorationOccurrence;
@@ -188,13 +196,162 @@ export const storyEfemerides: StoryEfemeride[] = [
     },
 ];
 
-export const communityCommemorations: CivilCommemoration[] = [
+/** Civil dates use the Gregorian calendar and are independent of legendarium options. */
+export const civilEfemerides: CivilCommemoration[] = [
+    {
+        id: "tolkien-birthday",
+        title: "Natalicio de J. R. R. Tolkien",
+        description: "John Ronald Reuel Tolkien nació el 3 de enero de 1892. La fecha se recuerda cada año como parte de la vida del autor.",
+        month: 0,
+        day: 3,
+        category: "tolkien-life",
+        originYear: 1892,
+        source: "Tolkien Estate, biografía de J. R. R. Tolkien.",
+        sourceHref: "https://www.tolkienestate.com/life/biography/",
+    },
+    {
+        id: "professor-toast",
+        title: "El mundo brinda por el Profesor",
+        description: "Cada 3 de enero a las 21:00 locales, quienes participan levantan una copa —con cualquier bebida— y dicen «¡El Profesor!» (The Professor!).",
+        month: 0,
+        day: 3,
+        category: "community",
+        localTime: { hour: 21, minute: 0 },
+        source: "La Tolkien Society convoca el brindis anual del 3 de enero a las 21:00 locales; un testimonio de 2010 describe la tradición.",
+        sourceHref: "https://www.tolkiensociety.org/society/events/toast/",
+        additionalSources: [
+            {
+                label: "Testimonio de la Tolkien Society sobre el brindis (2010)",
+                href: "https://www.theonering.net/torwp/2010/01/02/34816-tolkien-birthday-toast-jan-3-2010/",
+            },
+        ],
+    },
+    {
+        id: "tolkien-death",
+        title: "En memoria de J. R. R. Tolkien",
+        description: "Tolkien falleció en Bournemouth el 2 de septiembre de 1973, a los 81 años.",
+        month: 8,
+        day: 2,
+        category: "tolkien-life",
+        originYear: 1973,
+        source: "Tolkien Estate, biografía de J. R. R. Tolkien.",
+        sourceHref: "https://www.tolkienestate.com/life/biography/",
+    },
+    {
+        id: "publication-children-of-hurin",
+        title: "Primera publicación de Los hijos de Húrin",
+        description: "La edición preparada por Christopher Tolkien presentó por primera vez como libro esta narración de los Días Antiguos.",
+        month: 3,
+        day: 17,
+        category: "publication",
+        originYear: 2007,
+        source: "Tolkien Estate, cronología de publicaciones y acontecimientos, 1950–2018.",
+        sourceHref: "https://www.tolkienestate.com/life/timeline-1950-2018/",
+        additionalSources: [{ label: "Cronología bibliográfica de Forodrim", href: "https://forodrim.org/bibliography/tbchron.html" }],
+    },
+    {
+        id: "publication-beren-and-luthien",
+        title: "Primera publicación de Beren y Lúthien",
+        description: "Christopher Tolkien reunió y comentó las distintas versiones del relato de Beren y Lúthien.",
+        month: 5,
+        day: 1,
+        category: "publication",
+        originYear: 2017,
+        source: "Tolkien Estate, cronología de publicaciones y acontecimientos, 1950–2018.",
+        sourceHref: "https://www.tolkienestate.com/life/timeline-1950-2018/",
+        additionalSources: [{ label: "Cronología bibliográfica de Forodrim", href: "https://forodrim.org/bibliography/tbchron.html" }],
+    },
+    {
+        id: "publication-fellowship",
+        title: "Primera publicación de La Comunidad del Anillo",
+        description: "Primer volumen de El Señor de los Anillos, novela que se publicó originalmente en tres volúmenes.",
+        month: 6,
+        day: 29,
+        category: "publication",
+        originYear: 1954,
+        source: "Cronología bibliográfica de Forodrim y registro de primeras publicaciones de Digital Tolkien.",
+        sourceHref: "https://forodrim.org/bibliography/tbchron.html",
+        additionalSources: [{ label: "Primeras publicaciones de Digital Tolkien", href: "https://books.digitaltolkien.com/first-published/" }],
+    },
+    {
+        id: "publication-fall-of-gondolin",
+        title: "Primera publicación de La caída de Gondolin",
+        description: "Christopher Tolkien presentó una selección de textos sobre la historia de Gondolin y sus distintas etapas de composición.",
+        month: 7,
+        day: 30,
+        category: "publication",
+        originYear: 2018,
+        source: "Tolkien Estate, cronología de publicaciones y acontecimientos, 1950–2018.",
+        sourceHref: "https://www.tolkienestate.com/life/timeline-1950-2018/",
+        additionalSources: [{ label: "Cronología bibliográfica de Forodrim", href: "https://forodrim.org/bibliography/tbchron.html" }],
+    },
+    {
+        id: "publication-silmarillion",
+        title: "Primera publicación de El Silmarillion",
+        description: "La edición póstuma, preparada por Christopher Tolkien, dio a conocer una narración del mundo antiguo de Arda.",
+        month: 8,
+        day: 15,
+        category: "publication",
+        originYear: 1977,
+        source: "Cronología bibliográfica de Forodrim y registro de primeras publicaciones de Digital Tolkien.",
+        sourceHref: "https://forodrim.org/bibliography/tbchron.html",
+        additionalSources: [{ label: "Primeras publicaciones de Digital Tolkien", href: "https://books.digitaltolkien.com/first-published/" }],
+    },
+    {
+        id: "publication-hobbit",
+        title: "Primera publicación de El Hobbit",
+        description: "La primera obra publicada sobre la Tierra Media presentó a Bilbo Bolsón y el viaje que cambiaría su vida.",
+        month: 8,
+        day: 21,
+        category: "publication",
+        originYear: 1937,
+        source: "Tolkien Estate, ensayo de John D. Rateliff sobre El Hobbit, y cronología bibliográfica de Forodrim.",
+        sourceHref: "https://www.tolkienestate.com/es/escribir/john-d-rateliff-el-hobbit/",
+        additionalSources: [{ label: "Cronología bibliográfica de Forodrim", href: "https://forodrim.org/bibliography/tbchron.html" }],
+    },
+    {
+        id: "publication-unfinished-tales",
+        title: "Primera publicación de Cuentos inconclusos",
+        description: "Christopher Tolkien editó relatos, ensayos y materiales que amplían la historia de la Tierra Media y Númenor.",
+        month: 9,
+        day: 2,
+        category: "publication",
+        originYear: 1980,
+        source: "Cronología bibliográfica de Forodrim y registro de primeras publicaciones de Digital Tolkien.",
+        sourceHref: "https://forodrim.org/bibliography/tbchron.html",
+        additionalSources: [{ label: "Primeras publicaciones de Digital Tolkien", href: "https://books.digitaltolkien.com/first-published/" }],
+    },
+    {
+        id: "publication-return-of-the-king",
+        title: "Primera publicación de El retorno del Rey",
+        description: "Tercer volumen de El Señor de los Anillos, novela publicada originalmente en tres volúmenes.",
+        month: 9,
+        day: 20,
+        category: "publication",
+        originYear: 1955,
+        source: "Cronología bibliográfica de Forodrim y registro de primeras publicaciones de Digital Tolkien.",
+        sourceHref: "https://forodrim.org/bibliography/tbchron.html",
+        additionalSources: [{ label: "Primeras publicaciones de Digital Tolkien", href: "https://books.digitaltolkien.com/first-published/" }],
+    },
+    {
+        id: "publication-two-towers",
+        title: "Primera publicación de Las dos torres",
+        description: "Segundo volumen de El Señor de los Anillos, novela publicada originalmente en tres volúmenes.",
+        month: 10,
+        day: 11,
+        category: "publication",
+        originYear: 1954,
+        source: "Cronología bibliográfica de Forodrim y registro de primeras publicaciones de Digital Tolkien.",
+        sourceHref: "https://forodrim.org/bibliography/tbchron.html",
+        additionalSources: [{ label: "Primeras publicaciones de Digital Tolkien", href: "https://books.digitaltolkien.com/first-published/" }],
+    },
     {
         id: "tolkien-reading-day",
         title: "Tolkien Reading Day",
         description: "Conmemoración civil moderna que invita a leer la obra de Tolkien.",
         month: 2,
         day: 25,
+        category: "community",
         source: "Tolkien Society: organiza la jornada de lectura cada 25 de marzo desde 2003. No se deriva de convertir el 25 de Rethe.",
         sourceHref: "https://www.tolkiensociety.org/society/events/reading-day/",
     },
@@ -204,10 +361,19 @@ export const communityCommemorations: CivilCommemoration[] = [
         description: "Conmemoración civil moderna asociada con los cumpleaños de Bilbo y Frodo.",
         month: 8,
         day: 22,
+        category: "community",
         source: "American Tolkien Society: conmemoración civil el 22 de septiembre, asociada con los cumpleaños de Bilbo y Frodo.",
         sourceHref: "https://americantolkiensociety.org/hobbit_day_and_tolkien_week",
     },
 ];
+
+/** Compatibility name for existing components; the array now contains all civil categories. */
+export const communityCommemorations = civilEfemerides;
+
+export function yearsElapsedForCivilEvent(event: CivilCommemoration, civilYear: number): number | undefined {
+    if (event.originYear === undefined || civilYear < event.originYear) return undefined;
+    return civilYear - event.originYear;
+}
 
 function dayInCivilYear(
     year: number,
@@ -239,10 +405,11 @@ export function occurrencesForCivilYear(year: number, options: Options, names: N
             calendarLabel: dayLabel(entry, event.calendar, names),
         }))
     );
-    const community: CommemorationOccurrence[] = communityCommemorations.flatMap((event) => {
+    const community: CommemorationOccurrence[] = civilEfemerides.flatMap((event) => {
+        if (event.originYear !== undefined && year < event.originYear) return [];
         const date = fullYearDate(year, event.month, event.day);
         return Number.isFinite(date.getTime())
-            ? [{ kind: "community" as const, event, date }]
+            ? [{ kind: "community" as const, event, date, yearsElapsed: yearsElapsedForCivilEvent(event, year) }]
             : [];
     });
     return [...stories, ...community].sort((a, b) => a.date.getTime() - b.date.getTime());

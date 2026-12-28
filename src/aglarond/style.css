@@ -2887,6 +2887,36 @@ body {
 .ephemeris-empty { padding: 18px; border: 1px dashed var(--line); color: var(--muted); }
 .lunar-sequence-card { border-left: 3px solid var(--crystal); }
 
+.toast-countdown-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 24px;
+    padding: 20px 24px;
+    border: 1px solid rgba(121, 215, 237, .35);
+    border-left: 3px solid var(--crystal);
+    background: linear-gradient(110deg, rgba(16, 46, 67, .96), rgba(13, 38, 58, .84));
+}
+.toast-countdown-home > .eyebrow,
+.toast-countdown-home h2,
+.toast-countdown-home > p,
+.toast-countdown-home .toast-target { grid-column: 1; }
+.toast-countdown-home h2 { margin: 0; font: 24px/1.2 Georgia, "Times New Roman", serif; }
+.toast-countdown-home > p { max-width: 620px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.toast-countdown-home .toast-clock { grid-column: 2; grid-row: 1 / span 4; }
+.toast-clock { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.toast-clock > span { display: grid; min-width: 49px; gap: 3px; justify-items: center; padding: 8px 7px; border: 1px solid rgba(121, 215, 237, .23); background: rgba(4, 20, 32, .45); }
+.toast-clock strong { color: var(--ink); font: 21px/1 Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums; }
+.toast-clock small { color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .04em; }
+.toast-target { color: #9db9cb; font-size: 9px; }
+.toast-now { color: var(--crystal) !important; font: 26px/1.25 Georgia, "Times New Roman", serif; }
+.toast-countdown-compact { margin: 0; padding: 9px 12px; border-left: 2px solid var(--crystal); color: var(--muted); background: rgba(13, 38, 58, .55); font-size: 10px; line-height: 1.6; }
+.toast-countdown-compact strong { color: var(--crystal); }
+.toast-countdown-compact .toast-clock { vertical-align: middle; margin-left: 5px; }
+.toast-countdown-compact .toast-clock > span { min-width: 36px; padding: 4px 5px; }
+.toast-countdown-compact .toast-clock strong { color: var(--ink); font: 14px/1 Georgia, "Times New Roman", serif; }
+.toast-countdown-compact .toast-clock small { font-size: 7px; }
+
 @media (max-width: 1100px) {
     .home-hero { grid-template-columns: minmax(0, 1fr); }
     .home-query-box .consultation form { max-width: 720px; }
@@ -2929,6 +2959,15 @@ body {
     .ephemeris-badges { justify-content: flex-start; }
     .ephemeris-facts > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     .home-daily-panel, .lunar-sequence-card { padding: 15px; }
+    .toast-countdown-home { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 15px; }
+    .toast-countdown-home > .eyebrow,
+    .toast-countdown-home h2,
+    .toast-countdown-home > p,
+    .toast-countdown-home .toast-target,
+    .toast-countdown-home .toast-clock { grid-column: 1; grid-row: auto; }
+    .toast-countdown-home h2 { font-size: 21px; }
+    .toast-clock { justify-content: flex-start; gap: 5px; }
+    .toast-clock > span { min-width: 43px; }
 }
 
 .weekday-header-short {

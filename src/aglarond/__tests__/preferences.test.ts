@@ -139,6 +139,26 @@ it("normaliza Quenya a Originales al guardar y al cargar", () => {
     expect(loadGeneralPreferences(storage).names).toBe("original");
 });
 
+it("persiste la nomenclatura recomendada del Apéndice D sin migrar preferencias anteriores", () => {
+    const storage = new MemoryStorage();
+    const preferences = { ...freshPreferences(), names: "appendixD" as const };
+
+    saveGeneralPreferences(preferences, storage);
+
+    expect(JSON.parse(storage.getItem(GENERAL_PREFERENCES_STORAGE_KEY)!).names).toBe("appendixD");
+    expect(loadGeneralPreferences(storage).names).toBe("appendixD");
+
+    const prior = new MemoryStorage({
+        [GENERAL_PREFERENCES_STORAGE_KEY]: JSON.stringify({
+            version: GENERAL_PREFERENCES_VERSION,
+            shireSync: "appendix-d",
+            rivendellSync: "enderi-september-22",
+            names: "es",
+        }),
+    });
+    expect(loadGeneralPreferences(prior).names).toBe("es");
+});
+
 it("recupera valores desconocidos y JSON corrupto con valores seguros", () => {
     const legacy = new MemoryStorage({
         [SHIRE_SYNC_STORAGE_KEY]: "north-solstice",

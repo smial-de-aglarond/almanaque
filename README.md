@@ -15,7 +15,7 @@ Requisitos: Node.js 22 o una versión compatible con el proyecto, npm y Python 3
     npm test -- --runInBand
     npm run build:aglarond
 
-El sitio se genera en build/aglarond/. Para servirlo localmente:
+El sitio se genera en build/aglarond/. El ZIP de fuentes incluye las dependencias y recursos necesarios para reproducir la compilación; omite los originales locales de alta resolución y la lista de integración no publicada del manuscrito de trabajo. Para servirlo localmente:
 
     python execution/serve_prototype.py --port 8797 --directory build/aglarond
 

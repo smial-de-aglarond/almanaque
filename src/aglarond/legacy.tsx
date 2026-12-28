@@ -67,8 +67,10 @@ function ShireYearExercise({ date, Original }: { date?: Date; Original: React.Co
                 onSelect(next);
             }}/></label>
             <label>Regla de años bisiestos<select value={traditional ? "traditional" : "modern"} onChange={(event) => setTraditional(event.target.value === "traditional")}><option value="modern">Regla gregoriana para consultas modernas</option><option value="traditional">Regla tradicional del Cómputo de la Comarca</option></select></label>
-            <label>Nombres de meses y días<select value={names} onChange={(event) => setNames(event.target.value as Names)}><option value="es">Español de la interfaz</option><option value="original">Nombres hobbits de la Comarca</option><option value="bree">Nombres de Bree</option></select></label>
+            <label>Nombres de meses y días<select value={names} onChange={(event) => setNames(event.target.value as Names)}><option value="es">Español de la interfaz</option><option value="appendixD">Nomenclatura del Apéndice D en español · recomendada</option><option value="original">Nombres hobbits de la Comarca</option><option value="bree">Nombres de Bree · solo cambia la nomenclatura</option></select></label>
         </div>
+        {names === "appendixD" && <p>En la Comarca se muestran las formas documentadas en la tabla del Apéndice D de ediciones revisadas en español; la forma inglesa se conserva como apoyo en el glosario. El cómputo y sus fechas permanecen iguales.</p>}
+        {names === "bree" && <p>La opción de Bree cambia los nombres; conserva el mismo cómputo y las mismas reglas de la Comarca.</p>}
         <p>Fecha consultada: <strong>{civilDate(selected)}</strong>. Cambiar la regla modifica los años intercalados; conserva el mismo punto de referencia civil.</p>
         <CalendarPanel system="shire" focus={focus} date={selected} options={options} names={names} onFocus={setFocus} onSelect={onSelect} initialYearView />
         <details className="historical-advanced"><summary>Ver la comparación anual original de las tres nomenclaturas</summary><Original key={selected.toDateString()} date={selected} startDate={options.shireEpoch} calendarRules={calendarRules}/></details>

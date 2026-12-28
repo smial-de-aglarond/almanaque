@@ -1,7 +1,15 @@
 import { describe, expect, it } from "@jest/globals";
 import { fullYearDate } from "../../Utils";
 import { defaults, getCalendar, selectedDay, setShireScheme } from "../calendar";
-import { communityCommemorations, dailyStoryForDate, occurrencesForCivilYear, storyEfemerides } from "../ephemerides";
+import {
+    civilEfemerides,
+    communityCommemorations,
+    CommemorationOccurrence,
+    dailyStoryForDate,
+    occurrencesForCivilYear,
+    storyEfemerides,
+    yearsElapsedForCivilEvent,
+} from "../ephemerides";
 
 const storyOccurrence = (id: string, year: number, options = defaults()) =>
     occurrencesForCivilYear(year, options, "es").find(
@@ -33,7 +41,11 @@ describe("efemérides y proyecciones civiles", () => {
             (item) => item.kind === "community" && item.event.id === "hobbit-day"
         );
         expect(modern && civilParts(modern.date)).toEqual([2026, 8, 22]);
-        expect(communityCommemorations.map((event) => event.day)).toEqual([25, 22]);
+        expect(communityCommemorations.filter((event) => event.category === "community").map((event) => event.id)).toEqual([
+            "professor-toast",
+            "tolkien-reading-day",
+            "hobbit-day",
+        ]);
     });
 
     it("identifica el encuentro histórico de Celeborn y Thranduil sin convertirlo en un Yestarë universal", () => {
@@ -71,6 +83,96 @@ describe("efemérides y proyecciones civiles", () => {
     it("usa la página verificada de American Tolkien Society para el Día del Hobbit", () => {
         const hobbitDay = communityCommemorations.find((event) => event.id === "hobbit-day");
         expect(hobbitDay?.sourceHref).toBe("https://americantolkiensociety.org/hobbit_day_and_tolkien_week");
+    });
+
+    it("clasifica fechas civiles y calcula aniversarios desde su año de origen", () => {
+        const occurrences2027 = occurrencesForCivilYear(2027, defaults(), "es")
+            .filter((item): item is CommemorationOccurrence => item.kind === "community");
+        const hobbit = occurrences2027.find((item) => item.event.id === "publication-hobbit");
+        const silmarillion = occurrences2027.find((item) => item.event.id === "publication-silmarillion");
+        const birth = occurrences2027.find((item) => item.event.id === "tolkien-birthday");
+        const death = occurrences2027.find((item) => item.event.id === "tolkien-death");
+
+        expect(hobbit?.event.category).toBe("publication");
+        expect(hobbit?.yearsElapsed).toBe(90);
+        expect(silmarillion?.event.category).toBe("publication");
+        expect(silmarillion?.yearsElapsed).toBe(50);
+        expect(birth?.event.category).toBe("tolkien-life");
+        expect(birth?.yearsElapsed).toBe(135);
+        expect(death?.yearsElapsed).toBe(54);
+
+        const unpublished = civilEfemerides.find((event) => event.id === "publication-hobbit")!;
+        expect(yearsElapsedForCivilEvent(unpublished, 1936)).toBeUndefined();
+        expect(yearsElapsedForCivilEvent(unpublished, 1937)).toBe(0);
+        expect(occurrencesForCivilYear(1936, defaults(), "es").some(
+            (item) => item.kind === "community" && item.event.id === "publication-hobbit"
+        )).toBe(false);
+    });
+
+    it("registra el brindis en horario local y conserva sus dos fuentes", () => {
+        const toast = civilEfemerides.find((event) => event.id === "professor-toast")!;
+        expect(toast.localTime).toEqual({ hour: 21, minute: 0 });
+        expect(toast.description).toContain("¡El Profesor!");
+        expect(toast.sourceHref).toBe("https://www.tolkiensociety.org/society/events/toast/");
+        expect(toast.additionalSources?.[0].href).toBe(
+            "https://www.theonering.net/torwp/2010/01/02/34816-tolkien-birthday-toast-jan-3-2010/"
+        );
+    });
+
+    it("mantiene como fichas independientes el natalicio y el brindis del 3 de enero", () => {
+        const jan3 = occurrencesForCivilYear(2027, defaults(), "es")
+            .filter((item) => item.kind === "community" && item.date.getMonth() === 0 && item.date.getDate() === 3);
+        expect(jan3.map((item) => item.event.id)).toContain("tolkien-birthday");
+        expect(jan3.map((item) => item.event.id)).toContain("professor-toast");
+        expect(jan3).toHaveLength(2);
+    });
+
+    it("mantiene las efemérides civiles fijas frente a sincronización, reglas y hemisferio", () => {
+        const schemes = [
+            defaults(),
+            setShireScheme(defaults(), 0),
+            setShireScheme(defaults(), 3),
+            { ...defaults(), traditional: true },
+        ];
+        const ids = ["tolkien-birthday", "tolkien-death", "tolkien-reading-day", "hobbit-day"];
+        const projections = schemes.map((options) => ids.map((id) => {
+            const item = occurrencesForCivilYear(2027, options, "es")
+                .find((candidate) => candidate.kind === "community" && candidate.event.id === id);
+            return item && civilParts(item.date);
+        }));
+        expect(projections.every((projection) => JSON.stringify(projection) === JSON.stringify(projections[0]))).toBe(true);
+        expect(projections[0]).toEqual([
+            [2027, 0, 3],
+            [2027, 8, 2],
+            [2027, 2, 25],
+            [2027, 8, 22],
+        ]);
+    });
+
+    it("registra las primeras publicaciones con IDs únicos y reconoce la edición en tres volúmenes", () => {
+        const publications = civilEfemerides.filter((event) => event.category === "publication");
+        expect(publications).toHaveLength(9);
+        expect(new Set(publications.map((event) => event.id)).size).toBe(publications.length);
+        const firstPublished = Object.fromEntries(publications.map((event) => [
+            event.id,
+            [event.originYear, event.month + 1, event.day],
+        ]));
+        expect(firstPublished).toEqual({
+            "publication-children-of-hurin": [2007, 4, 17],
+            "publication-beren-and-luthien": [2017, 6, 1],
+            "publication-fellowship": [1954, 7, 29],
+            "publication-fall-of-gondolin": [2018, 8, 30],
+            "publication-silmarillion": [1977, 9, 15],
+            "publication-hobbit": [1937, 9, 21],
+            "publication-unfinished-tales": [1980, 10, 2],
+            "publication-return-of-the-king": [1955, 10, 20],
+            "publication-two-towers": [1954, 11, 11],
+        });
+        expect(publications.find((event) => event.id === "publication-hobbit")?.originYear).toBe(1937);
+        expect(publications.find((event) => event.id === "publication-return-of-the-king")?.description)
+            .toContain("publicada originalmente en tres volúmenes");
+        expect(publications.find((event) => event.id === "publication-fellowship")?.description)
+            .toContain("publicó originalmente en tres volúmenes");
     });
 
     it("maneja el año bisiesto 2028 y mantiene separadas las fechas civiles fijas", () => {

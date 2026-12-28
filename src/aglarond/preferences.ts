@@ -139,7 +139,7 @@ function validSystem(value: unknown): value is System {
 
 function validNames(value: unknown): value is Names {
     return typeof value === "string"
-        && ["es", "original", "quenya", "sindarin", "english", "bree"].includes(value);
+        && ["es", "original", "quenya", "sindarin", "english", "bree", "appendixD"].includes(value);
 }
 
 function normalizeNames(value: Names): Names {

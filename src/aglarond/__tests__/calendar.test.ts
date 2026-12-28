@@ -226,6 +226,80 @@ it("traduce los nombres narrativos ingleses de Comarca y conserva los originales
     expect(weekdayNames("shire", "original")[0]).toBe("Sterday");
 });
 
+it("presenta la nomenclatura documentada en español del Apéndice D sin alterar claves", () => {
+    expect(monthName("shire", 0, "appendixD")).toBe("Postyule");
+    expect(monthName("shire", 5, "appendixD")).toBe("Antelithe");
+    expect(monthName("shire", 6, "appendixD")).toBe("Postlithe");
+    expect(monthName("shire", 9, "appendixD")).toBe("Crudo Invierno");
+    expect(monthName("shire", 11, "appendixD")).toBe("Anteyule");
+    expect(weekdayNames("shire", "appendixD")).toEqual([
+        "Dister", "Disol", "Dilún", "Dimar", "Dimer", "Dijov", "Dialt",
+    ]);
+
+    const civil = fullYearDate(2026, 0, 1);
+    const calendar = getCalendar(civil, "shire", defaults());
+    expect(selectedDay(calendar, civil)).toMatchObject({ month: 0, day: 9 });
+    expect(ShireMonths[selectedDay(calendar, civil).month].shire).toBe("Afteryule");
+
+    expect(monthName("new", 0, "appendixD")).toBe(monthName("new", 0, "es"));
+    expect(weekdayNames("rivendell", "appendixD")).toEqual(weekdayNames("rivendell", "es"));
+});
+
+it("encuentra alias, variantes sin acento y plurales sin duplicar fichas", () => {
+    const one = (label: string) => glossary.find((term) => term.label === label)!;
+    const aliases: Array<[string, string]> = [
+        ["Postyule", "Postyule"], ["Afteryule", "Postyule"], ["Postyules", "Postyule"],
+        ["Anteyule", "Anteyule"], ["Foreyule", "Anteyule"], ["Anteyules", "Anteyule"],
+        ["Antelithe", "Antelithe"], ["Forelithe", "Antelithe"], ["Antelithes", "Antelithe"],
+        ["Dimer", "Dimer"], ["Dimier", "Dimer"], ["Hevensday", "Dimer"],
+        ["Enderi", "Día medio"], ["Endere", "Día medio"],
+        ["Sobrelithe", "Sobrelithe"], ["Sobrelithes", "Sobrelithe"],
+    ];
+    for (const [query, expectedLabel] of aliases) {
+        const expected = one(expectedLabel);
+        const found = searchGlossary(query).filter((term) => term === expected);
+        expect(found).toHaveLength(1);
+    }
+
+    expect(one("Postyule").forms).toContain("Afteryule");
+    expect(one("Dimer").forms).toContain("Hevensday");
+    expect(one("Dimer").aliases).toContain("Dimier");
+});
+
+it("explica las abreviaturas cronológicas que aparecen en la interfaz", () => {
+    expect(searchGlossary("S E").map((term) => term.label)).toContain("Segunda Edad");
+    expect(searchGlossary("T E").map((term) => term.label)).toContain("Tercera Edad");
+    expect(searchGlossary("C E").map((term) => term.label)).toContain("Cuarta Edad");
+    expect(searchGlossary("C.C.").map((term) => term.label)).toContain("Cómputo de la Comarca");
+    expect(searchGlossary("S R").map((term) => term.label)).toContain("Cómputo de la Comarca (forma inglesa)");
+    expect(searchGlossary("a C").map((term) => term.label)).toContain("antes de Cristo");
+    expect(searchGlossary("te 3019").map((term) => term.label)).toContain("Tercera Edad");
+});
+
+it("distingue los lugares de sus cómputos y amplía las glosas calendáricas", () => {
+    const term = (label: string) => glossary.find((entry) => entry.label === label)!;
+    expect(term("Cómputo de la Comarca").note).toContain("La Comarca es la región");
+    expect(term("Cómputo de la Comarca").forms).toContain("Shire nombra la región");
+    expect(term("Cómputo de Rivendel").note).toContain("Imladris es el lugar");
+    expect(term("Cómputo de los Senescales").note).toContain("T. E. 2060");
+    expect(term("Nuevo Cómputo").note).toContain("caída de Sauron");
+    expect(term("Duración media del año solar").note).toContain("no una constante exacta universal");
+    expect(term("Lithe 2").note).toContain("después de Sobrelithe");
+    expect(searchGlossary("Mes humedo").map((entry) => entry.label)).toContain("Mes lluvioso");
+    expect(term("otoño").note).toContain("época de frutos");
+    expect(term("marchitamiento").note).toContain("declinación del año");
+});
+
+it("mantiene equivalentes Originales y Quenya en las cinco familias de calendarios", () => {
+    for (const system of systems) {
+        const monthCount = system.id === "shire" ? ShireMonths.length : system.id === "rivendell" ? RivendellMonths.length : GondorMonths.length;
+        for (let index = 0; index < monthCount; index++) {
+            expect(monthName(system.id, index, "original")).toBe(monthName(system.id, index, "quenya"));
+        }
+        expect(weekdayNames(system.id, "original")).toEqual(weekdayNames(system.id, "quenya"));
+    }
+});
+
 it("cubre todas las etiquetas inglesas del motor, sin dejar glosas sin traducir", () => {
     const labels = [
         ...ShireMonths.map((m) => m.tolkien),
@@ -274,11 +348,10 @@ it("localiza las fiestas sin cambiar su identidad o correspondencia", () => {
 
 it("busca sinónimos, plurales y variantes con o sin acentos y filtra por categoría", () => {
     expect(searchGlossary("Postyule").map((term) => term.label)).toContain(
-        "Alineación del día 9 del primer mes hobbit"
+        "Referencia del Apéndice D: 9 de Postyule / Afteryule"
     );
-    expect(searchGlossary("Afteryule").map((term) => term.label)).toContain(
-        "enero"
-    );
+    expect(searchGlossary("Afteryule").map((term) => term.label)).toContain("Postyule");
+    expect(searchGlossary("enero").map((term) => term.label)).toContain("Postyule");
     for (const query of ["Enderi", "Enderë", "Endere"]) {
         expect(searchGlossary(query).map((term) => term.label)).toContain(
             "Día medio"
@@ -312,12 +385,42 @@ it("registra por separado el orden semanal de Rivendel y Gondor", () => {
     expect(position("Valar or Powers Day")).toEqual([
         { calendar: "Rivendel", day: 6 }, { calendar: "Gondor", day: 7 },
     ]);
+    expect(position("Sea Day")).toEqual([{ calendar: "Gondor", day: 6 }]);
+    const aldúya = glossary.find((term) => term.original === "Two Trees Day")!;
+    const aldëa = glossary.find((term) => term.original === "White Tree's Day")!;
+    const eärenya = glossary.find((term) => term.original === "Sea Day")!;
+    expect(aldúya.note).toContain("Aldúya es el cuarto día de Rivendel");
+    expect(aldúya.note).toContain("no es el Aldëa de Gondor");
+    expect(aldëa.note).toContain("Aldëa es el cuarto día de Gondor");
+    expect(eärenya.note).toContain("sexto día de Gondor, no una jornada intercalaria");
+    expect(weekdayNames("stewards", "original")[6]).toBe("Valanya o Tárion");
+    expect(weekdayNames("stewards", "sindarin")[6]).toBe("Orbelain o Rodyn");
+});
+
+it("atribuye las formas sindarin modernas y conserva la glosa Wet Month como referencia", () => {
+    for (const [original, sindarin] of [
+        ["Yestarë", "Iestor"],
+        ["Mettarë", "Methor"],
+        ["Enderë", "Enedhor"],
+        ["Loëndë", "Lawenedh"],
+        ["Tuilérë", "Ethuilor"],
+        ["Yáviérë", "Iavassor"],
+        ["Cormarë", "Corvor"],
+    ]) {
+        const term = glossary.find((item) => item.forms.includes(`Quenya: ${original}`))!;
+        expect(term.forms).toContain(sindarin);
+        expect(term.note).toContain("propuesta moderna atribuida a Elaran");
+        expect(term.note).not.toContain("forma sindarin de Tolkien");
+    }
+    const wet = glossary.find((term) => term.label === "Mes lluvioso")!;
+    expect(wet.aliases).toContain("Wet Month");
+    expect(searchGlossary("Wet Month")).toContain(wet);
 });
 
 it("distingue Afteryule como nombre de motor de la sincronización gregoriana", () => {
-    const sync = glossary.find((term) => term.label === "Alineación del día 9 del primer mes hobbit")!;
+    const sync = glossary.find((term) => term.label === "Referencia del Apéndice D: 9 de Postyule / Afteryule")!;
     expect(sync.forms).toContain("Afteryule");
-    expect(sync.note).toContain("«Postyule» no aparece en las búsquedas de texto de esta edición Kindle");
+    expect(sync.note).toContain("confirma Postyule");
     expect(sync.note).toContain("1 de enero gregoriano");
 });
 

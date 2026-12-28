@@ -493,7 +493,7 @@ function Glossary({ navigate, initialQuery = "" }: { navigate: (p: string) => vo
             </div>
         </div>
         <p className="search-count" aria-live="polite">{terms.length} {terms.length === 1 ? "término" : "términos"}</p>
-        <div className="glossary-list">{terms.map((t, i) => <details key={`${t.original}-${i}`}><summary><strong>{t.label}</strong><span>{t.forms}</span></summary><div><p>{t.note}</p><p><strong>Etiqueta inglesa de consulta:</strong> {t.original}</p><p className="category-tags"><strong>Categoría:</strong> {t.categories.join(" · ")}</p>{!!t.positions?.length && <p><strong>Posición semanal:</strong> {t.positions.map(({ calendar, day }) => `${calendar}: día ${day}`).join(" · ")}</p>}{!!t.aliases?.length && <p><strong>Variantes de búsqueda:</strong> {t.aliases.join(" · ")}</p>}<p className="source-label">{t.source}</p></div></details>)}</div>
+        <div className="glossary-list">{terms.map((t, i) => <details key={`${t.original}-${i}`}><summary><strong>{t.label}</strong><span>{t.forms}</span></summary><div><p>{t.note}</p><p><strong>Forma inglesa de referencia:</strong> {t.original}</p><p className="category-tags"><strong>Categoría:</strong> {t.categories.join(" · ")}</p>{!!t.positions?.length && <p><strong>Posición semanal:</strong> {t.positions.map(({ calendar, day }) => `${calendar}: día ${day}`).join(" · ")}</p>}{!!t.aliases?.length && <p><strong>Variantes de búsqueda:</strong> {t.aliases.join(" · ")}</p>}<p className="source-label">{t.source}</p></div></details>)}</div>
         {!terms.length && <p>No encontramos ese término. Prueba con otra forma del nombre.</p>}
         <p><button type="button" className="text-button" onClick={() => navigate("guia")}>← Volver a la Guía</button></p>
     </div>;
@@ -1145,6 +1145,23 @@ export default function App() {
                                 nombre.
                             </p>
                         )}
+                        {names === "appendixD" && (
+                            <p className="naming-note">
+                                En la Comarca se muestran las formas documentadas
+                                en la tabla del Apéndice D de ediciones revisadas
+                                en español. En Rivendel y Gondor se conservan los
+                                rótulos de interfaz en español; el glosario ofrece
+                                las grafías inglesas como apoyo. Esto no altera el
+                                cómputo ni la sincronización.
+                            </p>
+                        )}
+                        {names === "bree" && (
+                            <p className="naming-note">
+                                Esta opción cambia los nombres de Bree; no
+                                selecciona otro cómputo ni modifica las reglas
+                                del calendario.
+                            </p>
+                        )}
                         <div
                             className={`workspace ${
                                 compare ? "comparison-workspace" : ""
@@ -1165,6 +1182,9 @@ export default function App() {
                                             <option value="es">
                                                 Español · a partir del inglés
                                             </option>
+                                            <option value="appendixD">
+                                                Nomenclatura del Apéndice D en español · recomendada
+                                            </option>
                                             <option value="original">
                                                 Originales · nombres hobbits y quenya
                                             </option>
@@ -1175,7 +1195,7 @@ export default function App() {
                                                 Inglés del proyecto original
                                             </option>
                                             <option value="bree">
-                                                Nombres de Bree · otros cómputos
+                                                Nombres de Bree · solo cambia la nomenclatura
                                             </option>
                                         </select>
                                     </label>
