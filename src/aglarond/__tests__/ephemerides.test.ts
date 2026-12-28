@@ -83,6 +83,25 @@ describe("efemérides y proyecciones civiles", () => {
     it("usa la página verificada de American Tolkien Society para el Día del Hobbit", () => {
         const hobbitDay = communityCommemorations.find((event) => event.id === "hobbit-day");
         expect(hobbitDay?.sourceHref).toBe("https://americantolkiensociety.org/hobbit_day_and_tolkien_week");
+        expect(hobbitDay?.originYear).toBe(1978);
+    });
+
+    it("omite las conmemoraciones modernas antes de su primera edición documentada", () => {
+        const beforeOrigins = occurrencesForCivilYear(2002, defaults(), "es")
+            .filter((item): item is CommemorationOccurrence => item.kind === "community");
+        const firstReadingDay = occurrencesForCivilYear(2003, defaults(), "es")
+            .find((item): item is CommemorationOccurrence => item.kind === "community" && item.event.id === "tolkien-reading-day");
+        const beforeHobbitDay = occurrencesForCivilYear(1977, defaults(), "es")
+            .find((item): item is CommemorationOccurrence => item.kind === "community" && item.event.id === "hobbit-day");
+        const firstHobbitDay = occurrencesForCivilYear(1978, defaults(), "es")
+            .find((item): item is CommemorationOccurrence => item.kind === "community" && item.event.id === "hobbit-day");
+
+        expect(beforeOrigins.some((item) => item.event.id === "tolkien-reading-day")).toBe(false);
+        expect(firstReadingDay && civilParts(firstReadingDay.date)).toEqual([2003, 2, 25]);
+        expect(firstReadingDay?.yearsElapsed).toBe(0);
+        expect(beforeHobbitDay).toBeUndefined();
+        expect(firstHobbitDay && civilParts(firstHobbitDay.date)).toEqual([1978, 8, 22]);
+        expect(firstHobbitDay?.yearsElapsed).toBe(0);
     });
 
     it("clasifica fechas civiles y calcula aniversarios desde su año de origen", () => {
@@ -111,12 +130,27 @@ describe("efemérides y proyecciones civiles", () => {
 
     it("registra el brindis en horario local y conserva sus dos fuentes", () => {
         const toast = civilEfemerides.find((event) => event.id === "professor-toast")!;
+        expect(toast.originYear).toBe(2003);
         expect(toast.localTime).toEqual({ hour: 21, minute: 0 });
         expect(toast.description).toContain("¡El Profesor!");
+        expect(toast.source).toContain("primer brindis del 3 de enero de 2003");
         expect(toast.sourceHref).toBe("https://www.tolkiensociety.org/society/events/toast/");
-        expect(toast.additionalSources?.[0].href).toBe(
+        expect(toast.additionalSources?.find((source) => source.label.includes("primer brindis"))?.href).toBe(
+            "https://www.theonering.net/torwp/2002/11/29/26059-tolkiens-eleventy-one-birthday-party-2/"
+        );
+        expect(toast.additionalSources?.find((source) => source.label.includes("2010"))?.href).toBe(
             "https://www.theonering.net/torwp/2010/01/02/34816-tolkien-birthday-toast-jan-3-2010/"
         );
+    });
+
+    it("ancla el brindis a la primera celebración documentada de 2003", () => {
+        const beforeFirstToast = occurrencesForCivilYear(2002, defaults(), "es")
+            .find((item): item is CommemorationOccurrence => item.kind === "community" && item.event.id === "professor-toast");
+        const firstToast = occurrencesForCivilYear(2003, defaults(), "es")
+            .find((item): item is CommemorationOccurrence => item.kind === "community" && item.event.id === "professor-toast");
+
+        expect(beforeFirstToast).toBeUndefined();
+        expect(firstToast?.yearsElapsed).toBe(0);
     });
 
     it("mantiene como fichas independientes el natalicio y el brindis del 3 de enero", () => {

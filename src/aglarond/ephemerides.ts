@@ -216,10 +216,15 @@ export const civilEfemerides: CivilCommemoration[] = [
         month: 0,
         day: 3,
         category: "community",
+        originYear: 2003,
         localTime: { hour: 21, minute: 0 },
-        source: "La Tolkien Society convoca el brindis anual del 3 de enero a las 21:00 locales; un testimonio de 2010 describe la tradición.",
+        source: "La convocatoria internacional coordinada se anunció en noviembre de 2002 para el primer brindis del 3 de enero de 2003. La Tolkien Society convoca la tradición anual a las 21:00 locales.",
         sourceHref: "https://www.tolkiensociety.org/society/events/toast/",
         additionalSources: [
+            {
+                label: "Anuncio del primer brindis internacional (2002)",
+                href: "https://www.theonering.net/torwp/2002/11/29/26059-tolkiens-eleventy-one-birthday-party-2/",
+            },
             {
                 label: "Testimonio de la Tolkien Society sobre el brindis (2010)",
                 href: "https://www.theonering.net/torwp/2010/01/02/34816-tolkien-birthday-toast-jan-3-2010/",
@@ -352,6 +357,7 @@ export const civilEfemerides: CivilCommemoration[] = [
         month: 2,
         day: 25,
         category: "community",
+        originYear: 2003,
         source: "Tolkien Society: organiza la jornada de lectura cada 25 de marzo desde 2003. No se deriva de convertir el 25 de Rethe.",
         sourceHref: "https://www.tolkiensociety.org/society/events/reading-day/",
     },
@@ -362,6 +368,7 @@ export const civilEfemerides: CivilCommemoration[] = [
         month: 8,
         day: 22,
         category: "community",
+        originYear: 1978,
         source: "American Tolkien Society: conmemoración civil el 22 de septiembre, asociada con los cumpleaños de Bilbo y Frodo.",
         sourceHref: "https://americantolkiensociety.org/hobbit_day_and_tolkien_week",
     },
