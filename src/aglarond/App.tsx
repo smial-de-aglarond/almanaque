@@ -48,6 +48,7 @@ import {
     restoreDefaultShireSync,
 } from "./syncPreference";
 import {
+    defaultGeneralPreferences,
     loadGeneralPreferences,
     resetGeneralPreferences,
     saveGeneralPreferences,
@@ -64,7 +65,7 @@ import {
     type CivilDateParts,
 } from "./today";
 import { resolvePageFromHash } from "./routes";
-import { parseShareUrl, ShareableCalendarState } from "./shareQuery";
+import { createShareUrl, parseShareUrl, ShareableCalendarState } from "./shareQuery";
 import { ShareQueryControl } from "./ShareQueryControl";
 
 const source = "https://github.com/psarando/shire-reckoning";
@@ -836,8 +837,8 @@ export default function App() {
         setError("");
     };
     const restorePreferences = () => {
-        const restored = resetGeneralPreferences();
-        setSharedQueryActive(false);
+        const wasShared = sharedQueryActive;
+        const restored = wasShared ? defaultGeneralPreferences() : resetGeneralPreferences();
         updateOptions(restored.options);
         setNames(restored.names);
         setSystem(restored.system);
@@ -849,6 +850,15 @@ export default function App() {
         setSecondVertical(restored.secondVertical);
         setFocus(dateTracking.query);
         setSecondFocus(dateTracking.query);
+        if (wasShared) {
+            // A reset inside an imported link is temporary: preserve the
+            // reader's saved settings and keep the URL aligned with the view.
+            const url = createShareUrl(window.location.href, {
+                ...restored,
+                date: dateTracking.query,
+            });
+            if (url) history.replaceState(null, "", `${new URL(url).pathname}${new URL(url).search}${new URL(url).hash}`);
+        }
     };
     const restoreOwnPreferences = () => {
         const restored = loadGeneralPreferences();
@@ -1648,10 +1658,12 @@ export default function App() {
                                         <div className="preferences-reset">
                                             <div>
                                                 <strong>Preferencias de este dispositivo</strong>
-                                                <p>La sincronización, los nombres, el cómputo y las vistas se guardan aquí. La fecha consultada no se conserva al recargar.</p>
+                                                <p>{sharedQueryActive
+                                                    ? "Esta consulta compartida está aislada. Restablecerla aplica los valores predeterminados solo a esta vista; tus preferencias guardadas no cambian."
+                                                    : "La sincronización, los nombres, el cómputo y las vistas se guardan aquí. La fecha consultada no se conserva al recargar."}</p>
                                             </div>
                                             <button type="button" className="text-button" onClick={restorePreferences}>
-                                                Restablecer configuración general
+                                                {sharedQueryActive ? "Restablecer temporalmente esta consulta" : "Restablecer configuración general"}
                                             </button>
                                         </div>
                                     </div>

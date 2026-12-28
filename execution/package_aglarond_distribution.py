@@ -76,10 +76,14 @@ def source_entries() -> list[Path]:
 
 
 def public_source_bytes(path: Path) -> bytes:
-    """Return source bytes with the non-published editorial checklist removed."""
+    """Return the public manuscript portion, excluding development notes."""
     if path.relative_to(ROOT).as_posix() != "Bases_teoricas_Almanaque_de_Aglarond.md":
         return path.read_bytes()
     source = path.read_text(encoding="utf-8")
+    first_chapter = "# Guía · Comprender el tiempo de la Tierra Media"
+    if first_chapter not in source:
+        raise RuntimeError("No se encontró el inicio del contenido editorial público.")
+    source = source[source.index(first_chapter):]
     marker = "## Verificaciones de integración (no publicar)"
     if marker in source:
         source = source.split(marker, 1)[0].rstrip() + "\n"
@@ -130,8 +134,13 @@ def build_distribution(build_dir: Path) -> Path:
             if re.search(marker, content, flags=re.IGNORECASE):
                 raise RuntimeError(f"El paquete fuente contiene un marcador privado: {marker}")
         public_theory = archive.read("Bases_teoricas_Almanaque_de_Aglarond.md").decode("utf-8")
-        if "## Verificaciones de integración (no publicar)" in public_theory:
-            raise RuntimeError("El paquete fuente incluye la lista de verificaciones editoriales internas.")
+        internal_markers = (
+            "## Nota para el equipo de desarrollo (no publicar)",
+            "## Verificaciones de integración (no publicar)",
+            "**Distribución:** capítulos 1–7 en Guía;",
+        )
+        if any(marker in public_theory for marker in internal_markers):
+            raise RuntimeError("El paquete fuente incluye notas o instrucciones editoriales internas.")
     return archive_path
 
 

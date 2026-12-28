@@ -244,25 +244,29 @@ Eärenya es el sexto día de la semana de siete jornadas de Gondor. La decisión
 
 ## 7. ¿Cuándo comienza realmente un día?
 
-Estamos acostumbrados a que a medianoche cambie la fecha. Sin embargo, la línea que separa un día del siguiente es una convención. En estos calendarios hay diferentes referencias:
-
-- La Comarca cambia de día a medianoche.
-- En Gondor se cuenta desde el amanecer.
-- En Rivendel se cuenta desde la puesta del Sol.
+Estamos acostumbrados a que a medianoche cambie la fecha, pero no todos los pueblos de la Tierra Media comienzan su jornada a la misma hora. El Apéndice D describe que en Númenor el día iba de una salida del Sol a la siguiente y que los Eldar contaban de una puesta del Sol a la siguiente; Gondor heredó el cómputo númenóreano. Tolkien no formula con igual claridad una regla de medianoche para la Comarca. Paul Sarando la infiere de la cronología del relato; por eso, en esta guía presentamos la medianoche hobbit como una interpretación moderna, no como una frase explícita del Apéndice D.
 
 Imaginemos que los representantes de esos tres pueblos se encuentran en un mismo lugar.
 
 | Momento | Comarca | Gondor | Rivendel |
 | --- | --- | --- | --- |
-| Antes del amanecer, después de medianoche | Día civil consultado | Jornada anterior a la diurna | Jornada iniciada al ocaso anterior |
-| Durante las horas de luz | Jornada de referencia | Jornada de referencia | Jornada de referencia |
-| Después del ocaso, antes de medianoche | Misma jornada | Misma jornada | Jornada siguiente a la diurna |
+| Antes de la salida del Sol, después de medianoche | Nueva fecha civil | Jornada anterior a la diurna | Jornada iniciada al ocaso anterior |
+| Entre la salida y la puesta del Sol | Fecha civil vigente | Jornada diurna vigente | Jornada diurna vigente |
+| Después de la puesta del Sol, antes de medianoche | Misma fecha civil | Jornada diurna vigente | Nueva jornada élfica |
 
-Las palabras «anterior» y «siguiente» se refieren a la fecha propia de cada calendario que corresponde al período diurno, no a que sus números de mes sean idénticos.
+«Jornada diurna» sirve aquí como referencia para explicar el desplazamiento, no como una fecha universal compartida por todos los calendarios. La experiencia interactiva de Inicio toma la fecha civil del lugar elegido como base y pide al motor los resultados internos de cada cómputo. Antes de la salida del Sol resta una jornada para Gondor; después de la puesta del Sol suma una para Rivendel; la Comarca sigue el cambio de medianoche inferido. Así se comparan las convenciones sin alterar el acontecimiento ni afirmar una correspondencia gregoriana universal.
 
-**Ejercicio:** en la simulación selecciona un acontecimiento de la cronología y elige «Durante el día». Cambia a «Antes del amanecer»: la fecha de Gondor retrocede una jornada. Cambia a «Después del ocaso»: la fecha élfica avanza una jornada respecto al resultado diurno. Volver al momento diurno permite comparar de nuevo. No cambia el acontecimiento de la historia; cambia qué día se considera vigente.
+La experiencia usa la hora del dispositivo y permite elegir de manera voluntaria una ciudad aproximada, ingresar coordenadas o solicitar la ubicación mediante una acción explícita. El cálculo se realiza en el navegador: las coordenadas no se envían ni se agregan a enlaces compartidos. Si la ciudad seleccionada tiene otra zona horaria, la interfaz muestra su fecha, hora y zona; el almanaque principal sigue usando la fecha local del dispositivo. La selección de ciudad tampoco cambia los modelos de sincronización.
 
-*Fuente: Apéndice D y [Paul Sarando](https://github.com/psarando), [notas de la simulación histórica](https://psarando.github.io/shire-reckoning/Middle-earth-simulation.html). El selector representa categorías temporales; no calcula por sí mismo el amanecer exacto de tu ciudad.*
+La salida y la puesta del Sol que muestra la herramienta son estimaciones para un horizonte plano y despejado, no observaciones del horizonte real. Empleamos la definición astronómica aparente de cenit 90,833°, que considera el tamaño aparente del disco solar y una refracción atmosférica habitual. No es lo mismo que el crepúsculo, que puede comenzar antes de la salida o prolongarse después de la puesta. La atmósfera, el relieve y la elevación pueden cambiar el instante observado; cerca de los polos puede no haber salida o puesta ese día. En esos casos la herramienta lo indica y no inventa una hora de transición.
+
+Para comprobar el orden de magnitud, cotejamos las ecuaciones con tablas independientes: el 21 de junio de 2026 en Ciudad Juárez y el 18 de marzo de 2026 en Buenos Aires. En esos casos, las horas mostradas por esta implementación quedan dentro de tres minutos de las tablas redondeadas. Esa tolerancia es un criterio de verificación para esas referencias, no una promesa de precisión universal; el método simplificado y el horizonte real pueden diferir.
+
+**Ejemplo:** a las 22:00 en Buenos Aires, si ya ocurrió la puesta del Sol y aún no llega la medianoche, Rivendel ya cuenta su jornada siguiente. En la Comarca, según el modelo de medianoche usado aquí, la fecha todavía no cambió. Gondor conserva la jornada iniciada en la salida del Sol. El cielo de referencia es el de la ciudad elegida en la Tierra actual; no se propone ubicar geográficamente a los pueblos de Tolkien.
+
+**Ejercicio:** en la simulación selecciona un acontecimiento de la cronología y elige «Durante las horas de luz». Cambia a «Antes de la salida del Sol»: la fecha de Gondor retrocede una jornada. Cambia a «Después de la puesta del Sol»: la fecha élfica avanza una jornada respecto al resultado diurno. Volver al intervalo diurno permite comparar de nuevo. No cambia el acontecimiento de la historia; cambia qué día se considera vigente.
+
+*Fuentes: Apéndice D, apartados sobre el cómputo de Númenor y Gondor y el cómputo de Imladris; edición digital revisada en español de* El retorno del Rey, *trad. Luis Domènech y Matilde Horne, ISBN 978-84-450-7793-1. Para la inferencia de medianoche hobbit y sus límites, véase [Paul Sarando, «Middle-earth Simulation»](https://psarando.github.io/shire-reckoning/Middle-earth-simulation.html). Para el método de salida y puesta, véanse las [ecuaciones solares de NOAA GML](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF), sus [detalles de precisión](https://gml.noaa.gov/grad/solcalc/calcdetails.html) y las [definiciones de USNO](https://aa.usno.navy.mil/faq/RST_defs).*
 
 # Guía práctica · Relacionar calendarios
 

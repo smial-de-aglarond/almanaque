@@ -132,6 +132,11 @@ function defaultPreferences(shireSyncIndex = 1): GeneralPreferences {
     };
 }
 
+/** Return the current defaults without reading or writing browser storage. */
+export function defaultGeneralPreferences(): GeneralPreferences {
+    return defaultPreferences();
+}
+
 function validSystem(value: unknown): value is System {
     return typeof value === "string"
         && systems.some((system) => system.id === value);

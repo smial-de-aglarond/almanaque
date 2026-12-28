@@ -29,6 +29,7 @@ import { CivilDateParts, DateQueryMode, civilDateFromParts } from "./today";
 import { ToastCountdown } from "./ToastCountdown";
 import { ShareQueryControl } from "./ShareQueryControl";
 import { ShareableCalendarState } from "./shareQuery";
+import DayStartExperience from "./DayStartExperience";
 
 type CalendarResult = {
     system: (typeof systems)[number];
@@ -200,6 +201,14 @@ export function HomePage(props: PageCommonProps) {
             </div>
             <div className="home-query-box"><QueryDateForm {...props} idPrefix="home"/></div>
         </section>
+
+        <DayStartExperience
+            today={props.today}
+            manual={props.mode === "manual"}
+            options={props.options}
+            names={props.names}
+            onReturnToToday={props.onToday}
+        />
 
         {props.shareState && <ShareQueryControl state={props.shareState} initialError={props.shareError} />}
 

@@ -179,6 +179,40 @@ describe("importación aislada de enlaces compartidos", () => {
         expect(window.localStorage.getItem(GENERAL_PREFERENCES_STORAGE_KEY)).toBe(storageBefore);
     });
 
+    it("restablece temporalmente una consulta compartida sin sobrescribir ajustes propios y mantiene el enlace coherente", () => {
+        const own = {
+            ...ownPreferences(),
+            options: setShireScheme(defaults(), 0),
+            names: "appendixD" as const,
+            system: "new" as const,
+        };
+        saveGeneralPreferences(own);
+        const storageBefore = window.localStorage.getItem(GENERAL_PREFERENCES_STORAGE_KEY);
+        setLocation(createShareUrl("http://localhost/#calendarios", sharedState())!);
+        renderApp();
+
+        const reset = Array.from(host.querySelectorAll<HTMLButtonElement>("button"))
+            .find((button) => button.textContent?.includes("Restablecer temporalmente esta consulta"));
+        expect(reset).toBeDefined();
+        clickButton(reset!);
+
+        expect(host.querySelector(".shared-query-session")).not.toBeNull();
+        expect(window.localStorage.getItem(GENERAL_PREFERENCES_STORAGE_KEY)).toBe(storageBefore);
+        expect(host.textContent).toContain("solo a esta vista");
+        const resetLink = parseShareUrl(window.location.href);
+        expect(resetLink?.date).toEqual({ year: 2026, month: 2, day: 18 });
+        expect(resetLink?.options.shireSync).toBe(defaults().shireSync);
+        expect(resetLink?.names).toBe("es");
+        expect(resetLink?.system).toBe("shire");
+
+        const restore = host.querySelector<HTMLButtonElement>(".shared-query-session button");
+        clickButton(restore!);
+        expect(host.querySelector(".shared-query-session")).toBeNull();
+        expect(new URL(window.location.href).searchParams.has("ag_v")).toBe(false);
+        expect(host.querySelector(".system-tabs button[aria-pressed='true']")?.textContent).toContain("Nuevo Cómputo");
+        expect(window.localStorage.getItem(GENERAL_PREFERENCES_STORAGE_KEY)).toBe(storageBefore);
+    });
+
     it("descarta un enlace inválido y muestra las preferencias locales sin activar el aislamiento", () => {
         saveGeneralPreferences(ownPreferences());
         const storageBefore = window.localStorage.getItem(GENERAL_PREFERENCES_STORAGE_KEY);
