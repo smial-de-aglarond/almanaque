@@ -294,7 +294,7 @@ Las fechas civiles de la tabla son resultados de estos modelos de consulta, no f
 
 1. **Enderi cerca del 22 de septiembre.** Es una forma de vincular las jornadas centrales élficas con una referencia familiar para quienes celebran el Día del Hobbit.
 2. **Yestarë el 25 de marzo.** Utiliza, cuando se activa este modelo, las reglas reformadas de Sarando; su objetivo es facilitar que las fechas élficas permanezcan cerca de posiciones gregorianas constantes.
-3. **Yestarë cerca del 6 de Astron.** Relaciona dos calendarios de la Tierra Media: el hobbit y el de Imladris. Se inspira en la correspondencia narrada para la Tercera Edad, no establece una fecha civil universal.
+3. **Yestarë cerca del 6 de Astron.** Relaciona dos calendarios de la Tierra Media: el hobbit y el de Imladris. La correspondencia del Apéndice D es aproximada; cada Yestarë se calcula con el anclaje y las reglas de Rivendel, por lo que no fija el 6 de Astron como inicio anual universal.
 4. **Modelo de Boris Shapiro.** Propuesta de reconstrucción independiente, conocida como cómputo de la Séptima Edad; muestra una elección distinta de origen para calcular el calendario élfico.
 5. **Enderi cerca del 25 de marzo, hemisferio sur.** Sitúa las jornadas centrales en el otoño austral y permite explorar una relación estacional invertida.
 
@@ -306,7 +306,7 @@ Las fechas civiles de la tabla son resultados de estos modelos de consulta, no f
 
 **Advertencia:** algunos ejemplos revelan sucesos importantes de El Señor de los Anillos.
 
-¿Qué día fue el Año Nuevo élfico de 3019 de la Tercera Edad? Tolkien nos proporciona una correspondencia interna: Yestarë cayó el 6 de Astron del calendario de la Comarca. Esa relación pertenece a la historia. No nos da, sin embargo, el número de un año del calendario gregoriano de nuestra civilización en el que todo eso ocurrió.
+¿Qué fecha civil moderna correspondería a un hito de 3019 de la Tercera Edad? El Apéndice B registra el encuentro de Celeborn y Thranduil el 6 de abril; su nota 32 aclara que los meses y días se expresan según la Comarca, de modo que la nomenclatura traducida da 6 de Astron. El Apéndice D, por separado, relaciona de manera aproximada el Yestarë de Imladris con esa fecha hobbit. La fecha del encuentro es histórica dentro del relato; el Yestarë anual se obtiene con el anclaje y las reglas propias de Rivendel. Por eso, el 6 de Astron no debe leerse como un comienzo universal del año élfico. Ninguno de esos datos fija un año gregoriano de nuestra civilización.
 
 Una simulación histórica conserva, hasta donde permiten las fuentes, reglas y relaciones entre los calendarios ficticios a lo largo de los siglos. Luego añade una fecha de partida externa para estudiar sus equivalencias. En los modelos preconfigurados, la fecha del acontecimiento dentro de la Tierra Media permanece; lo que cambiamos es su posición en nuestra escala civil. Los anclajes personalizados pueden modificar también algunas relaciones internas.
 
@@ -342,15 +342,15 @@ Por eso, una fecha antes de nuestra era o incluso miles de años en el futuro no
 
 **Modelo personalizado.** Permite experimentar con las fechas iniciales. En el simulador, Comarca y Gondor comparten un origen para mantener coherencia con sus reglas históricas; Rivendel admite su propio origen. Al modificarlo puede dejar de coincidir Yestarë de 3019 con la fecha hobbit conocida. Esa divergencia señala el efecto de nuestra hipótesis, no un cambio en el texto de Tolkien.
 
-### Un caso para aprender: 6 de Astron de 3019
+### Un caso para aprender: el encuentro del 6 de Astron de 3019
 
-La fecha interna de Tolkien es 6 de Astron de 3019 de la Tercera Edad. La equivalencia gregoriana depende de la sincronización elegida. El siguiente recorrido permite observarlo sin perder de vista el acontecimiento.
+La fecha interna del encuentro de Celeborn y Thranduil, según el Apéndice B, es 6 de Astron de 1419 (T. E. 3019). La equivalencia gregoriana depende de la sincronización elegida. El siguiente recorrido permite comparar esa fecha del relato con el Yestarë que calcula Rivendel, sin confundir ambos datos.
 
 ### Dos Años Nuevos en la misma primavera
 
 **Contiene revelaciones de El Señor de los Anillos.**
 
-En la Tercera Edad, el 25 de Rethe de 3019 marca la derrota de Sauron. A partir de esta fecha, el Nuevo Cómputo de Gondor celebra su Año Nuevo (Yestarë). Once días después, el 6 de Astron, comienza el loa de Rivendel, que también recibe el nombre de Yestarë. No son dos nombres para la misma fecha: son dos maneras de comenzar el año en distintas tradiciones.
+En la Tercera Edad, el 25 de Rethe de 3019 marca la derrota de Sauron y es el Año Nuevo del Nuevo Cómputo de Gondor (Yestarë). El Apéndice B fecha el encuentro de Celeborn y Thranduil el 6 de Astron. El Apéndice D da una correspondencia aproximada entre esa fecha de la Comarca y el Yestarë de Imladris. En el ejemplo lunar 2020–21, el cálculo de Rivendel sitúa su Yestarë en el entorno de ese hito; es el resultado de ese modelo y sus reglas, no una fecha fija para todos los años élficos.
 
 Dos días más tarde, el 8 de Astron, Frodo y Sam son recibidos en el Campo de Cormallen. Gandalf le explica a Sam que ya transcurre el decimocuarto día del año nuevo de Gondor. Si contamos el 25 de Rethe como día uno, el resultado encaja:
 
@@ -358,21 +358,21 @@ Dos días más tarde, el 8 de Astron, Frodo y Sam son recibidos en el Campo de C
 - Del 1 al 8 de Astron contamos ocho días.
 - Seis más ocho son catorce: es el día 14 del año, no el día 14 del primer mes del Nuevo Cómputo.
 
-:::figure:05_dos_yestare|En 3019, el Año Nuevo de Gondor comienza el 25 de Rethe, el de Rivendel llega once días después —el 6 de Astron— y el encuentro en Cormallen sucede dos días más tarde. Las fechas civiles de la lámina corresponden solo al modelo lunar 2020–21.
+:::figure:05_dos_yestare|En esta reconstrucción, Yestarë de Gondor cae el 25 de Rethe y el modelo de Rivendel sitúa su Yestarë cerca del encuentro histórico del 6 de Astron, once días después. Cormallen llega dos días más tarde. El 6 de Astron no es una fecha universal de Yestarë: cada año se calcula con las reglas y el anclaje de Rivendel. Las equivalencias civiles corresponden solo al modelo lunar 2020–21.
 
 | Acontecimiento | Fecha de la Comarca (T. E. 3019 / 1419) | Nuevo Cómputo · día del año | Luna 2020–21 |
 | --- | --- | --- | --- |
 | Caída de Sauron; fecha adoptada como Año Nuevo de Gondor | 25 Rethe | 1 (Yestarë) | 16 marzo 2021 |
-| Año Nuevo de Rivendel | 6 Astron | 12 | 27 marzo 2021 |
+| Encuentro de Celeborn y Thranduil; Yestarë de Rivendel en este modelo | 6 Astron | 12 | 27 marzo 2021 |
 | Encuentro en el Campo de Cormallen | 8 Astron | 14 | 29 marzo 2021 |
 
 Las fechas de la última columna corresponden únicamente al modelo de relectura lunar 2020–21. No son fechas históricas de nuestro mundo en las que Tolkien estableciera que sucedieron los hechos.
 
 ### Cambia el modelo, no el acontecimiento
 
-1. [Abre el Año Nuevo élfico de la Tercera Edad 3019 con el modelo lunar 2020–21](#taller/nuevo-elfico/guia-9/elfico-2020) y el momento «Durante el día».
-2. Comprueba que la Comarca muestra 6 Astron (1419) y Rivendel Yestarë. En esta reconstrucción, el gregoriano indica 27 de marzo de 2021.
-3. [Cambia a la sincronización de Beda](#taller/nuevo-elfico/guia-9/elfico-beda), sin cambiar el acontecimiento ni el momento del día. Busca el 25 de marzo del año gregoriano proléptico que muestra el simulador. El 6 de Astron y Yestarë permanecen.
+1. [Abre el modelo del Año Nuevo élfico de la Tercera Edad 3019 con la sincronización lunar 2020–21](#taller/nuevo-elfico/guia-9/elfico-2020) y el momento «Durante el día».
+2. Comprueba que la Comarca muestra el 6 de Astron, fecha interna del encuentro histórico, y que Rivendel muestra Yestarë según el cálculo de ese modelo. Aquí ambos hitos quedan aproximadamente alineados; la fecha gregoriana resultante es 27 de marzo de 2021.
+3. [Cambia a la sincronización de Beda](#taller/nuevo-elfico/guia-9/elfico-beda), sin cambiar el acontecimiento ni el momento del día. Observa la equivalencia gregoriana proléptica que produce este modelo. El encuentro permanece el 6 de Astron; el Yestarë de Rivendel sigue su propio anclaje y reglas.
 4. Vuelve al modelo lunar y selecciona el día de la caída de Sauron. Identifica Yestarë **del Nuevo Cómputo de Gondor**, no de Rivendel.
 
 El valor de este ejercicio está en distinguir la relación interna que Tolkien nos proporcionó de las hipótesis modernas que permiten situarla en una escala civil. Si modificamos orígenes personalizados, la concordancia interna también puede cambiar; el simulador debe informar de ello.

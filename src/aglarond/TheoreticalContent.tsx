@@ -23,7 +23,7 @@ const exercises: Record<number, { label: string; id: string; route?: string }[]>
     6: [{ label: "Comparar los cómputos de Gondor", id: "gondor-anual" }, { label: "Ver la distribución estacional", id: "gondor-estacional" }],
     7: [{ label: "Probar el comienzo del día", id: "comienzo-dia", route: "taller/simulacion/guia-7/comienzo-dia" }],
     8: [{ label: "Comprobarlo en los cinco almanaques · 23 dic", id: "yule-23", route: "taller/comparador/guia-8/yule-23" }, { label: "Comparar el origen del 25 dic", id: "yule-25", route: "taller/comparador/guia-8/yule-25" }],
-    9: [{ label: "Año Nuevo élfico · Luna 2020–21", id: "elfico-2020", route: "taller/nuevo-elfico/guia-9/elfico-2020" }, { label: "Mismo acontecimiento · Beda", id: "elfico-beda", route: "taller/nuevo-elfico/guia-9/elfico-beda" }],
+    9: [{ label: "Reconstrucción de Yestarë 3019 · Luna 2020–21", id: "elfico-2020", route: "taller/nuevo-elfico/guia-9/elfico-2020" }, { label: "Mismo hito · Beda", id: "elfico-beda", route: "taller/nuevo-elfico/guia-9/elfico-beda" }],
     10: [{ label: "Abrir 8 Rethe · Luna 2020–21", id: "luna-rethe-8", route: "taller/simulacion/cuaderno-10/luna-rethe-8" }, { label: "Abrir 24 Rethe · Luna 2020–21", id: "luna-rethe-24", route: "taller/simulacion/cuaderno-10/luna-rethe-24" }, { label: "Explorar el modelo lunar de 1941–42", id: "luna-1941" }, { label: "Explorar el modelo lunar de 2017–18", id: "luna-2017" }],
     11: [{ label: "Examinar la deriva de Rivendel", id: "rivendel-gregoriano" }],
     12: [{ label: "Examinar el déficit de Gondor", id: "deficits" }],
@@ -34,7 +34,7 @@ const figures: Record<string, { src: string; alt: string }> = {
     "02_fases_lunares": { src: lunarPhases, alt: "Las ocho fases lunares, desde la Luna nueva hasta la menguante; la orientación es ilustrativa." },
     "03_anio_comarca": { src: shireYear, alt: "Doce meses de treinta días, cinco fiestas fuera de los meses y Sobrelithe en los años bisiestos." },
     "04_anclajes": { src: anchorsDiagram, alt: "El 9 de Afteryule corresponde al 1 de enero o al 3 si cambiamos el anclaje de 2 Yule." },
-    "05_dos_yestare": { src: twoYestare, alt: "En 3019 el Año Nuevo de Rivendel llega once días después del de Gondor; Cormallen sucede dos días más tarde." },
+    "05_dos_yestare": { src: twoYestare, alt: "En la reconstrucción de 3019, Yestarë de Rivendel se calcula cerca del encuentro histórico de Celeborn y Thranduil, fechado el 6 de Astron; Cormallen sucede dos días después." },
 };
 
 function figure(id: string, caption: string, key: string): React.ReactNode {

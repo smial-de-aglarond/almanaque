@@ -1,0 +1,223 @@
+/** @jest-environment jsdom */
+import React from "react";
+import { act } from "react-dom/test-utils";
+import { createRoot, Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
+import { fullYearDate } from "../../Utils";
+import { dayLabel, defaults, getCalendar, selectedDay, setShireScheme, systems } from "../calendar";
+import { EphemeridesPage, HomePage } from "../HomeAndEphemerides";
+import { resolvePageFromHash } from "../routes";
+import { civilDateParts } from "../today";
+
+let host: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+});
+
+afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
+});
+
+it("resuelve la ruta vacía como Inicio y conserva las rutas conocidas al volver con el historial", () => {
+    expect(resolvePageFromHash("")).toBe("inicio");
+    expect(resolvePageFromHash("#")).toBe("inicio");
+    expect(resolvePageFromHash("#inicio")).toBe("inicio");
+    expect(resolvePageFromHash("#guia/8")).toBe("guia");
+    expect(resolvePageFromHash("#cuaderno/10")).toBe("cuaderno");
+    expect(resolvePageFromHash("#ruta-desconocida")).toBe("calendarios");
+});
+
+it("muestra la comparación austral de forma voluntaria sin cambiar consulta ni preferencias", () => {
+    const date = fullYearDate(2026, 2, 18);
+    const options = defaults();
+    const onOptionsChange = jest.fn();
+    const onOpenCalendar = jest.fn();
+    const results = systems.map((system) => {
+        const cal = getCalendar(date, system.id, options);
+        return { system, cal, day: selectedDay(cal, date) };
+    });
+
+    act(() => root.render(<HomePage
+        date={date}
+        today={civilDateParts(date)}
+        timeZone="America/Mexico_City"
+        mode="today"
+        day="18"
+        month="2"
+        year="2026"
+        error=""
+        idPrefix="test"
+        onDayChange={jest.fn()}
+        onMonthChange={jest.fn()}
+        onYearChange={jest.fn()}
+        onSubmit={jest.fn()}
+        onToday={jest.fn()}
+        options={options}
+        names="es"
+        results={results}
+        activeSystem="shire"
+        onOpenCalendar={onOpenCalendar}
+        onOptionsChange={onOptionsChange}
+        onChooseSystem={jest.fn()}
+        navigate={jest.fn()}
+    />));
+
+    const toggle = host.querySelector<HTMLButtonElement>(".southern-comparison-control button");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    act(() => toggle?.click());
+
+    expect(host.querySelector(".southern-comparison")?.textContent).toContain("Adaptación estacional austral");
+    expect(host.querySelectorAll(".southern-comparison-grid .home-calendar-card")).toHaveLength(4);
+    expect(host.querySelector(".southern-comparison")?.textContent).not.toContain("Rivendel");
+    expect(host.querySelector(".home-date-line")?.textContent).toContain("18 de marzo de 2026");
+    expect(host.querySelector(".home-sync-note")?.textContent).toContain("Referencia del Apéndice D");
+    expect(onOptionsChange).not.toHaveBeenCalled();
+    expect(onOpenCalendar).not.toHaveBeenCalled();
+    expect(options.shireSync).toBe(1);
+
+    act(() => toggle?.click());
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(host.querySelector<HTMLElement>("#southern-comparison")?.hidden).toBe(true);
+});
+
+it("cuando la sincronización principal es austral, ofrece Referencia del Apéndice D con las reglas activas", () => {
+    const date = fullYearDate(2026, 2, 18);
+    const options = { ...setShireScheme(defaults(), 3), traditional: true };
+    const onOptionsChange = jest.fn();
+    const results = systems.map((system) => {
+        const cal = getCalendar(date, system.id, options);
+        return { system, cal, day: selectedDay(cal, date) };
+    });
+    const appendixD = setShireScheme(options, 1);
+    const shire = getCalendar(date, "shire", appendixD);
+    const expectedShireDate = dayLabel(selectedDay(shire, date), "shire", "es");
+
+    act(() => root.render(<HomePage
+        date={date}
+        today={civilDateParts(date)}
+        timeZone="America/Argentina/Buenos_Aires"
+        mode="manual"
+        day="18"
+        month="2"
+        year="2026"
+        error=""
+        idPrefix="austral-test"
+        onDayChange={jest.fn()}
+        onMonthChange={jest.fn()}
+        onYearChange={jest.fn()}
+        onSubmit={jest.fn()}
+        onToday={jest.fn()}
+        options={options}
+        names="es"
+        results={results}
+        activeSystem="shire"
+        onOpenCalendar={jest.fn()}
+        onOptionsChange={onOptionsChange}
+        onChooseSystem={jest.fn()}
+        navigate={jest.fn()}
+    />));
+
+    const toggle = host.querySelector<HTMLButtonElement>(".southern-comparison-control button");
+    expect(toggle?.textContent).toContain("Referencia del Apéndice D");
+    act(() => toggle?.click());
+
+    const comparison = host.querySelector(".southern-comparison");
+    expect(comparison?.querySelector("h3")?.textContent).toContain("Referencia del Apéndice D");
+    expect(comparison?.textContent).toContain("reglas tradicionales");
+    expect(comparison?.querySelector(".home-calendar-card")?.textContent).toContain(expectedShireDate);
+    expect(options.shireSync).toBe(3);
+    expect(options.traditional).toBe(true);
+    expect(onOptionsChange).not.toHaveBeenCalled();
+});
+
+it("abre directamente el capítulo Bajo una misma Luna del Cuaderno", () => {
+    const date = fullYearDate(2026, 2, 18);
+    const options = defaults();
+    const results = systems.map((system) => {
+        const cal = getCalendar(date, system.id, options);
+        return { system, cal, day: selectedDay(cal, date) };
+    });
+    const navigate = jest.fn();
+
+    act(() => root.render(<EphemeridesPage
+        date={date}
+        today={civilDateParts(date)}
+        timeZone="America/Mexico_City"
+        mode="manual"
+        day="18"
+        month="2"
+        year="2026"
+        error=""
+        idPrefix="moon-test"
+        onDayChange={jest.fn()}
+        onMonthChange={jest.fn()}
+        onYearChange={jest.fn()}
+        onSubmit={jest.fn()}
+        onToday={jest.fn()}
+        options={options}
+        names="es"
+        results={results}
+        activeSystem="shire"
+        onOpenCalendar={jest.fn()}
+        onOptionsChange={jest.fn()}
+        onChooseSystem={jest.fn()}
+        navigate={navigate}
+        onOpenGuide={jest.fn()}
+    />));
+
+    const link = Array.from(host.querySelectorAll<HTMLButtonElement>(".lunar-sequence-card button"))
+        .find((button) => button.textContent?.includes("Bajo una misma Luna"));
+    act(() => link?.click());
+    expect(navigate).toHaveBeenCalledWith("cuaderno/10");
+});
+
+it("muestra el origen personalizado como modelo activo en el selector de efemérides", () => {
+    const date = fullYearDate(2026, 2, 18);
+    const options = { ...defaults(), shireSync: -1, shireEpoch: fullYearDate(2025, 11, 23) };
+    const results = systems.map((system) => {
+        const cal = getCalendar(date, system.id, options);
+        return { system, cal, day: selectedDay(cal, date) };
+    });
+
+    act(() => root.render(<EphemeridesPage
+        date={date}
+        today={civilDateParts(date)}
+        timeZone="America/Mexico_City"
+        mode="manual"
+        day="18"
+        month="2"
+        year="2026"
+        error=""
+        idPrefix="test"
+        onDayChange={jest.fn()}
+        onMonthChange={jest.fn()}
+        onYearChange={jest.fn()}
+        onSubmit={jest.fn()}
+        onToday={jest.fn()}
+        options={options}
+        names="es"
+        results={results}
+        activeSystem="shire"
+        onOpenCalendar={jest.fn()}
+        onOptionsChange={jest.fn()}
+        onChooseSystem={jest.fn()}
+        navigate={jest.fn()}
+        onOpenGuide={jest.fn()}
+    />));
+
+    const syncLabel = Array.from(host.querySelectorAll(".ephemeris-controls label"))
+        .find((label) => label.textContent?.includes("Sincronización de Comarca y Gondor"));
+    const select = syncLabel?.querySelector("select");
+    expect(select?.value).toBe("-1");
+    expect(select?.selectedOptions[0].textContent).toBe("Origen personalizado (actual)");
+    expect(select?.selectedOptions[0].disabled).toBe(true);
+    expect(host.querySelector(".ephemeris-active-model")?.textContent).toContain("Origen personalizado");
+});
+

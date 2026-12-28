@@ -43,6 +43,7 @@ import {
     WeekdayHeaderCell,
 } from "./CalendarPresentation";
 import TheoreticalContent from "./TheoreticalContent";
+import { EphemeridesPage, HomePage } from "./HomeAndEphemerides";
 import {
     restoreDefaultShireSync,
 } from "./syncPreference";
@@ -62,6 +63,7 @@ import {
     useLocalToday,
     type CivilDateParts,
 } from "./today";
+import { resolvePageFromHash } from "./routes";
 
 const source = "https://github.com/psarando/shire-reckoning";
 const authorProfile = "https://github.com/psarando";
@@ -640,11 +642,7 @@ function About() {
 
 export default function App() {
     const route = location.hash.slice(1).split("/");
-    const [page, setPage] = useState(() =>
-        ["guia", "glosario", "taller", "cuaderno", "proyecto"].includes(route[0])
-            ? route[0]
-            : "calendarios"
-    );
+    const [page, setPage] = useState(() => resolvePageFromHash(location.hash));
     const [workshopInitialView, setWorkshopInitialView] = useState(route[1] || "comparador");
     const [workshopPath, setWorkshopPath] = useState(location.hash.slice(1));
     const [readerSegment, setReaderSegment] = useState(route[1] || "");
@@ -748,7 +746,7 @@ export default function App() {
         const onRouteChange = () => {
             const path = location.hash.slice(1);
             const [nextPage, nextSegment] = path.split("/");
-            setPage(["guia", "glosario", "taller", "cuaderno", "proyecto"].includes(nextPage) ? nextPage : "calendarios");
+            setPage(resolvePageFromHash(location.hash));
             setWorkshopInitialView(nextSegment || "comparador");
             setReaderSegment(nextSegment || "");
             setWorkshopPath(path);
@@ -863,11 +861,11 @@ export default function App() {
             </a>
             <header className="masthead">
                 <a
-                    href="#calendarios"
+                    href="#inicio"
                     className="brand"
                     onClick={(e) => {
                         e.preventDefault();
-                        navigate("calendarios");
+                        navigate("inicio");
                     }}
                 >
                     <Badge />
@@ -878,7 +876,9 @@ export default function App() {
                 </a>
                 <nav aria-label="Navegación principal">
                     {[
+                        ["inicio", "Inicio"],
                         ["calendarios", "Calendarios"],
+                        ["efemerides", "Efemérides"],
                         ["guia", "Guía de los calendarios"],
                         ["glosario", "Glosario"],
                         ["taller", "Taller"],
@@ -914,6 +914,63 @@ export default function App() {
                                 : -1
                         }
                         initialShireStartDate={options.shireSync < 0 ? options.shireEpoch : undefined}
+                    />
+                ) : page === "inicio" ? (
+                    <HomePage
+                        date={date}
+                        today={today}
+                        timeZone={timeZone}
+                        mode={dateTracking.mode}
+                        day={day}
+                        month={month}
+                        year={year}
+                        error={error}
+                        idPrefix="home"
+                        onDayChange={setDay}
+                        onMonthChange={setMonth}
+                        onYearChange={setYear}
+                        onSubmit={applyDate}
+                        onToday={chooseToday}
+                        options={options}
+                        names={names}
+                        results={results}
+                        activeSystem={system}
+                        onOpenCalendar={(nextSystem) => {
+                            if (nextSystem) chooseSystem(nextSystem);
+                            navigate("calendarios");
+                        }}
+                        onOptionsChange={updateOptions}
+                        onChooseSystem={chooseSystem}
+                        navigate={navigate}
+                    />
+                ) : page === "efemerides" ? (
+                    <EphemeridesPage
+                        date={date}
+                        today={today}
+                        timeZone={timeZone}
+                        mode={dateTracking.mode}
+                        day={day}
+                        month={month}
+                        year={year}
+                        error={error}
+                        idPrefix="ephemerides"
+                        onDayChange={setDay}
+                        onMonthChange={setMonth}
+                        onYearChange={setYear}
+                        onSubmit={applyDate}
+                        onToday={chooseToday}
+                        options={options}
+                        names={names}
+                        results={results}
+                        activeSystem={system}
+                        onOpenCalendar={(nextSystem) => {
+                            if (nextSystem) chooseSystem(nextSystem);
+                            navigate("calendarios");
+                        }}
+                        onOptionsChange={updateOptions}
+                        onChooseSystem={chooseSystem}
+                        navigate={navigate}
+                        onOpenGuide={() => navigate("guia/8")}
                     />
                 ) : page === "calendarios" ? (
                     <>
