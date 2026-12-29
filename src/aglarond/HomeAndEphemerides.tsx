@@ -74,29 +74,6 @@ export function QueryDateForm(props: DateFormProps) {
     </section>;
 }
 
-function LocalClock({ timeZone }: { timeZone: string }) {
-    const [now, setNow] = useState(() => new Date());
-    useEffect(() => {
-        const refresh = () => setNow(new Date());
-        const timer = window.setInterval(refresh, 60_000);
-        const onVisibilityChange = () => {
-            if (document.visibilityState === "visible") refresh();
-        };
-        window.addEventListener("focus", refresh);
-        window.addEventListener("pageshow", refresh);
-        document.addEventListener("visibilitychange", onVisibilityChange);
-        return () => {
-            window.clearInterval(timer);
-            window.removeEventListener("focus", refresh);
-            window.removeEventListener("pageshow", refresh);
-            document.removeEventListener("visibilitychange", onVisibilityChange);
-        };
-    }, []);
-    return <span className="home-local-time" aria-label={`Hora local ${new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" }).format(now)}; zona horaria ${timeZone}`}>
-        {new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" }).format(now)} · {timeZone}
-    </span>;
-}
-
 function syncLabels(system: System, options: Options) {
     if (system === "shire" || system === "kings" || system === "stewards" || system === "new") {
         const label = options.shireSync >= 0 ? shireSchemes[options.shireSync] : "Origen personalizado";
@@ -171,9 +148,14 @@ interface PageCommonProps extends DateFormProps {
 
 export function HomePage(props: PageCommonProps) {
     const [showSouthern, setShowSouthern] = useState(false);
-    const occurrences = useMemo(() => occurrencesForCivilYear(props.date.getFullYear(), props.options, props.names), [props.date.getFullYear(), props.options, props.names]);
-    const dateKey = `${props.date.getFullYear()}-${props.date.getMonth()}-${props.date.getDate()}`;
-    const dailyStory = useMemo(() => dailyStoryForDate(props.date, props.options, props.names), [props.date, props.options, props.names]);
+    const homeDate = useMemo(() => civilDateFromParts(props.today), [props.today.year, props.today.month, props.today.day]);
+    const homeResults = useMemo(() => systems.map((system) => {
+        const cal = getCalendar(homeDate, system.id, props.options);
+        return { system, cal, day: selectedDay(cal, homeDate) };
+    }), [homeDate, props.options]);
+    const occurrences = useMemo(() => occurrencesForCivilYear(homeDate.getFullYear(), props.options, props.names), [homeDate.getFullYear(), props.options, props.names]);
+    const dateKey = `${homeDate.getFullYear()}-${homeDate.getMonth()}-${homeDate.getDate()}`;
+    const dailyStory = useMemo(() => dailyStoryForDate(homeDate, props.options, props.names), [homeDate, props.options, props.names]);
     const storyToday = dailyStory.onDate;
     const civilToday = occurrences.filter((item): item is Extract<EfemerideOccurrence, { kind: "community" }> => item.kind === "community" && `${item.date.getFullYear()}-${item.date.getMonth()}-${item.date.getDate()}` === dateKey);
     const upcoming = dailyStory.next;
@@ -186,51 +168,77 @@ export function HomePage(props: PageCommonProps) {
         return systems
             .filter((entry) => entry.id !== "rivendell")
             .map((entry) => {
-                const cal = getCalendar(props.date, entry.id, comparisonOptions);
-                return { system: entry, cal, day: selectedDay(cal, props.date) };
+                const cal = getCalendar(homeDate, entry.id, comparisonOptions);
+                return { system: entry, cal, day: selectedDay(cal, homeDate) };
             });
-    }, [props.date, props.options, showSouthern, comparisonScheme]);
+    }, [homeDate, props.options, showSouthern, comparisonScheme]);
+    const shireToday = homeResults.find((result) => result.system.id === "shire");
+    const rivendellToday = homeResults.find((result) => result.system.id === "rivendell");
+    const stewardsToday = homeResults.find((result) => result.system.id === "stewards");
+    const otherGondorResults = (["kings", "new"] as const)
+        .map((id) => homeResults.find((result) => result.system.id === id))
+        .filter((result): result is CalendarResult => !!result);
+    const renderCalendarCard = (result: CalendarResult, compact = false, displayLabel?: string) => <button
+        key={result.system.id}
+        className={`home-calendar-card${compact ? " is-compact" : ""} ${props.activeSystem === result.system.id ? "is-active" : ""}`}
+        type="button"
+        aria-pressed={props.activeSystem === result.system.id}
+        aria-label={`Abrir Calendarios: ${result.system.short}, ${dayLabel(result.day, result.system.id, props.names)}, año ${result.cal.year.toLocaleString("es-MX", { useGrouping: false })}`}
+        onClick={() => props.onOpenCalendar(result.system.id)}>
+        <span className="home-calendar-card-top"><CalendarIcon system={result.system.id}/><span>{displayLabel || result.system.short}</span></span>
+        <strong>{dayLabel(result.day, result.system.id, props.names)}</strong>
+        <span className="home-calendar-year">Año {result.cal.year.toLocaleString("es-MX", { useGrouping: false })}</span>
+        {result.system.id === "stewards" && !compact && <span className="home-calendar-model home-gondor-active-model">Cómputo de los Senescales</span>}
+        {result.system.id === "shire" && result.day.month === 1 && result.day.day === 30 && <span className="home-calendar-model">30 de Solmath es un día del calendario de la Comarca, no una fecha gregoriana.</span>}
+    </button>;
     return <div className="daily-home">
         <section className="home-hero">
             <div className="home-hero-copy">
-                <span className="eyebrow">ALMANAQUE DE AGLAROND · EDICIÓN EN ESPAÑOL</span>
-                <h1>El tiempo de la Tierra Media, <em>hoy.</em></h1>
-                <p>Consulta una fecha, descubre cómo la cuentan los pueblos de Tolkien y sigue el hilo de la historia con referencias en español.</p>
-                <div className="home-date-line"><strong>{civilDate(props.date)}</strong><LocalClock timeZone={props.timeZone}/></div>
-                {props.mode === "manual" && <p className="home-manual-hint">Consulta manual · hoy en tu dispositivo: {civilDate(civilDateFromParts(props.today))}</p>}
+                <div className="home-hero-intro">
+                    <h1>¿Qué día es hoy en la Tierra Media?</h1>
+                </div>
+                <div className="home-hero-today">
+                    <div className="home-device-date">
+                        <span>Hoy en nuestro calendario</span>
+                        <strong>{civilDate(homeDate)}</strong>
+                    </div>
+                    <button type="button" className="text-button home-consult-link" onClick={() => props.onOpenCalendar()}>Consultar otra fecha ↗</button>
+                </div>
             </div>
-            <div className="home-query-box"><QueryDateForm {...props} idPrefix="home"/></div>
+            <section className="home-calendars" aria-label="Equivalencias de hoy en los calendarios de la Tierra Media">
+                <div className="home-calendar-grid">
+                    {shireToday && <section className="home-calendar-group" aria-label="En la Comarca">
+                        {renderCalendarCard(shireToday, false, "En la Comarca")}
+                    </section>}
+                    {rivendellToday && <section className="home-calendar-group" aria-label="En Rivendel">
+                        {renderCalendarCard(rivendellToday, false, "En Rivendel")}
+                    </section>}
+                    {stewardsToday && <section className="home-calendar-group home-calendar-group-gondor" aria-label="En Gondor">
+                        {renderCalendarCard(stewardsToday, false, "En Gondor")}
+                        <details className="home-gondor-alternatives">
+                            <summary>Ver Reyes y Nuevo Cómputo</summary>
+                            <div className="home-gondor-alternative-list">
+                                {otherGondorResults.map((result) => renderCalendarCard(result, true, result.system.id === "kings" ? "Cómputo de los Reyes" : "Nuevo Cómputo"))}
+                            </div>
+                        </details>
+                    </section>}
+                </div>
+            </section>
         </section>
 
-        <DayStartExperience
-            today={props.today}
-            manual={props.mode === "manual"}
-            options={props.options}
-            names={props.names}
-            onReturnToToday={props.onToday}
-        />
-
-        {props.shareState && <ShareQueryControl state={props.shareState} initialError={props.shareError} />}
-
-        <ToastCountdown />
-
-        <section className="home-calendars" aria-labelledby="home-calendar-heading">
-            <div className="section-title"><div><span className="eyebrow">Una fecha, cinco tradiciones</span><h2 id="home-calendar-heading">{props.mode === "today" ? "¿Qué día es hoy en la Tierra Media?" : "¿Qué día corresponde a tu consulta?"}</h2></div><button type="button" className="text-button" onClick={() => props.onOpenCalendar()}>Abrir calendarios completos ↗</button></div>
-            <p className="home-sync-note">Comarca y Gondor: <strong>{model}</strong>. Rivendel mantiene su propia sincronización y sus reglas. Cambiar una equivalencia no cambia las fechas internas del relato.</p>
-            <div className="home-calendar-grid">
-                {props.results.map((result) => <button key={result.system.id} className={`home-calendar-card ${props.activeSystem === result.system.id ? "is-active" : ""}`} type="button" aria-pressed={props.activeSystem === result.system.id} onClick={() => props.onOpenCalendar(result.system.id)}>
-                    <span className="home-calendar-card-top"><CalendarIcon system={result.system.id}/><span>{result.system.short}</span></span>
-                    <strong>{dayLabel(result.day, result.system.id, props.names)}</strong>
-                    <span className="home-calendar-year">Año {result.cal.year.toLocaleString("es-MX", { useGrouping: false })}</span>
-                    <span className="home-calendar-model">{syncLabels(result.system.id, props.options)}</span>
-                    {result.system.id === "shire" && result.day.month === 1 && result.day.day === 30 && <span className="home-calendar-model">30 de Solmath es un día del calendario de la Comarca, no una fecha gregoriana.</span>}
-                </button>)}
-            </div>
+        <section className="home-calendars-details" aria-label="Opciones de consulta calendárica">
+            <details className="home-sync-details">
+                <summary>¿Cómo se calculan estas fechas?</summary>
+                <div>
+                    <p>La Comarca y los cómputos de Gondor usan <strong>{model}</strong>. Rivendel conserva su propia sincronización: <strong>{syncLabels("rivendell", props.options)}</strong>. Cambiar la sincronización desplaza las equivalencias con nuestro calendario; cambiar las reglas modifica cómo se cuentan los días adicionales. Ninguno de esos cambios altera las fechas internas del relato.</p>
+                    <p>La comparación austral es voluntaria, aplica las mismas reglas activas y no se elige por país ni zona horaria. No cambia tus preferencias ni la fecha interna narrada.</p>
+                    <a href="#guia/8">Leer la explicación en la Guía ↗</a>
+                </div>
+            </details>
             <div className="southern-comparison-control">
                 <button type="button" className="text-button" aria-expanded={showSouthern} aria-controls="southern-comparison" onClick={() => setShowSouthern((value) => !value)}>
                     {showSouthern ? "Ocultar comparación de sincronización" : `Comparar con ${comparisonName}`}
                 </button>
-                <p>Es un contraste voluntario con {comparisonName}. Conserva las reglas {props.options.traditional ? "tradicionales" : "gregorianas"}, no cambia tus preferencias y no se elige por país ni zona horaria. Rivendel mantiene su sincronización independiente.</p>
             </div>
             <section id="southern-comparison" className="southern-comparison" aria-label={`Comparación con ${comparisonName}`} hidden={!showSouthern}>
                 <div className="southern-comparison-heading">
@@ -249,15 +257,25 @@ export function HomePage(props: PageCommonProps) {
             </section>
         </section>
 
-        <section className="home-daily-grid" aria-label="Efemérides relacionadas con la fecha consultada">
+        <DayStartExperience
+            today={props.today}
+            manual={false}
+            options={props.options}
+            names={props.names}
+            onReturnToToday={props.onToday}
+        />
+
+        <ToastCountdown />
+
+        <section className="home-daily-grid" aria-label="Efemérides de la Tierra Media y Tolkien y su legado para hoy">
             <article className="home-daily-panel">
-                <span className="eyebrow">La fecha del relato</span>
+                <span className="eyebrow">Efemérides de la Tierra Media</span>
                 <h2>{storyToday.length ? "Una fecha que aparece en la historia" : "Sin efeméride narrativa para esta fecha"}</h2>
                 {storyToday.length ? <>{storyToday.map((item) => <div className="home-event-summary" key={occurrenceRenderKey(item)}><strong>{item.event.title}</strong><span>{item.event.year} · {item.calendarLabel}</span><span>Proyección para {item.date.getFullYear()}: {civilDate(item.date)} · {model}</span></div>)}<p className="ephemeris-note">La coincidencia proyecta el día del calendario; el acontecimiento ocurrió en la Edad y el año internos indicados.</p></> : upcoming ? <p>La siguiente fecha del catálogo es <strong>{upcoming.event.title}</strong>, proyectada para {civilDate(upcoming.date)} con el modelo activo. Este calendario proyectado no implica que el acontecimiento ocurra de nuevo.</p> : <p>No hay una efeméride documentada en el catálogo para este período.</p>}
                 <button type="button" className="text-button" onClick={() => props.navigate("efemerides")}>Explorar las efemérides ↗</button>
             </article>
             <article className="home-daily-panel community-panel">
-                <span className="eyebrow">Efemérides civiles</span>
+                <span className="eyebrow">Tolkien y su legado</span>
                 <h2>{civilToday.length ? "Una fecha para recordar" : "Fechas de lectura, vida y publicaciones"}</h2>
                 {civilToday.length ? civilToday.map((item) => <div className="home-event-summary" key={item.event.id}><strong>{item.event.title}</strong><span>{civilCategoryLabel(item.event.category)} · {item.event.description}</span><span>Fecha gregoriana fija: {civilDate(item.date)}{item.yearsElapsed === undefined ? "" : ` · ${item.yearsElapsed} ${item.yearsElapsed === 1 ? "año" : "años"} desde el origen`}</span></div>) : <p>Los cumpleaños y acontecimientos de la vida de Tolkien, las primeras publicaciones y las fechas de comunidad siguen el calendario gregoriano. No dependen de las sincronizaciones de la Tierra Media.</p>}
                 <button type="button" className="text-button" onClick={() => props.navigate("efemerides")}>Ver el calendario de efemérides ↗</button>

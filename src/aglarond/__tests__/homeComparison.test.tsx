@@ -34,8 +34,9 @@ it("resuelve la ruta vacía como Inicio y conserva las rutas conocidas al volver
     expect(resolvePageFromHash("#ruta-desconocida")).toBe("calendarios");
 });
 
-it("muestra la comparación austral de forma voluntaria sin cambiar consulta ni preferencias", () => {
+it("mantiene la comparación voluntaria anclada a Hoy aunque haya otra fecha manual", () => {
     const date = fullYearDate(2026, 2, 18);
+    const manualDate = fullYearDate(2025, 11, 25);
     const options = defaults();
     const onOptionsChange = jest.fn();
     const onOpenCalendar = jest.fn();
@@ -45,10 +46,10 @@ it("muestra la comparación austral de forma voluntaria sin cambiar consulta ni 
     });
 
     act(() => root.render(<HomePage
-        date={date}
+        date={manualDate}
         today={civilDateParts(date)}
         timeZone="America/Mexico_City"
-        mode="today"
+        mode="manual"
         day="18"
         month="2"
         year="2026"
@@ -69,6 +70,26 @@ it("muestra la comparación austral de forma voluntaria sin cambiar consulta ni 
         navigate={jest.fn()}
     />));
 
+    expect(host.querySelector("h1")?.textContent).toBe("¿Qué día es hoy en la Tierra Media?");
+    expect(Array.from(host.querySelectorAll(".home-calendar-group > .home-calendar-card .home-calendar-card-top span")).map((heading) => heading.textContent)).toEqual([
+        "En la Comarca",
+        "En Rivendel",
+        "En Gondor",
+    ]);
+    expect(host.textContent).not.toContain("Los calendarios de hoy");
+    expect(host.querySelector(".home-hero .home-calendar-grid")).not.toBeNull();
+    expect(host.querySelector(".home-calendar-group-gondor .home-gondor-active-model")?.textContent).toBe("Cómputo de los Senescales");
+    expect(host.querySelectorAll(".home-calendar-group > .home-calendar-card")).toHaveLength(3);
+    const gondorAlternatives = host.querySelector<HTMLDetailsElement>(".home-gondor-alternatives");
+    expect(gondorAlternatives?.open).toBe(false);
+    act(() => gondorAlternatives?.querySelector("summary")?.click());
+    expect(gondorAlternatives?.querySelectorAll(".home-calendar-card")).toHaveLength(2);
+    expect(gondorAlternatives?.textContent).toContain("Reyes");
+    expect(gondorAlternatives?.textContent).toContain("Nuevo Cómputo");
+    expect(host.querySelector(".home-sync-note")).toBeNull();
+    expect(host.querySelector(".home-sync-details > summary")?.textContent).toBe("¿Cómo se calculan estas fechas?");
+    expect(host.querySelector(".home-sync-details")?.querySelector("a[href='#guia/8']")).not.toBeNull();
+
     const toggle = host.querySelector<HTMLButtonElement>(".southern-comparison-control button");
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     act(() => toggle?.click());
@@ -76,8 +97,12 @@ it("muestra la comparación austral de forma voluntaria sin cambiar consulta ni 
     expect(host.querySelector(".southern-comparison")?.textContent).toContain("Adaptación estacional austral");
     expect(host.querySelectorAll(".southern-comparison-grid .home-calendar-card")).toHaveLength(4);
     expect(host.querySelector(".southern-comparison")?.textContent).not.toContain("Rivendel");
-    expect(host.querySelector(".home-date-line")?.textContent).toContain("18 de marzo de 2026");
-    expect(host.querySelector(".home-sync-note")?.textContent).toContain("Referencia del Apéndice D");
+    expect(host.querySelector(".home-device-date")?.textContent).toContain("18 de marzo de 2026");
+    const alternative = getCalendar(date, "shire", setShireScheme(options, 3));
+    expect(host.querySelector(".southern-comparison-grid .home-calendar-card")?.textContent)
+        .toContain(dayLabel(selectedDay(alternative, date), "shire", "es"));
+    expect(host.querySelector(".home-sync-details")?.textContent).toContain("Referencia del Apéndice D");
+    expect(host.querySelector<HTMLDetailsElement>(".home-sync-details")?.open).toBe(false);
     expect(onOptionsChange).not.toHaveBeenCalled();
     expect(onOpenCalendar).not.toHaveBeenCalled();
     expect(options.shireSync).toBe(1);

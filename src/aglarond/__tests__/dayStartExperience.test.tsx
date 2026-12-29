@@ -4,7 +4,7 @@ import { act } from "react-dom/test-utils";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { dayLabel, defaults, getCalendar, selectedDay, setRivendellScheme } from "../calendar";
-import { DayStartExperience, dayStartPlaces, narrativeDateForSystem } from "../DayStartExperience";
+import { chronicleGreetingForDevice, chronicleNarrativeForReference, DayStartExperience, dayStartPlaces, narrativeDateForSystem, sunIllustrationPosition } from "../DayStartExperience";
 import { civilDateAt, SolarEvents, solarEventsForCivilDate } from "../solarTime";
 import { civilDateFromParts } from "../today";
 
@@ -46,25 +46,260 @@ function chooseBuenosAires() {
     clickButton("Confirmar ciudad");
 }
 
+function detailForSystem(label: string): string {
+    return Array.from(host.querySelectorAll<HTMLElement>(".day-start-five-detail"))
+        .find((item) => item.querySelector("h3")?.textContent?.trim() === label)?.textContent || "";
+}
+
+function referenceClockText(): string {
+    const cell = Array.from(host.querySelectorAll<HTMLElement>(".day-start-sky-clock-cell"))
+        .find((item) => item.querySelector("span")?.textContent?.includes("Referencia solar"));
+    return cell?.querySelector("strong")?.textContent || "";
+}
+
+describe("voz editorial del cronista de las cavernas", () => {
+    const buenosAires = dayStartPlaces.find((entry) => entry.id === "buenos-aires")!;
+    const sunrise = new Date("2027-01-03T12:00:00.000Z");
+    const sunset = new Date("2027-01-03T23:00:00.000Z");
+    const events: SolarEvents = { sunrise, sunset, condition: "normal" };
+    const nextDayEvents: SolarEvents = {
+        sunrise: new Date("2027-01-04T12:00:00.000Z"),
+        sunset: new Date("2027-01-04T23:00:00.000Z"),
+        condition: "normal",
+    };
+
+    it("usa el saludo de la referencia solar y mantiene la voz editorial separada de los relojes", () => {
+        const sameInstant = new Date("2027-01-04T01:00:00.000Z"); // 18:00 en Ciudad Juárez y 22:00 en Buenos Aires.
+        expect(chronicleGreetingForDevice(sameInstant, "America/Ciudad_Juarez")).toBe("¡Buenas tardes, viajero!");
+        expect(chronicleGreetingForDevice(sameInstant, buenosAires.timeZone, events)).toBe("¡Buenas noches, viajero!");
+        expect(chronicleNarrativeForReference(sameInstant, buenosAires, events))
+            .toBe("En Rivendel ya ha comenzado un nuevo día, mientras los hobbits descansan y Gondor aguarda el amanecer.");
+
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2027, month: 0, day: 3 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => sameInstant}
+            timeZoneProvider={() => "America/Ciudad_Juarez"}
+        />));
+        chooseBuenosAires();
+        expect(host.querySelector(".day-start-chronicle-greeting")?.textContent).toBe("¡Buenas noches, viajero! Desde las profundidades de Aglarond te doy la bienvenida.");
+        expect(host.querySelector(".day-start-chronicle-narrative")?.textContent).toBe(chronicleNarrativeForReference(sameInstant, buenosAires, solarEventsForCivilDate({ year: 2027, month: 0, day: 3 }, buenosAires.latitude, buenosAires.longitude, buenosAires.timeZone)));
+        expect(host.querySelector(".day-start-chronicle-narrative")?.textContent).not.toContain("Buenos Aires");
+        expect(host.querySelector(".day-start-chronicle-message")?.getAttribute("aria-live")).toBeNull();
+        expect(host.querySelector(".day-start-sky-clock-panel")).not.toBeNull();
+        expect(host.querySelectorAll(".solar-cycle-event")).toHaveLength(4);
+        expect(host.querySelector(".solar-cycle-now-label")?.textContent).toContain("Ahora · 22:00");
+        expect(host.querySelector(".day-start-sky .day-start-sky-clock-panel")).not.toBeNull();
+        expect(host.querySelector(".day-start-sky .day-start-sky-solar-times")).toBeNull();
+    });
+
+    it("consolida los relojes si coinciden hora y fecha aunque los identificadores IANA difieran", () => {
+        const sameInstant = new Date("2027-01-04T01:00:00.000Z");
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2027, month: 0, day: 3 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => sameInstant}
+            timeZoneProvider={() => "America/Buenos_Aires"}
+        />));
+        chooseBuenosAires();
+        const clockPanel = host.querySelector(".day-start-sky-clock-panel");
+        expect(clockPanel?.classList.contains("is-shared")).toBe(true);
+        expect(clockPanel?.querySelectorAll(".day-start-sky-clock-cell")).toHaveLength(1);
+        expect(clockPanel?.textContent).toContain("America/Buenos_Aires");
+        expect(clockPanel?.textContent).toContain("America/Argentina/Buenos_Aires");
+    });
+
+    it("muestra una sola hora compacta si el dispositivo y la referencia comparten zona", () => {
+        const sameInstant = new Date("2027-01-04T01:00:00.000Z");
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2027, month: 0, day: 3 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => sameInstant}
+            timeZoneProvider={() => buenosAires.timeZone}
+        />));
+        chooseBuenosAires();
+        const clockPanel = host.querySelector(".day-start-sky-clock-panel");
+        expect(clockPanel?.classList.contains("is-shared")).toBe(true);
+        expect(clockPanel?.querySelectorAll(".day-start-sky-clock-cell")).toHaveLength(1);
+        expect(clockPanel?.textContent).toContain("Referencia solar · Buenos Aires");
+        expect(clockPanel?.textContent).toContain("22:00");
+        expect(clockPanel?.textContent).not.toContain("3 de enero de 2027");
+    });
+
+    it("resuelve el alias IANA de Buenos Aires y no deja la referencia vacía", () => {
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2027, month: 0, day: 3 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => new Date("2027-01-04T01:00:00.000Z")}
+            timeZoneProvider={() => "America/Buenos_Aires"}
+        />));
+        expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
+        expect(host.querySelector(".solar-cycle")).not.toBeNull();
+    });
+
+    it("añade las fechas solo cuando dispositivo y referencia están en días civiles distintos", () => {
+        const sameInstant = new Date("2027-01-04T03:30:00.000Z"); // 20:30 en Juárez y 00:30 del día 4 en Buenos Aires.
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2027, month: 0, day: 3 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => sameInstant}
+            timeZoneProvider={() => "America/Ciudad_Juarez"}
+        />));
+        chooseBuenosAires();
+        const panelText = host.querySelector(".day-start-sky-clock-panel")?.textContent || "";
+        expect(panelText).toContain("20:30 · 3 de enero de 2027");
+        expect(panelText).toContain("Referencia solar · Buenos Aires, Argentina");
+        expect(panelText).toContain("00:30 · 4 de enero de 2027");
+    });
+
+    it("selecciona literalmente las frases antes y después de cada transición", () => {
+        const beforeSunrise = new Date("2027-01-03T11:00:00.000Z");
+        const justAfterSunrise = new Date(sunrise.getTime() + 30 * 60_000);
+        const daytime = new Date(sunrise.getTime() + 4 * 60 * 60_000);
+        const approachingSunset = new Date(sunset.getTime() - 30 * 60_000);
+        const nearSunset = new Date(sunset.getTime() + 30 * 60_000);
+        const afterSunset = new Date("2027-01-04T01:00:00.000Z");
+        const beforeMidnight = new Date("2027-01-04T02:45:00.000Z"); // 23:45 en Buenos Aires; la medianoche aún no llega.
+        const aroundMidnightAfter = new Date("2027-01-04T03:15:00.000Z"); // 00:15 en Buenos Aires.
+        const earlyMorning = new Date("2027-01-04T04:00:00.000Z"); // 01:00 en Buenos Aires.
+
+        expect(chronicleNarrativeForReference(beforeSunrise, buenosAires, events))
+            .toBe("Mientras la Comarca duerme, ya ha comenzado un nuevo día para los hobbits. Gondor aún espera los primeros rayos del Sol.");
+        expect(chronicleNarrativeForReference(justAfterSunrise, buenosAires, events))
+            .toBe("Los primeros rayos del Sol iluminan las montañas y, en Gondor, comienza una nueva jornada.");
+        expect(chronicleNarrativeForReference(daytime, buenosAires, events))
+            .toBe("El Sol ilumina los caminos de la Tierra Media. Hobbits, elfos y hombres llevan la cuenta de sus días de distintas maneras.");
+        expect(chronicleNarrativeForReference(approachingSunset, buenosAires, events))
+            .toBe("El Sol comienza a despedirse tras las montañas. Los elfos de Rivendel se preparan para recibir un nuevo día.");
+        expect(chronicleNarrativeForReference(nearSunset, buenosAires, events))
+            .toBe("El Sol se despide tras las montañas. Los elfos de Rivendel reciben un nuevo día, mientras los hobbits se preparan para descansar.");
+        expect(chronicleNarrativeForReference(afterSunset, buenosAires, events))
+            .toBe("En Rivendel ya ha comenzado un nuevo día, mientras los hobbits descansan y Gondor aguarda el amanecer.");
+        expect(chronicleNarrativeForReference(beforeMidnight, buenosAires, events))
+            .toBe("En Rivendel ya ha comenzado un nuevo día, mientras los hobbits descansan y Gondor aguarda el amanecer.");
+        expect(chronicleNarrativeForReference(aroundMidnightAfter, buenosAires, nextDayEvents))
+            .toBe("La medianoche ha llegado en la Comarca. Los hobbits cuentan un nuevo día, aunque Gondor todavía aguarda los primeros rayos del Sol.");
+        expect(chronicleNarrativeForReference(earlyMorning, buenosAires, nextDayEvents))
+            .toBe("Mientras la Comarca duerme, ya ha comenzado un nuevo día para los hobbits. Gondor aún espera los primeros rayos del Sol.");
+        expect(chronicleNarrativeForReference(new Date(sunset.getTime() - 60 * 60_000), buenosAires, events))
+            .toBe("El Sol comienza a despedirse tras las montañas. Los elfos de Rivendel se preparan para recibir un nuevo día.");
+        expect(chronicleNarrativeForReference(new Date(sunset.getTime() - 1), buenosAires, events))
+            .toBe("El Sol comienza a despedirse tras las montañas. Los elfos de Rivendel se preparan para recibir un nuevo día.");
+        expect(chronicleNarrativeForReference(sunset, buenosAires, events))
+            .toBe("El Sol se despide tras las montañas. Los elfos de Rivendel reciben un nuevo día, mientras los hobbits se preparan para descansar.");
+        expect(chronicleNarrativeForReference(new Date(sunrise.getTime() - 1), buenosAires, events))
+            .toContain("Gondor aún espera los primeros rayos del Sol.");
+        expect(chronicleNarrativeForReference(sunrise, buenosAires, events))
+            .toBe("Los primeros rayos del Sol iluminan las montañas y, en Gondor, comienza una nueva jornada.");
+        expect(chronicleNarrativeForReference(new Date("2027-01-04T02:59:59.999Z"), buenosAires, events))
+            .toBe("En Rivendel ya ha comenzado un nuevo día, mientras los hobbits descansan y Gondor aguarda el amanecer.");
+        expect(chronicleNarrativeForReference(new Date("2027-01-04T03:00:00.000Z"), buenosAires, nextDayEvents))
+            .toBe("La medianoche ha llegado en la Comarca. Los hobbits cuentan un nuevo día, aunque Gondor todavía aguarda los primeros rayos del Sol.");
+    });
+
+    it("alinea el saludo con el estado solar, no con una hora fija del dispositivo", () => {
+        const beforeSunrise = new Date(sunrise.getTime() - 30 * 60_000);
+        const afterSunrise = new Date(sunrise.getTime() + 30 * 60_000);
+        const beforeSunset = new Date(sunset.getTime() - 30 * 60_000);
+        const afterSunset = new Date(sunset.getTime() + 30 * 60_000);
+        const laterNight = new Date(sunset.getTime() + 61 * 60_000);
+        expect(chronicleGreetingForDevice(beforeSunrise, buenosAires.timeZone, events)).toBe("¡Buenos días, viajero!");
+        expect(chronicleGreetingForDevice(afterSunrise, buenosAires.timeZone, events)).toBe("¡Buenos días, viajero!");
+        expect(chronicleGreetingForDevice(beforeSunset, buenosAires.timeZone, events)).toBe("¡Buenas tardes, viajero!");
+        expect(chronicleGreetingForDevice(afterSunset, buenosAires.timeZone, events)).toBe("¡Buenas tardes, viajero!");
+        expect(chronicleGreetingForDevice(laterNight, buenosAires.timeZone, events)).toBe("¡Buenas noches, viajero!");
+        expect(chronicleGreetingForDevice(new Date("2027-01-03T13:00:00.000Z"), buenosAires.timeZone, { sunrise: null, sunset: null, condition: "polar-night" }))
+            .toBe("¡Buenos días, viajero!");
+        const summerLateSunset: SolarEvents = {
+            sunrise: new Date("2027-01-03T10:00:00.000Z"),
+            sunset: new Date("2027-01-04T00:30:00.000Z"),
+            condition: "normal",
+        };
+        // 19:00 in Buenos Aires is still daytime in this summer example.
+        expect(chronicleGreetingForDevice(new Date("2027-01-03T22:00:00.000Z"), buenosAires.timeZone, summerLateSunset))
+            .toBe("¡Buenas tardes, viajero!");
+    });
+
+    it("coloca el Sol en un arco ilustrativo: horizonte, altura diurna y horizonte", () => {
+        const solar: SolarEvents = {
+            sunrise: new Date("2027-01-03T12:00:00.000Z"),
+            sunset: new Date("2027-01-03T23:00:00.000Z"),
+            condition: "normal",
+        };
+        const dawn = sunIllustrationPosition(new Date("2027-01-03T12:00:00.000Z"), solar, "dawn");
+        const midday = sunIllustrationPosition(new Date("2027-01-03T17:30:00.000Z"), solar, "day");
+        const dusk = sunIllustrationPosition(new Date("2027-01-03T23:00:00.000Z"), solar, "dusk");
+        expect(dawn?.x).toBeLessThan(midday?.x || 0);
+        expect(dusk?.x).toBeGreaterThan(midday?.x || 0);
+        expect(midday?.y).toBeLessThan(dawn?.y || 0);
+        expect(sunIllustrationPosition(new Date("2027-01-04T02:00:00.000Z"), solar, "night")).toBeUndefined();
+        expect(sunIllustrationPosition(new Date("2027-01-04T02:00:00.000Z"), solar, "no-sun")).toBeUndefined();
+    });
+
+    it("usa una frase neutral si falta la referencia o no hay transiciones solares calculables", () => {
+        const polarNight: SolarEvents = { sunrise: null, sunset: null, condition: "polar-night" };
+        const narrative = chronicleNarrativeForReference(new Date("2027-01-03T12:00:00.000Z"), buenosAires, polarNight);
+        expect(narrative).toBe("Hoy el cielo guarda silencio; esta jornada no ofrece un cambio solar que podamos contar.");
+        expect(chronicleNarrativeForReference(new Date(), null, undefined)).toBe(narrative);
+    });
+
+    it("simula escenarios con hora y referencia temporales sin guardar preferencias", () => {
+        const previousUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        window.history.replaceState({}, "", "/?review=1");
+        try {
+            const now = new Date("2027-01-04T01:00:00.000Z");
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 0, day: 3 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => now}
+                timeZoneProvider={() => "America/Ciudad_Juarez"}
+            />));
+            const selector = host.querySelector<HTMLSelectElement>(".day-start-review-scenario select");
+            if (!selector) throw new Error("No se encontró el selector de escenarios locales");
+            act(() => {
+                Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(selector, "day");
+                selector.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            expect(host.querySelector(".day-start-sky")?.getAttribute("data-sky-state")).toBe("day");
+            expect(host.querySelector(".day-start-chronicle-narrative")?.textContent).toContain("El Sol ilumina los caminos");
+            expect(localStorage.getItem("aglarond.day-start.city.v1")).toBeNull();
+        } finally {
+            window.history.replaceState({}, "", previousUrl || "/");
+        }
+    });
+});
+
 describe("experiencia opcional de comienzo del día", () => {
     it("a las 22:00 de Buenos Aires ya cuenta el día siguiente en Rivendel y no en la Comarca", () => {
         const now = new Date("2026-03-19T01:00:00.000Z"); // 22:00 del 18 de marzo en Buenos Aires.
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" nowProvider={() => now} />));
-        clickButton("Explorar el comienzo del día");
         chooseBuenosAires();
 
-        const shire = host.querySelector('[data-system="shire"] .day-start-narrative-date')?.textContent || "";
-        const rivendell = host.querySelector('[data-system="rivendell"] .day-start-narrative-date')?.textContent || "";
-        const gondor = host.querySelector('[data-system="stewards"] .day-start-narrative-date')?.textContent || "";
-        expect(host.querySelectorAll(".day-start-card")).toHaveLength(5);
-        expect(host.textContent).toContain("Hora en esa zona: 18 de marzo de 2026 · 22:00");
+        const shire = detailForSystem("La Comarca");
+        const rivendell = detailForSystem("Rivendel");
+        const gondor = detailForSystem("Los Senescales");
+        expect(host.querySelectorAll(".day-start-five-detail")).toHaveLength(5);
+        expect(referenceClockText()).toBe("22:00");
+        expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
         expect(host.textContent).toContain("Referencia del Apéndice D");
         expect(host.textContent).toContain("Aún no llega la próxima medianoche");
-        expect(shire).toContain("fecha civil aplicada a este día narrativo: 18 de marzo de 2026");
-        expect(gondor).toContain("fecha civil aplicada a este día narrativo: 18 de marzo de 2026");
-        expect(rivendell).toContain("fecha civil aplicada a este día narrativo: 19 de marzo de 2026");
-        expect(host.querySelector('[data-system="rivendell"] .day-start-status')?.textContent).toContain("La puesta del Sol ya abrió el día narrativo siguiente");
-        expect(host.querySelector('[data-system="shire"] .day-start-status')?.textContent).toContain("medianoche");
+        expect(shire).toContain("año 2026");
+        expect(gondor).toContain("año 2026");
+        expect(rivendell).toContain("año 2025");
+        expect(rivendell).toContain("La puesta del Sol ya abrió el día narrativo siguiente");
+        expect(shire).toContain("medianoche");
     });
 
     it("aplica los límites exactos de salida y puesta del Sol sin mover la fecha de la Comarca", () => {
@@ -93,30 +328,23 @@ describe("experiencia opcional de comienzo del día", () => {
         const beforeSunset = new Date(sunset.getTime() - 10_000);
         jest.useFakeTimers({ now: beforeSunset });
         act(() => root.render(<DayStartExperience today={date} manual={false} options={defaults()} names="appendixD" />));
-        clickButton("Explorar el comienzo del día");
         chooseBuenosAires();
 
-        expect(host.querySelector('[data-system="rivendell"] .day-start-narrative-date')?.textContent)
-            .toContain("fecha civil aplicada a este día narrativo: 18 de marzo de 2026");
+        const rivendellBefore = detailForSystem("Rivendel");
         act(() => { jest.advanceTimersByTime(10_100); });
-        expect(host.querySelector('[data-system="rivendell"] .day-start-narrative-date')?.textContent)
-            .toContain("fecha civil aplicada a este día narrativo: 19 de marzo de 2026");
-        expect(host.querySelector('[data-system="shire"] .day-start-narrative-date')?.textContent)
-            .toContain("fecha civil aplicada a este día narrativo: 18 de marzo de 2026");
+        expect(detailForSystem("Rivendel")).not.toBe(rivendellBefore);
+        expect(detailForSystem("La Comarca")).toContain("año 2026");
     });
 
     it("actualiza automáticamente la Comarca al cruzar la medianoche local del lugar elegido", () => {
         const justBeforeMidnight = new Date("2026-03-19T02:59:50.000Z"); // 23:59:50 en Buenos Aires.
         jest.useFakeTimers({ now: justBeforeMidnight });
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
-        clickButton("Explorar el comienzo del día");
         chooseBuenosAires();
 
-        expect(host.querySelector('[data-system="shire"] .day-start-narrative-date')?.textContent)
-            .toContain("fecha civil aplicada a este día narrativo: 18 de marzo de 2026");
+        const shireBefore = detailForSystem("La Comarca");
         act(() => { jest.advanceTimersByTime(11_000); });
-        expect(host.querySelector('[data-system="shire"] .day-start-narrative-date')?.textContent)
-            .toContain("fecha civil aplicada a este día narrativo: 19 de marzo de 2026");
+        expect(detailForSystem("La Comarca")).not.toBe(shireBefore);
     });
 
     it("conserva fiestas y el cambio de año al pasar las fechas narrativas al motor", () => {
@@ -154,12 +382,12 @@ describe("experiencia opcional de comienzo del día", () => {
     it("pausa la simulación de tiempo real ante una consulta manual y ofrece volver a Hoy", () => {
         const returnToToday = jest.fn();
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual options={defaults()} names="appendixD" onReturnToToday={returnToToday} />));
-        clickButton("Explorar el comienzo del día");
         chooseBuenosAires();
 
         expect(host.textContent).toContain("Consulta manual activa");
-        expect(host.textContent).toContain("está pausada mientras la consulta sea manual");
-        expect(host.querySelector(".day-start-cards")).toBeNull();
+        expect(host.textContent).toContain("La fecha elegida en Calendarios permanece intacta");
+        expect(host.querySelectorAll(".day-start-five-detail")).toHaveLength(0);
+        expect(host.querySelectorAll(".day-start-unavailable")).toHaveLength(3);
         clickButton("Volver a Hoy");
         expect(returnToToday).toHaveBeenCalledTimes(1);
     });
@@ -176,7 +404,6 @@ describe("experiencia opcional de comienzo del día", () => {
         });
         try {
             act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
-            clickButton("Explorar el comienzo del día");
             const currentReference = host.querySelector(".day-start-place-line")?.textContent;
             clickButton("Detectar mi ciudad");
             expect(host.textContent).toContain("No se concedió permiso de ubicación");
@@ -189,7 +416,6 @@ describe("experiencia opcional de comienzo del día", () => {
 
     it("rechaza coordenadas inválidas sin ocultar las alternativas", () => {
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
-        clickButton("Explorar el comienzo del día");
         clickButton("Elegir otra ciudad");
         clickButton("Introducir coordenadas solo esta sesión");
         const inputs = Array.from(host.querySelectorAll<HTMLInputElement>(".day-start-coordinates input"));
@@ -209,13 +435,14 @@ describe("experiencia opcional de comienzo del día", () => {
         let now = new Date("2026-03-19T01:00:00.000Z"); // 22:00 del 18 de marzo en Buenos Aires.
         const props = { today: { year: 2026, month: 2, day: 18 }, options: defaults(), names: "appendixD" as const, nowProvider: () => now };
         act(() => root.render(<DayStartExperience {...props} manual />));
-        clickButton("Explorar el comienzo del día");
         chooseBuenosAires();
-        expect(host.textContent).toContain("Hora en esa zona: 18 de marzo de 2026 · 22:00");
+        expect(referenceClockText()).toBe("22:00");
+        expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
 
         now = new Date("2026-03-20T01:00:00.000Z"); // 22:00 del 19 de marzo.
         act(() => root.render(<DayStartExperience {...props} manual={false} />));
-        expect(host.textContent).toContain("Hora en esa zona: 19 de marzo de 2026 · 22:00");
+        expect(referenceClockText()).toBe("22:00");
+        expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
         expect(host.textContent).not.toContain("Consulta manual activa");
     });
 

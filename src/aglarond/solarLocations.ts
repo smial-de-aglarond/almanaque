@@ -27,7 +27,7 @@ export const solarReferenceCities: readonly SolarReferenceCity[] = [
     { id: "lima", label: "Lima, Perú", latitude: -12.0464, longitude: -77.0428, timeZone: "America/Lima", aliases: ["Lima", "Lima Peru"] },
     { id: "la-paz", label: "La Paz, Bolivia", latitude: -16.4897, longitude: -68.1193, timeZone: "America/La_Paz", aliases: ["La Paz Bolivia"] },
     { id: "santiago", label: "Santiago, Chile", latitude: -33.4489, longitude: -70.6693, timeZone: "America/Santiago", aliases: ["Santiago de Chile", "SCL"] },
-    { id: "buenos-aires", label: "Buenos Aires, Argentina", latitude: -34.6037, longitude: -58.3816, timeZone: "America/Argentina/Buenos_Aires", aliases: ["Buenos Aires", "BA", "CABA"] },
+    { id: "buenos-aires", label: "Buenos Aires, Argentina", latitude: -34.6037, longitude: -58.3816, timeZone: "America/Argentina/Buenos_Aires", timeZoneAliases: ["America/Buenos_Aires"], aliases: ["Buenos Aires", "BA", "CABA"] },
     { id: "montevideo", label: "Montevideo, Uruguay", latitude: -34.9011, longitude: -56.1645, timeZone: "America/Montevideo", aliases: ["Montevideo", "MVD"] },
     { id: "sao-paulo", label: "São Paulo, Brasil", latitude: -23.5505, longitude: -46.6333, timeZone: "America/Sao_Paulo", aliases: ["Sao Paulo", "São Paulo", "SP"] },
     { id: "caracas", label: "Caracas, Venezuela", latitude: 10.4806, longitude: -66.9036, timeZone: "America/Caracas", aliases: ["Caracas"] },

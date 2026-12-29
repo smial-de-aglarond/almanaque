@@ -63,7 +63,6 @@ function mount(timeZoneProvider: () => string) {
         nowProvider={() => new Date("2026-12-28T12:00:00.000Z")}
         timeZoneProvider={timeZoneProvider}
     />));
-    clickButton("Explorar el comienzo del día");
 }
 
 function successfulPosition(latitude: number, longitude: number, accuracy: number): GeolocationPosition {
@@ -76,6 +75,7 @@ describe("catálogo y preferencias de referencia solar", () => {
         expect(cityForTimeZone("US/Mountain")?.id).toBe("denver");
         expect(cityForTimeZone("America/Juarez")?.id).toBe("ciudad-juarez");
         expect(cityForTimeZone("America/Mexico_City")?.id).toBe("ciudad-de-mexico");
+        expect(cityForTimeZone("America/Buenos_Aires")?.id).toBe("buenos-aires");
         expect(cityForTimeZone("Pacific/Chatham")).toBeUndefined();
         expect(cityForTimeZone("Etc/UTC")).toBeUndefined();
     });
@@ -125,8 +125,8 @@ describe("catálogo y preferencias de referencia solar", () => {
         });
         mount(() => "America/Denver");
         expect(host.textContent).toContain("Referencia solar: Denver, Colorado (aproximada).");
-        expect(host.textContent).toContain("Detectamos tu zona horaria (America/Denver)");
-        expect(host.textContent).toContain("esto no indica tu ubicación real");
+        expect(host.textContent).toContain("Detectamos la zona horaria (America/Denver)");
+        expect(host.textContent).toContain("no identifica tu ubicación real");
         expect(geolocationRequest).not.toHaveBeenCalled();
     });
 
@@ -146,14 +146,14 @@ describe("catálogo y preferencias de referencia solar", () => {
         timeZone = "America/Mexico_City";
         act(() => window.dispatchEvent(new Event("focus")));
         expect(host.textContent).toContain("Referencia solar: Ciudad de México (aproximada)");
-        expect(host.textContent).toContain("Detectamos tu zona horaria (America/Mexico_City)");
+        expect(host.textContent).toContain("Detectamos la zona horaria (America/Mexico_City)");
     });
 
     it("carga la ciudad confirmada en la siguiente activación y permite recuperar la sugerencia automática", () => {
         saveSolarCity("buenos-aires");
         mount(() => "America/Denver");
         expect(host.textContent).toContain("Referencia solar: Buenos Aires, Argentina");
-        expect(host.textContent).toContain("Esta ciudad confirmada está guardada");
+        expect(host.textContent).toContain("Esta ciudad está guardada en este dispositivo");
         clickButton("Recuperar referencia automática");
         expect(host.textContent).toContain("Referencia solar: Denver, Colorado (aproximada)");
         expect(localStorage.getItem(DAY_START_CITY_STORAGE_KEY)).toBeNull();
@@ -245,7 +245,7 @@ describe("catálogo y preferencias de referencia solar", () => {
         expect(host.querySelector(".day-start-place-line")?.textContent).toContain("Denver, Colorado");
 
         clickButton("Detectar mi ciudad");
-        clickButton("Desactivar experiencia");
+        clickButton("Ocultar ventana al cielo");
         act(() => success?.(successfulPosition(-34.6037, -58.3816, 900)));
         expect(host.querySelector(".day-start-content")).toBeNull();
         expect(localStorage.getItem(DAY_START_CITY_STORAGE_KEY)).toBeNull();
@@ -265,7 +265,7 @@ describe("catálogo y preferencias de referencia solar", () => {
             inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
         });
         clickButton("Usar temporalmente");
-        expect(host.querySelector(".day-start-place-line")?.textContent).toContain("referencia temporal");
+        expect(host.querySelector(".day-start-place-line")?.textContent).toContain("(temporal)");
         expect(host.textContent).toContain("no se guarda ni se comparte");
         expect(Array.from(host.querySelectorAll("button")).some((button) => button.textContent?.includes("Recuperar referencia automática"))).toBe(true);
         expect(localStorage.getItem(DAY_START_CITY_STORAGE_KEY)).toBe("buenos-aires");

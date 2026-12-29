@@ -20,11 +20,30 @@ import {
     solarReferenceCities,
     SolarReferenceCity,
 } from "./solarLocations";
+import { SolarCycleTimeline } from "./SolarCycleTimeline";
+import chroniclerIcon from "./assets/icono-cronista-lineal.svg";
 import "./DayStartExperience.css";
 
 type ReferencePlace = SolarReferenceCity;
 type ReferenceMode = "automatic" | "saved" | "temporary";
 type CityCandidateSource = "detected" | "manual";
+type SkyScene = "dawn" | "day" | "dusk" | "night" | "no-sun";
+type ReviewScenario = "actual" | "dawn" | "day" | "dusk" | "night" | "juarez-buenos-aires" | "before-midnight" | "after-midnight" | "polar";
+
+function initialSolarReference(timeZoneProvider?: () => string): { timeZone: string; place: ReferencePlace | null; mode: ReferenceMode } {
+    let timeZone = "";
+    try {
+        timeZone = timeZoneProvider ? timeZoneProvider() : Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {
+        timeZone = "";
+    }
+    const saved = loadSavedSolarCity();
+    return {
+        timeZone,
+        place: saved || cityForTimeZone(timeZone) || null,
+        mode: saved ? "saved" : "automatic",
+    };
+}
 
 export interface DayStartExperienceProps {
     today: CivilDateParts;
@@ -79,6 +98,40 @@ function compareParts(left: SolarDateParts, right: SolarDateParts): number {
     return Math.sign(leftDate - rightDate);
 }
 
+function sameCivilParts(left: SolarDateParts, right: SolarDateParts): boolean {
+    return left.year === right.year && left.month === right.month && left.day === right.day;
+}
+
+interface SunIllustrationPosition { x: number; y: number; opacity: number; }
+
+export function sunIllustrationPosition(now: Date, events: SolarEvents | undefined, scene: SkyScene): SunIllustrationPosition | undefined {
+    if (scene === "night" || scene === "no-sun" || !events?.sunrise || !events.sunset) return undefined;
+    const sunrise = events.sunrise.getTime();
+    const sunset = events.sunset.getTime();
+    if (sunset <= sunrise) return undefined;
+    const instant = now.getTime();
+    const hour = 60 * 60 * 1000;
+    let progress: number;
+    let opacity = 1;
+    if (scene === "dawn") {
+        progress = .015;
+        opacity = instant < sunrise ? Math.max(.28, 1 - (sunrise - instant) / hour * .45) : .92;
+    } else if (scene === "dusk") {
+        progress = .985;
+        opacity = instant > sunset ? Math.max(.2, 1 - (instant - sunset) / hour * .72) : .92;
+    } else if (instant < sunrise || instant > sunset) {
+        // The review-only daytime palette uses a centered illustrative Sun.
+        // In the automatic scene, this branch is only used by a mismatched
+        // visual override; no astronomical position is being claimed.
+        progress = .5;
+    } else {
+        progress = Math.max(0, Math.min(1, (instant - sunrise) / (sunset - sunrise)));
+    }
+    const x = 62 + 1076 * progress;
+    const y = 246 - Math.sin(Math.PI * progress) * 154;
+    return { x, y, opacity };
+}
+
 function nextMidnightAt(now: Date, timeZone: string): Date {
     const current = civilDateAt(now, timeZone);
     const target = addSolarCivilDays(current, 1);
@@ -91,6 +144,30 @@ function nextMidnightAt(now: Date, timeZone: string): Date {
         else low = middle;
     }
     return new Date(high);
+}
+
+function instantForLocalCivilTime(parts: SolarDateParts, hour: number, minute: number, timeZone: string): Date {
+    const target = new Date(0);
+    target.setUTCHours(hour, minute, 0, 0);
+    target.setUTCFullYear(parts.year, parts.month, parts.day);
+    let instant = target.getTime();
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        const formatted = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+        }).formatToParts(new Date(instant));
+        const value = (key: Intl.DateTimeFormatPartTypes) => Number(formatted.find((part) => part.type === key)?.value);
+        const wall = new Date(0);
+        wall.setUTCHours(value("hour"), value("minute"), 0, 0);
+        wall.setUTCFullYear(value("year"), value("month") - 1, value("day"));
+        instant += target.getTime() - wall.getTime();
+    }
+    return new Date(instant);
 }
 
 function placeEvents(parts: SolarDateParts, place: ReferencePlace): SolarEvents {
@@ -174,6 +251,72 @@ function makeCardData(
     };
 }
 
+export function chronicleGreetingForDevice(now: Date, referenceTimeZone: string, events?: SolarEvents): string {
+    const minute = localDayMinute(now, referenceTimeZone);
+    if (minute === undefined) return "¡Hola, viajero!";
+    const hour = 60 * 60 * 1000;
+    if (events?.condition === "normal" && events.sunrise && events.sunset) {
+        const instant = now.getTime();
+        const sunrise = events.sunrise.getTime();
+        const sunset = events.sunset.getTime();
+        if (instant < sunrise) return sunrise - instant < hour ? "¡Buenos días, viajero!" : "¡Buenas noches, viajero!";
+        if (instant < sunset) {
+            if (instant - sunrise < hour) return "¡Buenos días, viajero!";
+            if (sunset - instant < hour) return "¡Buenas tardes, viajero!";
+            return minute < 12 * 60 ? "¡Buenos días, viajero!" : "¡Buenas tardes, viajero!";
+        }
+        if (instant - sunset < hour) return "¡Buenas tardes, viajero!";
+        return "¡Buenas noches, viajero!";
+    }
+    // Without usable solar events, use the reference clock without suggesting an astronomical transition.
+    if (minute >= 5 * 60 && minute < 12 * 60) return "¡Buenos días, viajero!";
+    if (minute >= 12 * 60 && minute < 19 * 60) return "¡Buenas tardes, viajero!";
+    return "¡Buenas noches, viajero!";
+}
+
+export function chronicleNarrativeForReference(
+    now: Date,
+    place: SolarReferenceCity | null,
+    events: SolarEvents | undefined
+): string {
+    const neutral = "Hoy el cielo guarda silencio; esta jornada no ofrece un cambio solar que podamos contar.";
+    if (!place || !events || events.condition !== "normal" || !events.sunrise || !events.sunset) return neutral;
+
+    const instant = now.getTime();
+    const sunrise = events.sunrise.getTime();
+    const sunset = events.sunset.getTime();
+    const minute = localDayMinute(now, place.timeZone);
+    if (minute === undefined) return neutral;
+
+    // The prose changes at boundaries, not on the clock's per-second refresh.
+    const justAfterMidnight = minute <= 30;
+    const afterSunriseTransition = instant >= sunrise && instant - sunrise <= 60 * 60 * 1000;
+    const beforeSunsetTransition = instant < sunset && sunset - instant <= 60 * 60 * 1000;
+    const afterSunsetTransition = instant >= sunset && instant - sunset <= 60 * 60 * 1000;
+
+    if (instant < sunrise) {
+        return justAfterMidnight
+            ? "La medianoche ha llegado en la Comarca. Los hobbits cuentan un nuevo día, aunque Gondor todavía aguarda los primeros rayos del Sol."
+            : "Mientras la Comarca duerme, ya ha comenzado un nuevo día para los hobbits. Gondor aún espera los primeros rayos del Sol.";
+    }
+    if (afterSunriseTransition) {
+        return "Los primeros rayos del Sol iluminan las montañas y, en Gondor, comienza una nueva jornada.";
+    }
+    if (beforeSunsetTransition) {
+        return "El Sol comienza a despedirse tras las montañas. Los elfos de Rivendel se preparan para recibir un nuevo día.";
+    }
+    if (afterSunsetTransition) {
+        return "El Sol se despide tras las montañas. Los elfos de Rivendel reciben un nuevo día, mientras los hobbits se preparan para descansar.";
+    }
+    if (instant < sunset) {
+        return "El Sol ilumina los caminos de la Tierra Media. Hobbits, elfos y hombres llevan la cuenta de sus días de distintas maneras.";
+    }
+    if (justAfterMidnight) {
+        return "La medianoche ha llegado en la Comarca. Los hobbits cuentan un nuevo día, aunque Gondor todavía aguarda los primeros rayos del Sol.";
+    }
+    return "En Rivendel ya ha comenzado un nuevo día, mientras los hobbits descansan y Gondor aguarda el amanecer.";
+}
+
 function activeModelDescription(options: Options): string {
     const shire = options.shireSync >= 0 ? shireSchemes[options.shireSync] : "Origen personalizado";
     const rivendell = options.rivendellSync >= 0 ? rivendellSchemes[options.rivendellSync] : "Origen personalizado";
@@ -181,12 +324,23 @@ function activeModelDescription(options: Options): string {
 }
 
 const deviceNow = () => new Date();
+const reviewPolarPlace: ReferencePlace = {
+    id: "review-longyearbyen",
+    label: "Longyearbyen, Svalbard (muestra local)",
+    latitude: 78.2232,
+    longitude: 15.6469,
+    timeZone: "Europe/Oslo",
+    aliases: [],
+};
 
 export function DayStartExperience({ today, manual, options, names, onReturnToToday, nowProvider = deviceNow, timeZoneProvider }: DayStartExperienceProps) {
-    const [active, setActive] = useState(false);
+    const [initialReference] = useState(() => initialSolarReference(timeZoneProvider));
+    const reviewMode = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("review") === "1";
+    const [active, setActive] = useState(true);
+    const [reviewScenario, setReviewScenario] = useState<ReviewScenario>("actual");
     const [now, setNow] = useState(() => new Date(nowProvider().getTime()));
-    const [place, setPlace] = useState<ReferencePlace | null>(null);
-    const [referenceMode, setReferenceMode] = useState<ReferenceMode>("automatic");
+    const [place, setPlace] = useState<ReferencePlace | null>(initialReference.place);
+    const [referenceMode, setReferenceMode] = useState<ReferenceMode>(initialReference.mode);
     const [cityPickerOpen, setCityPickerOpen] = useState(false);
     const [cityPickerId, setCityPickerId] = useState("");
     const [citySearch, setCitySearch] = useState("");
@@ -204,7 +358,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
         try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }
         catch { return ""; }
     });
-    const [deviceTimeZone, setDeviceTimeZone] = useState(detectDeviceTimeZone);
+    const [deviceTimeZone, setDeviceTimeZone] = useState(initialReference.timeZone);
 
     useEffect(() => () => {
         requestEpoch.current += 1;
@@ -221,7 +375,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     }, [place, referenceDate && partsKey(referenceDate)]);
 
     useEffect(() => {
-        if (!active || manual) return;
+        if (!active || manual || (reviewMode && reviewScenario !== "actual")) return;
         let timeout: number | undefined;
         const update = () => {
             const nextZone = detectDeviceTimeZone();
@@ -272,7 +426,60 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
             window.removeEventListener("pageshow", recheck);
             document.removeEventListener("visibilitychange", visibility);
         };
-    }, [active, manual, place, place?.timeZone, referenceDate && partsKey(referenceDate), nowProvider, timeZoneProvider, referenceMode, deviceTimeZone]);
+    }, [active, manual, place, place?.timeZone, referenceDate && partsKey(referenceDate), nowProvider, timeZoneProvider, referenceMode, deviceTimeZone, reviewMode, reviewScenario]);
+
+    const chooseReviewScenario = (scenario: ReviewScenario) => {
+        setReviewScenario(scenario);
+        if (scenario === "actual") {
+            const timeZone = detectDeviceTimeZone();
+            const saved = loadSavedSolarCity();
+            setDeviceTimeZone(timeZone);
+            setPlace(saved || cityForTimeZone(timeZone) || null);
+            setReferenceMode(saved ? "saved" : "automatic");
+            setNow(new Date(nowProvider().getTime()));
+            return;
+        }
+        const install = (reference: ReferencePlace, instant: Date, deviceZone: string) => {
+            setDeviceTimeZone(deviceZone);
+            setPlace(reference);
+            setReferenceMode("temporary");
+            setNow(instant);
+            setCityPickerOpen(false);
+            setCandidateCity(null);
+            setCandidateSource(null);
+        };
+        const denver = cityById("denver")!;
+        const buenosAires = cityById("buenos-aires")!;
+        const juarezZone = "America/Ciudad_Juarez";
+        if (scenario === "juarez-buenos-aires") {
+            install(buenosAires, new Date("2027-01-04T01:00:00.000Z"), juarezZone);
+            return;
+        }
+        if (scenario === "before-midnight") {
+            install(buenosAires, instantForLocalCivilTime({ year: 2027, month: 0, day: 3 }, 23, 45, buenosAires.timeZone), juarezZone);
+            return;
+        }
+        if (scenario === "after-midnight") {
+            install(buenosAires, instantForLocalCivilTime({ year: 2027, month: 0, day: 4 }, 0, 15, buenosAires.timeZone), juarezZone);
+            return;
+        }
+        if (scenario === "polar") {
+            install(reviewPolarPlace, instantForLocalCivilTime({ year: 2026, month: 11, day: 28 }, 12, 0, reviewPolarPlace.timeZone), reviewPolarPlace.timeZone);
+            return;
+        }
+        const reviewDate = { year: 2027, month: 5, day: 21 };
+        const solar = placeEvents(reviewDate, denver);
+        if (!solar.sunrise || !solar.sunset) return;
+        const daylight = solar.sunset.getTime() - solar.sunrise.getTime();
+        const instant = scenario === "dawn"
+            ? new Date(solar.sunrise.getTime() + 20 * 60_000)
+            : scenario === "day"
+                ? new Date(solar.sunrise.getTime() + daylight / 2)
+                : scenario === "dusk"
+                    ? new Date(solar.sunset.getTime() - 20 * 60_000)
+                    : new Date(solar.sunset.getTime() + 2 * 60 * 60_000);
+        install(denver, instant, denver.timeZone);
+    };
 
     const invalidateGeolocation = () => {
         requestEpoch.current += 1;
@@ -466,95 +673,194 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
         })
         : [];
 
-    const sunriseMinute = place && events ? localDayMinute(events.current.sunrise, place.timeZone) : undefined;
-    const sunsetMinute = place && events ? localDayMinute(events.current.sunset, place.timeZone) : undefined;
-    const midnightPosition = 0.5;
-    const markerStyle = (minute: number | undefined, fallback: number): React.CSSProperties => ({ left: `${Math.max(1, Math.min(99, ((minute ?? fallback) / 1440) * 100))}%` });
-
-    return <section className="day-start-experience" aria-labelledby="day-start-title">
-        <div className="day-start-heading">
-            <div>
-                <span className="eyebrow">EL CICLO DEL DÍA</span>
-                <h2 id="day-start-title">¿Cuándo comienza un nuevo día?</h2>
-                <p>Paul Sarando infiere del relato la medianoche hobbit; el Apéndice D describe la regla númenóreana de salida del Sol, heredada por Gondor, y la puesta del Sol para los Eldar. Esta experiencia opcional muestra cómo se desplazan sus fechas narrativas.</p>
-            </div>
+    const automaticScene: SkyScene = !place || !events?.current
+        ? "no-sun"
+        : events.current.condition !== "normal" || !events.current.sunrise || !events.current.sunset
+            ? "no-sun"
+            : now.getTime() < events.current.sunrise.getTime()
+                ? events.current.sunrise.getTime() - now.getTime() < 60 * 60 * 1000 ? "dawn" : "night"
+                : now.getTime() < events.current.sunset.getTime()
+                    ? now.getTime() - events.current.sunrise.getTime() < 60 * 60 * 1000 ? "dawn"
+                        : events.current.sunset.getTime() - now.getTime() < 60 * 60 * 1000 ? "dusk" : "day"
+                    : now.getTime() - events.current.sunset.getTime() < 60 * 60 * 1000 ? "dusk" : "night";
+    const skyScene = automaticScene;
+    const sceneName = skyScene === "dawn" ? "Amanecer" : skyScene === "day" ? "Día" : skyScene === "dusk" ? "Ocaso" : skyScene === "no-sun" ? "Sin salida ni puesta calculable" : "Noche";
+    const boundaryCards = [
+        { id: "shire" as const, label: "La Comarca", boundary: "Medianoche", note: "Inferencia interpretativa", entry: cards.find((item) => item.system.id === "shire") },
+        { id: "stewards" as const, label: "Gondor", boundary: "Amanecer", note: "Salida del Sol", entry: cards.find((item) => item.system.id === "stewards") },
+        { id: "rivendell" as const, label: "Rivendel", boundary: "Ocaso", note: "Puesta del Sol", entry: cards.find((item) => item.system.id === "rivendell") },
+    ];
+    const deviceZone = deviceTimeZone || "UTC";
+    const deviceCivilDate = civilDateAt(now, deviceZone);
+    const referenceCivilDate = place ? civilDateAt(now, place.timeZone) : undefined;
+    const clockDatesDiffer = !!referenceCivilDate && !sameCivilParts(deviceCivilDate, referenceCivilDate);
+    const deviceClock = formatClockAt(now, deviceZone);
+    const referenceClock = place ? formatClockAt(now, place.timeZone) : "";
+    const clocksMatch = !!place && deviceClock === referenceClock && !clockDatesDiffer;
+    const referenceQualifier = referenceMode === "automatic" ? "referencia aproximada" : referenceMode === "saved" ? "referencia confirmada" : "referencia temporal";
+    const deviceDateSuffix = clockDatesDiffer ? ` · ${formatDateAt(now, deviceZone)}` : "";
+    const referenceDateSuffix = clockDatesDiffer && place ? ` · ${formatDateAt(now, place.timeZone)}` : "";
+    const chronicleGreeting = place
+        ? chronicleGreetingForDevice(now, place.timeZone, events?.current)
+        : "¡Hola, viajero!";
+    const chronicleNarrative = chronicleNarrativeForReference(now, place, events?.current);
+    const shortBoundaryLabel = (label: string) => place ? label.replace(` (${place.timeZone})`, "") : label;
+    return <section className="day-start-experience" aria-label="El ciclo del día">
+        <div className="day-start-controls">
             <button type="button" className="day-start-toggle" aria-expanded={active} aria-controls="day-start-content" onClick={activate}>
-                {active ? "Desactivar experiencia" : "Explorar el comienzo del día"}
+                {active ? "Ocultar ventana al cielo" : "Explorar el comienzo del día"}
             </button>
+            <a className="day-start-guide-link" href="#guia/7">Leer la explicación ampliada en la Guía ↗</a>
         </div>
-        <a className="day-start-guide-link" href="#guia/7">Leer la explicación ampliada en la Guía ↗</a>
-        {active && <div id="day-start-content" className="day-start-content">
-            <p className="day-start-method-note">Es una simulación didáctica con el cielo terrestre de la referencia elegida, no una ubicación geográfica real de la Tierra Media. Usa estimaciones de salida y puesta del Sol; el horizonte local puede cambiar los horarios. La fecha civil principal del Almanaque sigue siendo la del dispositivo.</p>
-            <div className="day-start-reference">
-                {place ? <p className="day-start-reference-summary">
-                    <strong>Referencia solar: {place.label}{referenceMode === "temporary" ? " (temporal)" : " (aproximada)"}.</strong>{" "}
-                    {referenceMode === "automatic"
-                        ? `Detectamos tu zona horaria (${deviceTimeZone}), pero esto no indica tu ubicación real. Si deseas ajustar los horarios solares a tu ciudad, puedes permitir que el Almanaque la detecte.`
-                        : referenceMode === "saved"
-                        ? "Esta ciudad confirmada está guardada solo en este dispositivo; no guardamos la ubicación precisa."
-                        : "Esta referencia solo se usa en esta sesión y no se guarda ni se comparte."}
-                </p> : <p className="day-start-reference-summary"><strong>No hay una referencia automática fiable para la zona horaria detectada.</strong> Elige una ciudad del catálogo; no suponemos que estés en Ciudad de México.</p>}
-                <div className="day-start-location-actions">
-                    <button type="button" className="day-start-location-button" onClick={useGeolocation}>Detectar mi ciudad</button>
-                    <button type="button" className="day-start-location-button" onClick={openCityPicker}>Elegir otra ciudad</button>
-                    {(referenceMode !== "automatic" || automaticResetFailed) && <button type="button" className="day-start-clear-button" onClick={restoreAutomaticReference}>Recuperar referencia automática</button>}
-                    {referenceMode === "automatic" && place && <span className="day-start-zone">Zona horaria usada solo para sugerir: <strong>{deviceTimeZone}</strong>.</span>}
-                </div>
-            </div>
-            {cityPickerOpen && <div className="day-start-city-picker">
-                <label htmlFor="day-start-city-search">Buscar ciudad</label>
-                <input id="day-start-city-search" type="search" value={citySearch} onChange={(event) => { setCitySearch(event.currentTarget.value); setCityPickerId(""); setCandidateCity(null); setCandidateSource(null); }} placeholder="Ciudad o nombre alternativo" />
-                <label htmlFor="day-start-city-select">Ciudad de referencia</label>
-                <select id="day-start-city-select" value={cityPickerId} onChange={(event) => chooseManualCity(event.currentTarget.value)}>
-                    <option value="">Selecciona una ciudad</option>
-                    {searchSolarCities(citySearch).map((item) => <option key={item.id} value={item.id}>{item.label}{item.timeZone === deviceTimeZone ? " · coincide con tu zona horaria" : ""}</option>)}
+        {reviewMode && active && <div className="day-start-review-tools">
+            <strong>Vista local de revisión</strong>
+            <label className="day-start-review-scenario">
+                <span>Escenario local</span>
+                <select value={reviewScenario} onChange={(event) => chooseReviewScenario(event.target.value as ReviewScenario)}>
+                    <option value="actual">Hora y referencia actuales</option>
+                    <option value="dawn">Amanecer · Denver</option>
+                    <option value="day">Día · Denver</option>
+                    <option value="dusk">Ocaso · Denver</option>
+                    <option value="night">Noche · Denver</option>
+                    <option value="juarez-buenos-aires">Ciudad Juárez 18:00 · Buenos Aires 22:00</option>
+                    <option value="before-midnight">Antes de medianoche · Buenos Aires</option>
+                    <option value="after-midnight">Después de medianoche · Buenos Aires</option>
+                    <option value="polar">Noche polar · Longyearbyen</option>
                 </select>
-                <button type="button" className="day-start-location-button" disabled={!candidateCity || candidateSource !== "manual"} onClick={confirmCandidate}>Confirmar ciudad</button>
-                <button type="button" className="day-start-clear-button" onClick={() => { invalidateGeolocation(); setCoordinatesOpen((open) => !open); setCandidateCity(null); setCandidateSource(null); setCityPickerId(""); setCoordinateError(""); }}>Introducir coordenadas solo esta sesión</button>
-                {coordinatesOpen && <form className="day-start-coordinates" onSubmit={applyTemporaryCoordinates} noValidate>
-                    <p>Las coordenadas se conservarán únicamente en la memoria de esta página; no se guardarán ni se compartirán. Se mostrarán las horas en la zona del dispositivo ({deviceTimeZone || "UTC"}).</p>
-                    <label>Latitud<input type="number" step="any" min="-90" max="90" value={latitudeText} onChange={(event) => setLatitudeText(event.currentTarget.value)} /></label>
-                    <label>Longitud<input type="number" step="any" min="-180" max="180" value={longitudeText} onChange={(event) => setLongitudeText(event.currentTarget.value)} /></label>
-                    <button type="submit" className="day-start-location-button">Usar temporalmente</button>
-                    {coordinateError && <p className="day-start-error" role="alert">{coordinateError}</p>}
-                </form>}
-                <button type="button" className="day-start-clear-button" onClick={cancelCityPicker}>Cancelar</button>
-            </div>}
-            <p className="day-start-device-date">Hoy en el dispositivo: <strong>{civilDate(civilDateFromParts(today))}</strong>. La referencia solar no cambia esta fecha.</p>
-            {geolocationPending && <p className="day-start-feedback" role="status">Esperando respuesta del navegador; no se comparte ninguna ubicación.</p>}
-            {geoMessage && <p className="day-start-feedback" role="status">{geoMessage}</p>}
-            {candidateCity && candidateSource === "detected" && <div className="day-start-city-confirmation" role="group" aria-label="Confirmación de ciudad detectada">
-                <p><strong>¿Usar {candidateCity.label}?</strong> Para calcular se usarán las coordenadas públicas de referencia de esa ciudad; las coordenadas originales del dispositivo se descartan.</p>
-                <button type="button" className="day-start-location-button" onClick={confirmCandidate}>Confirmar ciudad y guardar</button>
-                <button type="button" className="day-start-clear-button" onClick={cancelCandidate}>Cancelar</button>
-            </div>}
-            {place && <>
-                <p className="day-start-place-line"><strong>{place.label}</strong>{referenceMode === "temporary" ? " · referencia temporal" : " · referencia de ciudad aproximada"} · zona horaria de referencia: <code>{place.timeZone}</code>. Hora en esa zona: {formatDateAt(now, place.timeZone)} · {formatClockAt(now, place.timeZone)}. La zona horaria no identifica por sí sola tu ciudad.</p>
-                <p className="day-start-base-note">Fecha civil común para esta simulación: <strong>{formatDateAt(now, place.timeZone)}</strong>. La referencia elegida determina el cielo y la fecha civil; los resultados usan la sincronización activa —{activeModelDescription(options)}—. Son equivalencias modernas, no una datación gregoriana fijada por Tolkien.</p>
-            </>}
+            </label>
+            <p className="day-start-scene-description">Las muestras son temporales, no se guardan y no cambian preferencias ni cómputos.</p>
+        </div>}
+        {active && <div id="day-start-content" className="day-start-content">
+            <figure className="day-start-sky" data-sky-state={skyScene} aria-label={`Paisaje ilustrativo de ${sceneName.toLocaleLowerCase("es-MX")}`}>
+                <div className="day-start-sky-content">
+                    <h2 id="day-start-title" className="day-start-sky-title">El ciclo del día</h2>
+                    <div className="day-start-chronicle-signature">
+                        <img className="day-start-chronicle-mark" src={chroniclerIcon} alt="" aria-hidden="true" />
+                        <span className="day-start-chronicle-credit">El cronista de las cavernas</span>
+                    </div>
+                    <p className="day-start-chronicle-message">
+                        <span className="day-start-chronicle-greeting">{chronicleGreeting} Desde las profundidades de Aglarond te doy la bienvenida.</span>
+                        <span className="day-start-chronicle-narrative">{chronicleNarrative}</span>
+                    </p>
+                    <div className={`day-start-sky-clock-panel ${clocksMatch ? "is-shared" : "is-split"}`} aria-label="Hora del dispositivo y referencia solar">
+                        {clocksMatch ? <div className="day-start-sky-clock-cell">
+                            <span>Referencia solar · {place?.label}</span>
+                            <strong>{referenceClock}{referenceDateSuffix}</strong>
+                            <small>{deviceZone === place?.timeZone
+                                ? `${place?.timeZone} · ${referenceQualifier}`
+                                : `Misma hora en ${deviceZone} y ${place?.timeZone} · ${referenceQualifier}`}</small>
+                        </div> : <>
+                            <div className="day-start-sky-clock-cell">
+                                <span>Hora del dispositivo · {deviceZone}</span>
+                                <strong>{deviceClock}{deviceDateSuffix}</strong>
+                            </div>
+                            <div className="day-start-sky-clock-cell">
+                                <span>Referencia solar · {place?.label || "sin ciudad"}</span>
+                                {place ? <><strong>{referenceClock}{referenceDateSuffix}</strong><small>{place.timeZone} · {referenceQualifier}</small></> : <strong>No hay una referencia fiable elegida</strong>}
+                            </div>
+                        </>}
+                    </div>
+                    {place && events ? <SolarCycleTimeline
+                        now={now}
+                        timeZone={place.timeZone}
+                        placeLabel={`${place.label} · ${place.timeZone}`}
+                        yesterday={events.yesterday}
+                        current={events.current}
+                        tomorrow={events.tomorrow}
+                        unavailableMessage={events.current.condition === "polar-night"
+                            ? "La referencia atraviesa una noche polar: no hay una serie completa de salida y puesta del Sol para trazar el ciclo. No se inventan transiciones."
+                            : events.current.condition === "polar-day"
+                                ? "La referencia atraviesa un día polar: no hay una serie completa de salida y puesta del Sol para trazar el ciclo. No se inventan transiciones."
+                                : "No hay una serie completa de salida y puesta del Sol para trazar este ciclo. No se inventan transiciones."}
+                    /> : <p className="solar-cycle-unavailable" role="status">Elige una ciudad de referencia para calcular el ciclo solar local.</p>}
+                    <p className="day-start-sky-footnote">* La medianoche como comienzo del día de la Comarca es una interpretación. La voz del Cronista es una creación editorial de Aglarond.</p>
+                </div>
+            </figure>
+            <details className="day-start-boundary-details">
+                <summary>¿Cuándo comienza el día en cada tradición?</summary>
+                <p className="day-start-boundary-intro">Las horas mostradas corresponden a la ciudad de referencia. Usamos su amanecer, su ocaso y su medianoche para ilustrar cuándo comienza el día en Gondor, Rivendel y la Comarca, respectivamente. No son horas propias de la Tierra Media. La medianoche hobbit se presenta como una interpretación editorial.</p>
+                <section className="day-start-boundaries" aria-label="Detalle del comienzo del día en cada tradición">
+                {boundaryCards.map((item) => <article className="day-start-boundary" key={item.id}>
+                    <div className="day-start-boundary-top"><h3>{item.label}</h3><span>{item.boundary}</span></div>
+                    {item.note && <small>{item.id === "shire" ? "Inferencia interpretativa" : item.note}</small>}
+                    {item.entry?.card ? <div className="day-start-boundary-times">
+                        <p><span>Jornada actual comenzó</span><strong>{shortBoundaryLabel(item.entry.card.startLabel)}</strong></p>
+                        <p><span>Próximo cambio</span><strong>{shortBoundaryLabel(item.entry.card.nextLabel)}</strong></p>
+                    </div> : <p className="day-start-unavailable">No hay {item.id === "rivendell" ? "puesta" : "salida"} calculable; el inicio solar de esta jornada no se puede determinar.</p>}
+                </article>)}
+                </section>
+            </details>
+            {reviewMode && reviewScenario === "juarez-buenos-aires" && <aside className="day-start-review-case" aria-label="Caso de revisión, 3 de enero de 2027">
+                <div className="day-start-review-case-copy">
+                    <span className="eyebrow">CASO DE REVISIÓN · DATOS FIJOS</span>
+                    <h3>Una noche, dos relojes</h3>
+                    <p>El instante de ejemplo es el mismo: Ciudad Juárez marca las 18:00 y Buenos Aires las 22:00.</p>
+                </div>
+                <div className="day-start-review-clocks">
+                    <p><strong>Dispositivo</strong><span>Ciudad Juárez · 3 ene 2027 · 18:00</span></p>
+                    <p><strong>Referencia solar</strong><span>Buenos Aires · 3 ene 2027 · 22:00</span></p>
+                </div>
+                <p className="day-start-review-toast"><strong>Faltan 3 horas</strong> para el brindis de las 21:00 en la hora del dispositivo.</p>
+                <ul className="day-start-review-boundaries">
+                    <li><strong>Rivendel:</strong> ya comenzó un nuevo día al ponerse el Sol, a las 20:09 (hace 1 h 51 min).</li>
+                    <li><strong>La Comarca:</strong> aún no llega la medianoche; el cambio será a las 00:00 (en 2 h).</li>
+                    <li><strong>Gondor:</strong> el próximo día comenzará al amanecer, a las 05:44 del 4 de enero.</li>
+                </ul>
+                <small>Horarios solares de muestra calculados para Buenos Aires; no alteran la consulta ni las preferencias del lector.</small>
+            </aside>}
             {manual ? <aside className="day-start-manual-note" role="note">
-                <strong>Consulta manual activa.</strong> La fecha que elegiste en los almanaques permanece intacta. Esta simulación depende del tiempo real y está pausada mientras la consulta sea manual.
+                <strong>Consulta manual activa.</strong> La fecha elegida en Calendarios permanece intacta. Esta experiencia usa el tiempo real del dispositivo y no sustituye esa consulta.
                 {onReturnToToday && <button type="button" className="text-button" onClick={onReturnToToday}>Volver a Hoy para activar el seguimiento</button>}
-            </aside> : !place ? <p className="day-start-empty">Elige otra ciudad o solicita permiso para recibir una sugerencia basada en una población cercana del catálogo local.</p> : <>
-                {events && <div className="day-start-timebar" role="img" aria-label={`En ${place.label}: medianoche; salida del Sol ${events.current.sunrise ? formatClockAt(events.current.sunrise, place.timeZone) : "no determinable"}; puesta del Sol ${events.current.sunset ? formatClockAt(events.current.sunset, place.timeZone) : "no determinable"}.`}>
-                    <div className="day-start-timebar-track" />
-                    <span className="day-start-timebar-mark day-start-midnight" style={markerStyle(undefined, midnightPosition)}><b>Medianoche</b><small>Comarca</small></span>
-                    {events.current.sunrise && <span className="day-start-timebar-mark day-start-sunrise" style={markerStyle(sunriseMinute, 360)}><b>Salida del Sol</b><small>Gondor</small></span>}
-                    {events.current.sunset && <span className="day-start-timebar-mark day-start-sunset" style={markerStyle(sunsetMinute, 1080)}><b>Puesta del Sol</b><small>Rivendel</small></span>}
-                    <div className="day-start-timebar-labels"><span>00:00</span><span>12:00</span><span>24:00</span></div>
-                </div>}
-                {events && events.current.condition !== "normal" && <p className="day-start-polar-note" role="status">{events.current.condition === "polar-day" ? "Para esta fecha el cálculo no encuentra salida ni puesta del Sol en la referencia elegida (día polar)." : events.current.condition === "polar-night" ? "Para esta fecha el cálculo no encuentra salida ni puesta del Sol en la referencia elegida (noche polar)." : "No hay datos suficientes para calcular los eventos solares."} No se asigna una transición solar ficticia.</p>}
-                <div className="day-start-cards">
-                    {cards.map(({ system, card, calendar, label }) => <article className={`day-start-card ${card ? "" : "day-start-card-unavailable"}`} data-system={system.id} key={system.id}>
-                        <div className="day-start-card-title"><h3>{system.short}</h3><span className="day-start-boundary-chip">{system.id === "shire" ? "Medianoche" : system.id === "rivendell" ? "Puesta del Sol" : "Salida del Sol"}</span></div>
-                        {card && calendar && label ? <>
-                            <p className="day-start-narrative-date"><strong>{label}</strong><span>Año interno {calendar.year} · fecha civil aplicada a este día narrativo: {datePartsLabel(card.currentCivil)}</span></p>
-                            <p className="day-start-status">{card.status}</p>
-                            <dl><div><dt>Este día comenzó</dt><dd>{card.startLabel}</dd></div><div><dt>El siguiente comienza</dt><dd>{card.nextLabel}</dd></div></dl>
-                        </> : <p className="day-start-unavailable">No se puede determinar la fecha narrativa de este cómputo porque la salida o puesta del Sol no está disponible en esta referencia.</p>}
+            </aside> : null}
+            <details className="day-start-five-details">
+                <summary>Ver el detalle de los cinco cómputos</summary>
+                <p>Las cinco equivalencias usan la configuración activa de sincronización y nomenclatura. El reloj de la ciudad de referencia ayuda a explicar el comienzo del día; no elige otro modelo.</p>
+                <div className="day-start-five-detail-list">
+                    {cards.map(({ system, card, calendar, label }) => <article className="day-start-five-detail" key={system.id}>
+                        <h3>{system.short}</h3>
+                        {card && calendar && label ? <><strong>{label} · año {calendar.year.toLocaleString("es-MX", { useGrouping: false })}</strong><p>{card.status}</p><p><b>Este día comenzó:</b> {card.startLabel}<br/><b>El siguiente comienza:</b> {card.nextLabel}</p></> : <p className="day-start-unavailable">No se puede determinar la fecha narrativa de este cómputo con las transiciones solares disponibles.</p>}
                     </article>)}
                 </div>
-            </>}
+            </details>
+            <details className="day-start-reference-details">
+                <summary>Referencia solar y opciones de ciudad</summary>
+                <div className="day-start-reference">
+                    {place ? <p className="day-start-reference-summary day-start-place-line"><strong>Referencia solar: {place.label}{referenceMode === "temporary" ? " (temporal)" : referenceMode === "saved" ? " (confirmada)" : " (aproximada)"}.</strong> {referenceMode === "automatic" ? `Detectamos la zona horaria (${deviceTimeZone}), pero no identifica tu ubicación real. Si quieres ajustar los horarios solares a tu ciudad, puedes pedir una sugerencia.` : referenceMode === "saved" ? "Esta ciudad está guardada en este dispositivo; no se conserva la ubicación precisa." : "Esta referencia solo se usa durante esta sesión y no se guarda ni se comparte."}</p> : <p className="day-start-reference-summary day-start-place-line"><strong>No hay una referencia automática fiable para la zona horaria detectada.</strong> Elige una ciudad del catálogo; no suponemos que estés en Ciudad de México.</p>}
+                    <div className="day-start-location-actions">
+                        <button type="button" className="day-start-location-button" onClick={useGeolocation}>Detectar mi ciudad</button>
+                        <button type="button" className="day-start-location-button" onClick={openCityPicker}>Elegir otra ciudad</button>
+                        {(referenceMode !== "automatic" || automaticResetFailed) && <button type="button" className="day-start-clear-button" onClick={restoreAutomaticReference}>Recuperar referencia automática</button>}
+                        {referenceMode === "automatic" && place && <span className="day-start-zone">Zona horaria usada solo para sugerir: <strong>{deviceTimeZone}</strong>.</span>}
+                    </div>
+                </div>
+                {cityPickerOpen && <div className="day-start-city-picker">
+                    <label htmlFor="day-start-city-search">Buscar ciudad</label>
+                    <input id="day-start-city-search" type="search" value={citySearch} onChange={(event) => { setCitySearch(event.currentTarget.value); setCityPickerId(""); setCandidateCity(null); setCandidateSource(null); }} placeholder="Ciudad o nombre alternativo" />
+                    <label htmlFor="day-start-city-select">Ciudad de referencia</label>
+                    <select id="day-start-city-select" value={cityPickerId} onChange={(event) => chooseManualCity(event.currentTarget.value)}>
+                        <option value="">Selecciona una ciudad</option>
+                        {searchSolarCities(citySearch).map((item) => <option key={item.id} value={item.id}>{item.label}{item.timeZone === deviceTimeZone ? " · coincide con tu zona horaria" : ""}</option>)}
+                    </select>
+                    <button type="button" className="day-start-location-button" disabled={!candidateCity || candidateSource !== "manual"} onClick={confirmCandidate}>Confirmar ciudad</button>
+                    <button type="button" className="day-start-clear-button" onClick={() => { invalidateGeolocation(); setCoordinatesOpen((open) => !open); setCandidateCity(null); setCandidateSource(null); setCityPickerId(""); setCoordinateError(""); }}>Introducir coordenadas solo esta sesión</button>
+                    {coordinatesOpen && <form className="day-start-coordinates" onSubmit={applyTemporaryCoordinates} noValidate>
+                        <p>Las coordenadas se conservarán únicamente en la memoria de esta página; no se guardarán ni se compartirán. Se mostrarán las horas en la zona del dispositivo ({deviceTimeZone || "UTC"}).</p>
+                        <label>Latitud<input type="number" step="any" min="-90" max="90" value={latitudeText} onChange={(event) => setLatitudeText(event.currentTarget.value)} /></label>
+                        <label>Longitud<input type="number" step="any" min="-180" max="180" value={longitudeText} onChange={(event) => setLongitudeText(event.currentTarget.value)} /></label>
+                        <button type="submit" className="day-start-location-button">Usar temporalmente</button>
+                        {coordinateError && <p className="day-start-error" role="alert">{coordinateError}</p>}
+                    </form>}
+                    <button type="button" className="day-start-clear-button" onClick={cancelCityPicker}>Cancelar</button>
+                </div>}
+                <p className="day-start-base-note">La fecha civil principal sigue la del dispositivo. La zona de referencia determina únicamente el cielo y los horarios solares. Modelo activo: <strong>{activeModelDescription(options)}</strong></p>
+                {geolocationPending && <p className="day-start-feedback" role="status">Esperando la respuesta del navegador; no se comparte ninguna ubicación.</p>}
+                {geoMessage && <p className="day-start-feedback" role="status">{geoMessage}</p>}
+                {candidateCity && candidateSource === "detected" && <div className="day-start-city-confirmation" role="group" aria-label="Confirmación de ciudad detectada">
+                    <p><strong>¿Usar {candidateCity.label}?</strong> Para calcular se usarán las coordenadas públicas de referencia de esa ciudad; las coordenadas originales del dispositivo se descartan.</p>
+                    <button type="button" className="day-start-location-button" onClick={confirmCandidate}>Confirmar ciudad y guardar</button>
+                    <button type="button" className="day-start-clear-button" onClick={cancelCandidate}>Cancelar</button>
+                </div>}
+            </details>
         </div>}
     </section>;
 }

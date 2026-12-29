@@ -3107,3 +3107,173 @@ body {
         display: inline;
     }
 }
+
+
+/* Fase 7A preview: keep the Fase 6 shell and make today's five results the first reading. */
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    min-height: 0;
+    padding: clamp(24px, 4vw, 42px);
+}
+.home-hero-copy { max-width: 930px; }
+.home-hero h1 { max-width: 16ch; font-size: clamp(43px, 5.5vw, 68px); }
+.home-lead { max-width: 54ch; margin: 0 0 20px; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; }
+.home-device-date { display: grid; gap: 3px; width: fit-content; min-width: min(100%, 320px); padding: 10px 0 10px 16px; border-left: 2px solid var(--crystal); }
+.home-device-date > span:first-child { color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.home-device-date > strong { color: var(--ink); font: 30px/1.12 Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums; }
+.home-device-time { color: var(--muted); font-size: 13px; }
+.home-device-time strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.home-consult-link { margin-top: 12px; padding: 8px 0; }
+.home-calendars { margin-top: clamp(24px, 4vw, 48px); }
+.home-calendar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.home-calendar-card {
+    min-width: 0;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 16px 14px;
+    border: 1px solid #32536b;
+    border-radius: 9px;
+    background: linear-gradient(152deg, rgba(20, 55, 78, .94), rgba(8, 28, 43, .97));
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+.home-calendar-card:hover { border-color: var(--blue); background: linear-gradient(152deg, rgba(28, 76, 101, .96), rgba(8, 30, 46, .98)); }
+.home-calendar-card:focus-visible { outline: 3px solid #89e7ff; outline-offset: 3px; }
+.home-calendar-card-top { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+.home-calendar-card-top svg { width: 30px; height: 30px; flex: 0 0 auto; color: var(--blue); }
+.home-calendar-card > strong { color: #f1f8fb; font: clamp(18px, 1.6vw, 22px)/1.15 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.home-calendar-year { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.home-sync-note { max-width: 84ch; margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.home-sync-note strong { color: var(--ink); }
+.home-calendar-model { color: var(--muted); }
+.home-daily-grid { margin-top: 18px; }
+
+@media (max-width: 1080px) {
+    .home-calendar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+    .home-calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-calendar-card { min-height: 150px; }
+}
+@media (max-width: 430px) {
+    .home-hero { gap: 16px; padding: 22px 18px; }
+    .home-hero h1 { max-width: 13ch; font-size: clamp(39px, 12vw, 48px); }
+    .home-device-date { min-width: 0; width: 100%; }
+    .home-device-date > strong { font-size: 27px; }
+    .home-calendar-grid { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    .home-calendar-card { min-height: 0; display: grid; grid-template-columns: minmax(105px, .72fr) minmax(0, 1.3fr); align-items: center; gap: 3px 12px; padding: 11px 12px; }
+    .home-calendar-card-top { grid-row: span 2; }
+    .home-calendar-card-top svg { width: 27px; height: 27px; }
+    .home-calendar-card > strong { font-size: 18px; }
+    .home-calendar-year { grid-column: 2; }
+}
+
+/* Fase 7A preview: balance the title and today's date after removing the old form. */
+.home-hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(270px, .85fr);
+    align-items: center;
+    gap: clamp(22px, 4vw, 54px);
+    max-width: none;
+}
+.home-hero-intro,
+.home-hero-today { min-width: 0; }
+.home-hero-today {
+    display: grid;
+    gap: 8px;
+    padding: clamp(18px, 2.5vw, 28px);
+    border: 1px solid rgba(121, 215, 237, .2);
+    background: rgba(5, 20, 32, .48);
+}
+.home-device-date { width: 100%; min-width: 0; }
+.home-consult-link { justify-self: start; }
+@media (max-width: 720px) {
+    .home-hero-copy { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .home-hero-today { padding: 15px; }
+}
+
+/* Fase 7A final refinement: three calendar homes, with Gondor's other reckonings tucked away. */
+.home-calendar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(12px, 2vw, 22px); }
+.home-calendar-group { min-width: 0; display: grid; align-content: start; gap: 9px; }
+.home-calendar-group > h3 { margin: 0; color: var(--blue); font: 600 clamp(17px, 1.5vw, 20px)/1.25 Georgia, "Times New Roman", serif; }
+.home-calendar-group > .home-calendar-card { width: 100%; }
+.home-gondor-alternatives { min-width: 0; border-bottom: 1px solid rgba(145, 196, 217, .2); }
+.home-gondor-alternatives > summary,
+.home-sync-details > summary { min-height: 42px; display: flex; align-items: center; padding: 8px 2px; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+.home-gondor-alternatives > summary:focus-visible,
+.home-sync-details > summary:focus-visible,
+.home-sync-details a:focus-visible { outline: 3px solid #89e7ff; outline-offset: 3px; }
+.home-gondor-alternative-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 1px 0 9px; }
+.home-calendar-card.is-compact { min-height: 112px; gap: 7px; padding: 11px 12px; }
+.home-calendar-card.is-compact .home-calendar-card-top { font-size: 11px; }
+.home-calendar-card.is-compact .home-calendar-card-top svg { width: 24px; height: 24px; }
+.home-calendar-card.is-compact > strong { font-size: clamp(15px, 1.2vw, 17px); }
+.home-calendar-card.is-compact .home-calendar-year { font-size: 11px; }
+.home-sync-details { margin-top: 13px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.home-sync-details > div { max-width: 78ch; padding: 0 2px 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.home-sync-details p { margin: 5px 0 9px; }
+.home-sync-details strong { color: var(--ink); }
+.home-sync-details a { color: var(--blue); text-underline-offset: 3px; }
+.southern-comparison-control { margin-top: 9px; }
+@media (max-width: 980px) {
+    .home-calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-calendar-group-gondor { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+    .home-calendar-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    .home-calendar-group-gondor { grid-column: auto; }
+    .home-calendar-card { min-height: 0; }
+    .home-gondor-alternative-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Fase 7A · portada compacta con equivalencias dentro del mismo folio. */
+.home-hero {
+    gap: clamp(17px, 2.2vw, 27px);
+    padding: clamp(22px, 3.2vw, 36px);
+}
+.home-hero-copy { gap: clamp(18px, 3vw, 42px); }
+.home-hero-today { padding: 0; border: 0; background: transparent; }
+.home-device-date { width: fit-content; min-width: 0; padding: 0; border: 0; }
+.home-device-date > span:first-child { letter-spacing: .02em; }
+.home-device-date > strong { font-size: clamp(24px, 2.4vw, 31px); }
+.home-hero .home-calendars { min-width: 0; margin-top: 0; padding-top: clamp(15px, 2.1vw, 23px); border-top: 1px solid rgba(121, 215, 237, .2); }
+.home-hero .home-calendar-grid { gap: clamp(9px, 1.3vw, 16px); }
+.home-hero .home-calendar-group { gap: 0; }
+.home-hero .home-calendar-card {
+    min-height: 140px;
+    padding: clamp(13px, 1.5vw, 18px);
+    gap: 9px;
+    background: linear-gradient(150deg, rgba(21, 57, 79, .88), rgba(7, 25, 40, .82));
+    border-color: rgba(121, 215, 237, .23);
+}
+.home-hero .home-calendar-card-top { color: #b8e3ec; font-size: 13px; }
+.home-hero .home-calendar-card > strong { font-size: clamp(20px, 1.85vw, 26px); }
+.home-hero .home-calendar-year { font-size: 12px; }
+.home-gondor-active-model { font-size: 11px; }
+.home-hero .home-calendar-group-gondor > .home-calendar-card { min-height: 140px; }
+.home-calendars-details { margin-top: clamp(12px, 1.7vw, 20px); }
+.home-calendars-details .home-sync-details { margin-top: 0; }
+@media (max-width: 980px) {
+    .home-hero .home-calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-hero .home-calendar-group-gondor { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+    .home-hero { padding: 20px 15px; }
+    .home-hero-copy { gap: 13px; }
+    .home-hero .home-calendars { padding-top: 12px; }
+    .home-hero .home-calendar-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .home-hero .home-calendar-group-gondor { grid-column: auto; }
+    .home-hero .home-calendar-card { min-height: 0; padding: 11px 12px; }
+    .home-hero .home-calendar-card-top { font-size: 12px; }
+    .home-hero .home-calendar-card > strong { font-size: 19px; }
+    .home-hero .home-calendar-year { font-size: 11px; }
+    .home-calendars-details { margin-top: 10px; }
+}

@@ -100,6 +100,7 @@
       "src"
     ],
     "moduleNameMapper": {
+      "\\.(svg|png|webp|ico)$": "<rootDir>/src/__mocks__/fileMock.js",
       "\\.(css|less)$": "<rootDir>/src/__mocks__/styleMock.js"
     },
     "transform": {
