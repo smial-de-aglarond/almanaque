@@ -18,7 +18,7 @@ Desde la raíz del repositorio:
 
 Webpack genera el sitio en build/aglarond/. El paquete incluye el Almanaque y el Taller, recursos con rutas relativas, favicons, los avisos de terceros, el texto EPL-1.0 y un ZIP fuente reproducible. Para servirlo:
 
-    python execution/serve_prototype.py --port 8797 --directory build/aglarond
+    python -m http.server 8797 --bind 127.0.0.1 --directory build/aglarond
 
 Abre http://127.0.0.1:8797/. Las rutas de recursos y los enlaces son relativos para admitir la raíz de un dominio y un subdirectorio de proyecto.
 

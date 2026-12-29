@@ -543,9 +543,9 @@ export const glossary: GlossaryTerm[] = [
     {
         original: "a. C.",
         label: "antes de Cristo",
-        forms: "Rótulo de fecha civil: a. C.",
-        source: "Convención de escritura civil empleada por la interfaz",
-        note: "La interfaz añade a. C. a las equivalencias gregorianas anteriores a nuestra era. Es una etiqueta civil, no parte de la cronología interna de Tolkien; el año astronómico cero se muestra como 1 a. C.",
+        forms: "Rótulo de fecha gregoriana: a. C.",
+        source: "Convención de escritura de fechas gregorianas empleada por la interfaz",
+        note: "La interfaz añade a. C. a las equivalencias gregorianas anteriores a nuestra era. Es una etiqueta de nuestro calendario, no parte de la cronología interna de Tolkien; el año astronómico cero se muestra como 1 a. C.",
         categories: ["Conceptos cronológicos"],
         aliases: ["AC", "a C", "antes de Cristo", "años antes de Cristo", "a. C. 3954"],
     },

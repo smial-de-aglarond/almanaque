@@ -93,3 +93,12 @@ it("shows the December 31 occurrence on Inicio and both dates in the catalog", (
         expect.stringContaining("31 de diciembre de 2028"),
     ]));
 });
+
+it("labels modern dates as Gregorian years and community commemorations", () => {
+    act(() => root.render(<EphemeridesPage {...sharedProps(fullYearDate(2028, 0, 1))} onOpenGuide={jest.fn()}/>));
+
+    expect(host.textContent).toContain("Año gregoriano");
+    expect(host.textContent).toContain("Conmemoración de la comunidad");
+    expect(host.textContent).not.toContain("Año civil");
+    expect(host.textContent).not.toContain("Conmemoración civil");
+});

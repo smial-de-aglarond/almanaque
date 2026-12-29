@@ -17,7 +17,7 @@ Cuando Bilbo comienza a escribir sus recuerdos, o cuando Frodo emprende su viaje
 
 La respuesta tiene mucho que ver con una de las ideas más hermosas de la obra: la ficción de que el autor no inventó el relato, sino que recibió, tradujo y editó una antigua tradición escrita. El Libro Rojo de la Frontera del Oeste, asociado con Bilbo, Frodo y Sam, es parte de ese marco narrativo. En esa supuesta traducción, Tolkien emplea nombres que resultan reconocibles para sus lectores. El calendario hobbit no se convierte por ello en el gregoriano que usamos hoy.
 
-Por ejemplo, decir que un suceso ocurrió el 25 de marzo en el relato no basta para demostrar que, en un almanaque civil de nuestra época, deba celebrarse el mismo día de marzo. El nombre del mes ayuda a leer la historia; para establecer una equivalencia exacta necesitamos conocer el cómputo original y escoger cómo relacionarlo con el nuestro.
+Por ejemplo, decir que un suceso ocurrió el 25 de marzo en el relato no basta para demostrar que, en el calendario gregoriano actual, deba celebrarse el mismo día de marzo. El nombre del mes ayuda a leer la historia; para establecer una equivalencia exacta necesitamos conocer el cómputo original y escoger cómo relacionarlo con el nuestro.
 
 ### El mismo día, contado de otra manera
 
@@ -250,13 +250,13 @@ Imaginemos que los representantes de esos tres pueblos se encuentran en un mismo
 
 | Momento | Comarca | Gondor | Rivendel |
 | --- | --- | --- | --- |
-| Antes de la salida del Sol, después de medianoche | Nueva fecha civil | Jornada anterior a la diurna | Jornada iniciada al ocaso anterior |
-| Entre la salida y la puesta del Sol | Fecha civil vigente | Jornada diurna vigente | Jornada diurna vigente |
-| Después de la puesta del Sol, antes de medianoche | Misma fecha civil | Jornada diurna vigente | Nueva jornada élfica |
+| Antes de la salida del Sol, después de medianoche | Nuevo día gregoriano | Jornada anterior a la diurna | Jornada iniciada al ocaso anterior |
+| Entre la salida y la puesta del Sol | Día gregoriano vigente | Jornada diurna vigente | Jornada diurna vigente |
+| Después de la puesta del Sol, antes de medianoche | Mismo día gregoriano | Jornada diurna vigente | Nueva jornada élfica |
 
-«Jornada diurna» sirve aquí como referencia para explicar el desplazamiento, no como una fecha universal compartida por todos los calendarios. La experiencia interactiva de Inicio toma la fecha civil del lugar elegido como base y pide al motor los resultados internos de cada cómputo. Antes de la salida del Sol resta una jornada para Gondor; después de la puesta del Sol suma una para Rivendel; la Comarca sigue el cambio de medianoche inferido. Así se comparan las convenciones sin alterar el acontecimiento ni afirmar una correspondencia gregoriana universal.
+«Jornada diurna» sirve aquí como referencia para explicar el desplazamiento, no como una fecha universal compartida por todos los calendarios. La experiencia interactiva de Inicio toma el día gregoriano local del lugar elegido como base y pide al motor los resultados internos de cada cómputo. Antes de la salida del Sol resta una jornada para Gondor; después de la puesta del Sol suma una para Rivendel; la Comarca sigue el cambio de medianoche inferido. Así se comparan las convenciones sin alterar el acontecimiento ni afirmar una correspondencia gregoriana universal.
 
-Al activar la experiencia, el Almanaque puede sugerir una ciudad de referencia aproximada a partir de la zona horaria IANA del dispositivo; esa zona no indica dónde está el lector. Si no hay una referencia razonable, no se elige Ciudad de México por defecto. «Detectar mi ciudad» solo solicita permiso después de que el lector pulsa el botón. La ubicación precisa se compara localmente con un catálogo y, si se encuentra una población cercana con precisión suficiente, se presenta para confirmación. Al confirmarla, se usan las coordenadas públicas de esa ciudad y se guarda solo su identificador en este dispositivo; se descartan las coordenadas recibidas del navegador. También se puede elegir otra ciudad o ingresar coordenadas para esta sesión, sin guardarlas ni incluirlas en enlaces. La fecha civil principal y las sincronizaciones del Almanaque permanecen independientes de esta referencia solar.
+Al activar la experiencia, el Almanaque puede sugerir una ciudad de referencia aproximada a partir de la zona horaria IANA del dispositivo; esa zona no indica dónde está el lector. Si no hay una referencia razonable, no se elige Ciudad de México por defecto. «Detectar mi ciudad» solo solicita permiso después de que el lector pulsa el botón. La ubicación precisa se compara localmente con un catálogo y, si se encuentra una población cercana con precisión suficiente, se presenta para confirmación. Al confirmarla, se usan las coordenadas públicas de esa ciudad y se guarda solo su identificador en este dispositivo; se descartan las coordenadas recibidas del navegador. También se puede elegir otra ciudad o ingresar coordenadas para esta sesión, sin guardarlas ni incluirlas en enlaces. La fecha principal del dispositivo y las sincronizaciones del Almanaque permanecen independientes de esta referencia solar.
 
 La salida y la puesta del Sol que muestra la herramienta son estimaciones para un horizonte plano y despejado, no observaciones del horizonte real. Empleamos la definición astronómica aparente de cenit 90,833°, que considera el tamaño aparente del disco solar y una refracción atmosférica habitual. No es lo mismo que el crepúsculo, que puede comenzar antes de la salida o prolongarse después de la puesta. La atmósfera, el relieve y la elevación pueden cambiar el instante observado; cerca de los polos puede no haber salida o puesta ese día. En esos casos la herramienta lo indica y no inventa una hora de transición.
 
@@ -280,7 +280,7 @@ Imagina dos cintas de papel con fechas. Si movemos una cinta dos casillas hacia 
 
 Supongamos que 2 Yule, el primer día del año hobbit, cae el 23 de diciembre en un modelo. En otro, decidimos que coincida con el 25 de diciembre. Los días siguientes se desplazan exactamente dos jornadas, porque no hemos cambiado su orden ni su duración.
 
-Mueve el inicio del modelo B y selecciona un día de Postyule (Afteryule en inglés). Observa qué sucede con las dos fechas civiles. Prueba primero el 9 de Postyule: verás que en el modelo A corresponde al 1 de enero y en el B al 3 de enero. Si retrocedes el origen de B al 23 de diciembre, las dos fechas vuelven a coincidir.
+Mueve el inicio del modelo B y selecciona un día de Postyule (Afteryule en inglés). Observa qué sucede con las dos fechas gregorianas. Prueba primero el 9 de Postyule: verás que en el modelo A corresponde al 1 de enero y en el B al 3 de enero. Si retrocedes el origen de B al 23 de diciembre, las dos fechas vuelven a coincidir.
 
 :::anchors-demo
 
@@ -306,14 +306,14 @@ El selector de Comarca y Gondor comparte estos anclajes para esos cómputos. Riv
 ### Tres fechas que no debemos confundir
 
 - **Fecha del relato:** el acontecimiento tiene una fecha dentro de la cronología de la Tierra Media. Por ejemplo, la caída de Sauron se sitúa el 25 de Rethe de 1419 del Cómputo de la Comarca (T. E. 3019). Esta fecha interna no depende de la ciudad del lector ni de la sincronización moderna.
-- **Equivalencia según el modelo elegido:** el selector relaciona ese día interno con nuestro calendario civil mediante un anclaje y unas reglas. El resultado debe leerse con el nombre del modelo activo; es una conversión moderna, no una fecha histórica demostrada en nuestro mundo.
-- **Conmemoración civil de la comunidad:** una comunidad puede reunirse o leer el 25 de marzo, asociado con Tolkien Reading Day, o el 22 de septiembre, conocido como Día del Hobbit. Son fechas de conmemoración civil; no son resultados de convertir automáticamente el 25 de Rethe.
+- **Equivalencia según el modelo elegido:** el selector relaciona ese día interno con nuestro calendario gregoriano mediante un anclaje y unas reglas. El resultado debe leerse con el nombre del modelo activo; es una conversión moderna, no una fecha histórica demostrada en nuestro mundo.
+- **Conmemoración de la comunidad:** una comunidad puede reunirse o leer el 25 de marzo, asociado con Tolkien Reading Day, o el 22 de septiembre, conocido como Día del Hobbit. Son fechas de encuentro y lectura; no son resultados de convertir automáticamente el 25 de Rethe.
 
 ### Ejemplos con reglas gregorianas
 
-En 2026, el calendario del relato conserva el mismo **25 de Rethe** aunque cambiemos el origen de la consulta. Con la referencia del Apéndice D, 2 Yule cae el 23 de diciembre de 2025 y el 1 de enero de 2026 corresponde al día 9 de Postyule (Afteryule en inglés). El 25 de Rethe corresponde al **18 de marzo de 2026**. Con el modelo del solsticio norte, esa misma fecha hobbit corresponde al **16 de marzo de 2026**. Con la referencia del Apéndice D, el Día de Año Medio cae el **23 de junio de 2026**; con el modelo del solsticio norte, cae el **21 de junio de 2026**. Ninguna de estas fechas civiles cambia la fecha del relato.
+En 2026, el calendario del relato conserva el mismo **25 de Rethe** aunque cambiemos el origen de la consulta. Con la referencia del Apéndice D, 2 Yule cae el 23 de diciembre de 2025 y el 1 de enero de 2026 corresponde al día 9 de Postyule (Afteryule en inglés). El 25 de Rethe corresponde al **18 de marzo de 2026**. Con el modelo del solsticio norte, esa misma fecha hobbit corresponde al **16 de marzo de 2026**. Con la referencia del Apéndice D, el Día de Año Medio cae el **23 de junio de 2026**; con el modelo del solsticio norte, cae el **21 de junio de 2026**. Ninguna de estas equivalencias gregorianas cambia la fecha del relato.
 
-El año civil 2028 es bisiesto: el 29 de febrero ocurre antes de las fiestas de mitad de año. En la referencia del Apéndice D, el motor sitúa el Día de Año Medio el **22 de junio de 2028**, Sobrelithe el **23 de junio** y 2 Lithe el **24 de junio**. En el año común 2026, ese mismo modelo coloca el Día de Año Medio el 23 de junio y no agrega Sobrelithe; por eso, en esta equivalencia civil Año Medio queda un día antes en 2028 que en 2026. El día gregoriano intercalado y Sobrelithe son cosas distintas: el primero pertenece a nuestro calendario y modifica la posición civil de las fechas posteriores; el segundo es una jornada adicional del cómputo hobbit que el modelo gregoriano ubica después del Día de Año Medio.
+El año gregoriano 2028 es bisiesto: el 29 de febrero ocurre antes de las fiestas de mitad de año. En la referencia del Apéndice D, el motor sitúa el Día de Año Medio el **22 de junio de 2028**, Sobrelithe el **23 de junio** y 2 Lithe el **24 de junio**. En el año común 2026, ese mismo modelo coloca el Día de Año Medio el 23 de junio y no agrega Sobrelithe; por eso, en esta equivalencia gregoriana Año Medio queda un día antes en 2028 que en 2026. El día gregoriano intercalado y Sobrelithe son cosas distintas: el primero pertenece a nuestro calendario y modifica la posición gregoriana de las fechas posteriores; el segundo es una jornada adicional del cómputo hobbit que el modelo gregoriano ubica después del Día de Año Medio.
 
 | Consulta moderna | Anclaje | 25 de Rethe | Mitad del año |
 | --- | --- | --- | --- |
@@ -321,7 +321,7 @@ El año civil 2028 es bisiesto: el 29 de febrero ocurre antes de las fiestas de 
 | 2026 · solsticio norte | Día de Año Medio próximo al solsticio boreal | 16 mar 2026 | Día de Año Medio: 21 jun; sin Sobrelithe |
 | 2028 · referencia del Apéndice D | reglas gregorianas; incluye 29 feb | — | Día de Año Medio: 22 jun; Sobrelithe: 23 jun; 2 Lithe: 24 jun |
 
-Las fechas civiles de la tabla son resultados de estos modelos de consulta, no fechas históricas adicionales ni afirmaciones de que Tolkien fijara un anclaje universal. El detalle del origen y de las reglas se puede explorar en el [comparador de calendarios](#taller/comparador/guia-8/yule-23).
+Las fechas gregorianas de la tabla son resultados de estos modelos de consulta, no fechas históricas adicionales ni afirmaciones de que Tolkien fijara un anclaje universal. El detalle del origen y de las reglas se puede explorar en el [comparador de calendarios](#taller/comparador/guia-8/yule-23).
 
 ### Modelos de Rivendel
 
@@ -331,7 +331,7 @@ Las fechas civiles de la tabla son resultados de estos modelos de consulta, no f
 4. **Modelo de Boris Shapiro.** Propuesta de reconstrucción independiente, conocida como cómputo de la Séptima Edad; muestra una elección distinta de origen para calcular el calendario élfico.
 5. **Enderi cerca del 25 de marzo, hemisferio sur.** Sitúa las jornadas centrales en el otoño austral y permite explorar una relación estacional invertida.
 
-**Pruébalo:** muestra una misma fecha civil con las opciones primera y segunda. Comprueba qué período aparece, y distingue si además cambió el sistema de intercalación. Después compara las opciones primera y quinta para ver la relación estacional desde los dos hemisferios.
+**Pruébalo:** muestra una misma fecha gregoriana con las opciones primera y segunda. Comprueba qué período aparece, y distingue si además cambió el sistema de intercalación. Después compara las opciones primera y quinta para ver la relación estacional desde los dos hemisferios.
 
 *Fuente de los modelos: [Paul Sarando, opciones de sincronización de Shire Reckoning](https://psarando.github.io/shire-reckoning/). La cuenta del noveno día de Postyule es un ejemplo aritmético de Aglarond.*
 
@@ -339,9 +339,9 @@ Las fechas civiles de la tabla son resultados de estos modelos de consulta, no f
 
 **Advertencia:** algunos ejemplos revelan sucesos importantes de El Señor de los Anillos.
 
-¿Qué fecha civil moderna correspondería a un hito de 3019 de la Tercera Edad? El Apéndice B registra el encuentro de Celeborn y Thranduil el 6 de abril; su nota 32 aclara que los meses y días se expresan según la Comarca, de modo que la nomenclatura traducida da 6 de Astron. El Apéndice D, por separado, relaciona de manera aproximada el Yestarë de Imladris con esa fecha hobbit. La fecha del encuentro es histórica dentro del relato; el Yestarë anual se obtiene con el anclaje y las reglas propias de Rivendel. Por eso, el 6 de Astron no debe leerse como un comienzo universal del año élfico. Ninguno de esos datos fija un año gregoriano de nuestra civilización.
+¿Qué fecha gregoriana correspondería a un hito de 3019 de la Tercera Edad? El Apéndice B registra el encuentro de Celeborn y Thranduil el 6 de abril; su nota 32 aclara que los meses y días se expresan según la Comarca, de modo que la nomenclatura traducida da 6 de Astron. El Apéndice D, por separado, relaciona de manera aproximada el Yestarë de Imladris con esa fecha hobbit. La fecha del encuentro es histórica dentro del relato; el Yestarë anual se obtiene con el anclaje y las reglas propias de Rivendel. Por eso, el 6 de Astron no debe leerse como un comienzo universal del año élfico. Ninguno de esos datos fija un año gregoriano de nuestra civilización.
 
-Una simulación histórica conserva, hasta donde permiten las fuentes, reglas y relaciones entre los calendarios ficticios a lo largo de los siglos. Luego añade una fecha de partida externa para estudiar sus equivalencias. En los modelos preconfigurados, la fecha del acontecimiento dentro de la Tierra Media permanece; lo que cambiamos es su posición en nuestra escala civil. Los anclajes personalizados pueden modificar también algunas relaciones internas.
+Una simulación histórica conserva, hasta donde permiten las fuentes, reglas y relaciones entre los calendarios ficticios a lo largo de los siglos. Luego añade una fecha de partida externa para estudiar sus equivalencias. En los modelos preconfigurados, la fecha del acontecimiento dentro de la Tierra Media permanece; lo que cambiamos es su posición en el calendario gregoriano. Los anclajes personalizados pueden modificar también algunas relaciones internas.
 
 Por eso, una fecha antes de nuestra era o incluso miles de años en el futuro no es necesariamente un fallo. Puede ser simplemente la coordenada que resulta de usar otra referencia. Llamamos **gregoriano proléptico** a extender las reglas gregorianas a períodos anteriores a su adopción real; sirve para calcular, no significa que ese calendario estuviera en uso entonces. La numeración astronómica tiene año 0 (equivalente a 1 a. C.); la numeración histórica convencional pasa directamente de 1 a. C. a 1 d. C.
 
@@ -363,7 +363,7 @@ Por eso, una fecha antes de nuestra era o incluso miles de años en el futuro no
 
 ### Cómo interpretar los modelos más allá de sus nombres
 
-**Modelos cronológicos.** En la alineación con la Segunda Edad, el calendario civil proporciona una escala de medida para estudiar intercalaciones. En la de los Años del Sol, el origen se lleva más atrás, a una escala asociada con la Primera Edad. En ninguno de los casos la coincidencia numérica identifica un año histórico real de nuestro mundo con una Edad de Tolkien.
+**Modelos cronológicos.** En la alineación con la Segunda Edad, el calendario gregoriano proporciona una escala de medida para estudiar intercalaciones. En la de los Años del Sol, el origen se lleva más atrás, a una escala asociada con la Primera Edad. En ninguno de los casos la coincidencia numérica identifica un año histórico real de nuestro mundo con una Edad de Tolkien.
 
 **Modelos lunares.** No buscan encontrar el año real de la Guerra del Anillo. Permiten que un lector explore el cielo de un período conocido en relación con ese relato. La propuesta de 1941–42 se vincula con el estudio de Wayne G. Hammond y Christina Scull sobre la composición de la obra; 2017–18 y 2020–21 son relecturas de Sarando; la opción austral 2025–26 traslada el ejercicio a la temporada opuesta. Ninguna recrea necesariamente todas las observaciones celestes a la perfección.
 
@@ -391,7 +391,7 @@ Dos días más tarde, el 8 de Astron, Frodo y Sam son recibidos en el Campo de C
 - Del 1 al 8 de Astron contamos ocho días.
 - Seis más ocho son catorce: es el día 14 del año, no el día 14 del primer mes del Nuevo Cómputo.
 
-:::figure:05_dos_yestare|En esta reconstrucción, Yestarë de Gondor cae el 25 de Rethe y el modelo de Rivendel sitúa su Yestarë cerca del encuentro histórico del 6 de Astron, once días después. Cormallen llega dos días más tarde. El 6 de Astron no es una fecha universal de Yestarë: cada año se calcula con las reglas y el anclaje de Rivendel. Las equivalencias civiles corresponden solo al modelo lunar 2020–21.
+:::figure:05_dos_yestare|En esta reconstrucción, Yestarë de Gondor cae el 25 de Rethe y el modelo de Rivendel sitúa su Yestarë cerca del encuentro histórico del 6 de Astron, once días después. Cormallen llega dos días más tarde. El 6 de Astron no es una fecha universal de Yestarë: cada año se calcula con las reglas y el anclaje de Rivendel. Las equivalencias gregorianas corresponden solo al modelo lunar 2020–21.
 
 | Acontecimiento | Fecha de la Comarca (T. E. 3019 / 1419) | Nuevo Cómputo · día del año | Luna 2020–21 |
 | --- | --- | --- | --- |
@@ -408,15 +408,15 @@ Las fechas de la última columna corresponden únicamente al modelo de relectura
 3. [Cambia a la sincronización de Beda](#taller/nuevo-elfico/guia-9/elfico-beda), sin cambiar el acontecimiento ni el momento del día. Observa la equivalencia gregoriana proléptica que produce este modelo. El encuentro permanece el 6 de Astron; el Yestarë de Rivendel sigue su propio anclaje y reglas.
 4. Vuelve al modelo lunar y selecciona el día de la caída de Sauron. Identifica Yestarë **del Nuevo Cómputo de Gondor**, no de Rivendel.
 
-El valor de este ejercicio está en distinguir la relación interna que Tolkien nos proporcionó de las hipótesis modernas que permiten situarla en una escala civil. Si modificamos orígenes personalizados, la concordancia interna también puede cambiar; el simulador debe informar de ello.
+El valor de este ejercicio está en distinguir la relación interna que Tolkien nos proporcionó de las hipótesis modernas que permiten situarla en el calendario gregoriano. Si modificamos orígenes personalizados, la concordancia interna también puede cambiar; el simulador debe informar de ello.
 
-*Fuentes literarias: Tolkien, Apéndice B (cronología de 3019), Apéndice D (Nuevo Cómputo), libro VI, capítulo 4 (Campo de Cormallen). Correspondencias civiles: Paul Sarando, [simulación histórica](https://psarando.github.io/shire-reckoning/Middle-earth-simulation.html) y [relectura lunar](https://psarando.github.io/shire-reckoning/Lunar_Readalong.html). El conteo de los días es una explicación editorial de Aglarond.*
+*Fuentes literarias: Tolkien, Apéndice B (cronología de 3019), Apéndice D (Nuevo Cómputo), libro VI, capítulo 4 (Campo de Cormallen). Correspondencias gregorianas: Paul Sarando, [simulación histórica](https://psarando.github.io/shire-reckoning/Middle-earth-simulation.html) y [relectura lunar](https://psarando.github.io/shire-reckoning/Lunar_Readalong.html). El conteo de los días es una explicación editorial de Aglarond.*
 
 ### ¿Cómo leer las fechas de la cronología?
 
 Las abreviaturas S. E., T. E. y C. E. identifican la Segunda, Tercera y Cuarta Edad. **C. C.** indica el Cómputo de la Comarca; **S. R.** aparece en fuentes en inglés como *Shire Reckoning* para ese mismo cómputo. **a. C.** significa «antes de Cristo» y se usa para una equivalencia gregoriana, no para fechar la cronología interna de Tolkien. El año de la Comarca tiene su propia numeración. Según el Apéndice D, el año 1 del Cómputo de la Comarca corresponde a 1601 de la Tercera Edad; por tanto, 3019 − 1600 = 1419 de la Comarca. La coincidencia de esos dos números no necesita ningún anclaje gregoriano. Es una equivalencia interna de la historia. El año 1300 de la Tercera Edad corresponde al inicio tradicional de la numeración de Bree.
 
-**Para explorar:** busca un acontecimiento de 3019 y cambia el modelo sin cambiarlo. El panel deberá presentar tanto su fecha dentro de la narración como la fecha civil correspondiente al modelo.
+**Para explorar:** busca un acontecimiento de 3019 y cambia el modelo sin cambiarlo. El panel deberá presentar tanto su fecha dentro de la narración como la equivalencia gregoriana del modelo.
 
 *Fuentes de los modelos: [Paul Sarando, simulación histórica y sus supuestos](https://psarando.github.io/shire-reckoning/Middle-earth-simulation.html); Tolkien, apéndices B y D para equivalencias internas; cada modelo debe conservar el crédito a su autor.*
 
@@ -457,7 +457,7 @@ Al abrir el Almanaque con la relectura lunar 2020–21, el 8 de Rethe se sitúa 
 
 La siguiente vez que leas estas escenas, intenta imaginar a los personajes bajo el mismo cielo. La Luna no sólo ambienta la novela: conecta sucesos que se desarrollan a lo lejos y que el lector conoce por separado.
 
-**Para explorar:** [abre el modelo 2020–21 en 8 Rethe](#taller/simulacion/cuaderno-10/luna-rethe-8) y [compáralo con 24 Rethe](#taller/simulacion/cuaderno-10/luna-rethe-24). Luego selecciona el [modelo de 1941–42](#taller/luna-1941/cuaderno-10) y observa la nueva correspondencia civil, sin cambiar la fecha interna. Si deseas repetir la experiencia en otro año, puedes elegir un anclaje personalizado; verifica la fase real con efemérides de tu ciudad.
+**Para explorar:** [abre el modelo 2020–21 en 8 Rethe](#taller/simulacion/cuaderno-10/luna-rethe-8) y [compáralo con 24 Rethe](#taller/simulacion/cuaderno-10/luna-rethe-24). Luego selecciona el [modelo de 1941–42](#taller/luna-1941/cuaderno-10) y observa la nueva equivalencia gregoriana, sin cambiar la fecha interna. Si deseas repetir la experiencia en otro año, puedes elegir un anclaje personalizado; verifica la fase real con efemérides de tu ciudad.
 
 *Fuentes: Tolkien, Libro IV, capítulo 6, y Libro V, capítulo 1; calendario de relectura de Sarando; [NASA, fases de la Luna](https://science.nasa.gov/moon/moon-phases/).*
 
@@ -468,7 +468,7 @@ La siguiente vez que leas estas escenas, intenta imaginar a los personajes bajo 
 - Usa el modelo adaptado al hemisferio sur cuando quieras explorar las estaciones australes.
 - No es necesario leer la novela en orden cronológico para disfrutar el ejercicio. Puedes seguir el orden narrativo original y utilizar esta guía para relacionar escenas simultáneas.
 
-**Para explorar:** compara los modelos de 1941–42 y 2020–21 en un mismo día del relato. ¿Cambió la fecha del acontecimiento hobbit? ¿Cambió la fecha civil? ¿Es idéntica la fase lunar bajo ambas propuestas? Ahí está el verdadero valor del ejercicio.
+**Para explorar:** compara los modelos de 1941–42 y 2020–21 en un mismo día del relato. ¿Cambió la fecha del acontecimiento hobbit? ¿Cambió su equivalencia gregoriana? ¿Es idéntica la fase lunar bajo ambas propuestas? Ahí está el verdadero valor del ejercicio.
 
 *Fuentes: [NASA, fases lunares](https://science.nasa.gov/moon/moon-phases/); J. R. R. Tolkien, El Señor de los Anillos, libros III–V y apéndice B; Hammond y Scull, The Lord of the Rings: A Reader’s Companion (referencia indirecta a través de Sarando). Itinerario didáctico seleccionado por Aglarond a partir del método de [The Lord of the Rings Lunar Readalong (en inglés)](https://psarando.github.io/shire-reckoning/Lunar_Readalong.html). No sustituye su calendario diario ni pretende reproducirlo íntegramente.*
 

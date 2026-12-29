@@ -75,6 +75,8 @@ describe("exportación iCalendar de Aglarond", () => {
         expect(ics).toContain("DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101");
         expect(ics).toContain("Almanaque de Aglarond");
         expect(ics).toContain("Referencia del Apéndice D");
+        expect(ics).toContain("Equivalencias gregorianas calculadas");
+        expect(ics).toContain("Equivalencia gregoriana calculada");
     });
 
     it("mantiene UIDs únicos y estables por sistema, configuración y fecha", () => {
@@ -147,6 +149,8 @@ describe("exportación iCalendar de Aglarond", () => {
 
         try {
             act(() => root.render(<ICalendarExport date={new Date(2028, 0, 1)} options={options} names="appendixD" />));
+            expect(host.textContent).toContain("Año gregoriano");
+            expect(host.textContent).not.toContain("Año civil");
             const labels = Array.from(host.querySelectorAll("label"));
             const modelSelect = labels.find((label) => label.textContent?.includes("Sincronización de Rivendel"))?.querySelector("select");
             const rulesSelect = labels.find((label) => label.textContent?.includes("Reglas de intercalación de Rivendel"))?.querySelector("select");

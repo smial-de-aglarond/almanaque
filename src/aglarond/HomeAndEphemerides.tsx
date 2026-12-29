@@ -94,7 +94,7 @@ function StoryEventCard({ occurrence, model, year }: { occurrence: StoryOccurren
         <p>{occurrence.event.description}</p>
         <dl className="ephemeris-facts">
             <div><dt>Fecha interna · Cómputo de la Comarca</dt><dd>{occurrence.calendarLabel}</dd></div>
-            <div><dt>Proyección civil · {year}</dt><dd>{occurrence.calendarLabel} → {civilDateLabel(occurrence.date)}</dd></div>
+            <div><dt>Equivalencia gregoriana · {year}</dt><dd>{occurrence.calendarLabel} → {civilDateLabel(occurrence.date)}</dd></div>
             <div><dt>Modelo</dt><dd>{model}</dd></div>
             <div><dt>Fuente</dt><dd>{occurrence.event.source}</dd></div>
         </dl>
@@ -116,7 +116,7 @@ function CivilEventCard({ occurrence, year }: { occurrence: Extract<EfemerideOcc
         <h3>{event.title}</h3>
         <p>{event.description}</p>
         <dl className="ephemeris-facts">
-            <div><dt>Fecha civil fija · {year}</dt><dd>{civilDateLabel(occurrence.date)}</dd></div>
+            <div><dt>Fecha gregoriana fija · {year}</dt><dd>{civilDateLabel(occurrence.date)}</dd></div>
             {event.originYear !== undefined && <div><dt>Fecha original</dt><dd>{civilDateLabel(fullYearDate(event.originYear, event.month, event.day))}</dd></div>}
             {elapsed !== undefined && <div><dt>Tiempo transcurrido</dt><dd>{elapsed === 0 ? "Este año coincide con la fecha de origen." : `${elapsed} ${elapsed === 1 ? "año" : "años"} desde ${event.category === "publication" ? "la primera publicación" : "el acontecimiento"}.`}</dd></div>}
             {event.localTime && <div><dt>Hora del brindis</dt><dd>{String(event.localTime.hour).padStart(2, "0")}:{String(event.localTime.minute).padStart(2, "0")} según la hora local de cada participante.</dd></div>}
@@ -312,29 +312,29 @@ export function EphemeridesPage(props: EphemeridesPageProps) {
         <section className="ephemerides-intro">
             <span className="eyebrow">EFEMÉRIDES · RELATO, MODELO Y COMUNIDAD</span>
             <h1>Una historia, <em>varios calendarios.</em></h1>
-            <p>Estas fechas ponen en diálogo la cronología interna de Tolkien, una proyección civil calculada por el Almanaque y las conmemoraciones modernas. Cada capa tiene su propio significado. Las publicaciones se registran por su primera aparición británica en inglés, no por las fechas de sus traducciones al español.</p>
+            <p>Estas fechas ponen en diálogo la cronología interna de Tolkien, una equivalencia gregoriana calculada por el Almanaque y las conmemoraciones modernas. Cada capa tiene su propio significado. Las publicaciones se registran por su primera aparición británica en inglés, no por las fechas de sus traducciones al español.</p>
             <button type="button" className="text-button" onClick={props.onOpenGuide}>Leer la explicación sobre sincronizaciones en la Guía ↗</button>
         </section>
         <QueryDateForm {...props} idPrefix="ephemerides"/>
         {props.shareState && <ShareQueryControl state={props.shareState} initialError={props.shareError} />}
         <ToastCountdown mode="compact" />
         <section className="ephemeris-controls" aria-label="Filtros de efemérides">
-            <label>Año civil<input type="number" value={civilYearInput} onChange={(event) => setCivilYearInput(event.target.value)} aria-describedby="civil-year-help"/></label>
+            <label>Año gregoriano<input type="number" value={civilYearInput} onChange={(event) => setCivilYearInput(event.target.value)} aria-describedby="civil-year-help"/></label>
             <label>Tipo de fecha<select value={criterion} onChange={(event) => setCriterion(event.target.value as typeof criterion)}><option value="all">Todas</option><option value="story">Fechas del relato</option><option value="community">Conmemoraciones de la comunidad</option><option value="tolkien-life">Vida de J. R. R. Tolkien</option><option value="publication">Aniversarios de publicación</option></select></label>
             <label>Acontecimiento<select value={eventId} onChange={(event) => setEventId(event.target.value)}><option value="all">Todos los acontecimientos</option><optgroup label="En el relato">{storyEfemerides.map((event) => <option key={event.id} value={event.id}>{event.title}</option>)}</optgroup><optgroup label="Conmemoraciones de la comunidad">{civilEfemerides.filter((event) => event.category === "community").map((event) => <option key={event.id} value={event.id}>{event.title}</option>)}</optgroup><optgroup label="Vida de J. R. R. Tolkien">{civilEfemerides.filter((event) => event.category === "tolkien-life").map((event) => <option key={event.id} value={event.id}>{event.title}</option>)}</optgroup><optgroup label="Primeras publicaciones">{civilEfemerides.filter((event) => event.category === "publication").map((event) => <option key={event.id} value={event.id}>{event.title}</option>)}</optgroup></select></label>
             <label>Sincronización de Comarca y Gondor<select value={modelIndex} onChange={(event) => props.onOptionsChange(setShireScheme(props.options, Number(event.target.value)))}>{modelIndex < 0 && <option value={-1} disabled>Origen personalizado (actual)</option>}{shireSchemes.map((scheme, index) => <option key={scheme} value={index}>{scheme}</option>)}</select></label>
-            <p className="ephemeris-active-model"><strong>Modelo activo:</strong> {activeModel}. La fecha del relato permanece fija; esta proyección civil cambia con el modelo.</p>
+            <p className="ephemeris-active-model"><strong>Modelo activo:</strong> {activeModel}. La fecha del relato permanece fija; la equivalencia gregoriana cambia con el modelo.</p>
             <span className="sr-only" id="civil-year-help">Admite años negativos y el año cero con numeración astronómica.</span>
         </section>
 
         <section className="ephemeris-explanation-grid" aria-label="Cómo leer una efeméride">
             <article><span>A</span><h2>En el relato</h2><p>La fecha interna, el año y la Edad corresponden a la cronología de Tolkien. No dependen del lugar donde se encuentre quien consulta.</p></article>
-            <article><span>B</span><h2>Según el modelo</h2><p>La equivalencia gregoriana se calcula para el año civil seleccionado. Es una proyección de consulta, no una fecha histórica establecida por Tolkien.</p></article>
-            <article><span>C</span><h2>Conmemoración civil</h2><p>Fechas como el 25 de marzo y el 22 de septiembre se muestran aparte. Son días modernos de lectura o celebración, no conversiones automáticas.</p></article>
+            <article><span>B</span><h2>Según el modelo</h2><p>La equivalencia gregoriana se calcula para el año seleccionado. Es una proyección de consulta, no una fecha histórica establecida por Tolkien.</p></article>
+            <article><span>C</span><h2>Conmemoración de la comunidad</h2><p>Fechas como el 25 de marzo y el 22 de septiembre se muestran aparte. Son días modernos de lectura o celebración, no conversiones automáticas.</p></article>
         </section>
 
         <section className="ephemeris-list" aria-labelledby="ephemeris-list-heading">
-            <div className="section-title"><div><span className="eyebrow">Año civil seleccionado · {civilYear}</span><h2 id="ephemeris-list-heading">Fechas para consultar</h2></div><span className="ephemeris-count">{filtered.length} {filtered.length === 1 ? "resultado" : "resultados"}</span></div>
+            <div className="section-title"><div><span className="eyebrow">Año gregoriano seleccionado · {civilYear}</span><h2 id="ephemeris-list-heading">Fechas para consultar</h2></div><span className="ephemeris-count">{filtered.length} {filtered.length === 1 ? "resultado" : "resultados"}</span></div>
             {filtered.length ? <div className="ephemeris-results">{filtered.map((item) => item.kind === "story" ? <StoryEventCard key={occurrenceRenderKey(item)} occurrence={item} year={civilYear} model={activeModel}/> : <CivilEventCard key={occurrenceRenderKey(item)} occurrence={item} year={civilYear}/>)}</div> : <p className="ephemeris-empty">No hay resultados para estos filtros en {civilYear}. Cambia el tipo de fecha o selecciona otro año.</p>}
         </section>
         <section className="lunar-sequence-card">

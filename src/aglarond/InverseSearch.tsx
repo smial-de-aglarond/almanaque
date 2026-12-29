@@ -130,7 +130,7 @@ export function InverseSearch({
         <header className="inverse-search-heading">
             <span className="eyebrow">BÚSQUEDA INVERSA</span>
             <h2 id="inverse-search-title">De la Tierra Media a nuestro calendario</h2>
-            <p>Elige una fecha interna y el motor de los calendarios buscará qué fecha civil gregoriana le corresponde bajo la sincronización y las reglas activas.</p>
+            <p>Elige una fecha interna y el motor de los calendarios buscará qué fecha gregoriana le corresponde bajo la sincronización y las reglas activas.</p>
         </header>
         <form className="inverse-search-form" onSubmit={submit}>
             <label>Cómputo
@@ -177,7 +177,7 @@ export function InverseSearch({
         {message && <p className="inverse-message" role="status">{message}</p>}
         {matches.length > 0 && <section className="inverse-results" aria-live="polite" aria-labelledby="inverse-result-title">
             <h3 id="inverse-result-title">{selectedYearLabel}: {isSpecial ? dayLabel({ day: specialDay, month: 0, weekDay: 0, gregorian: matches[0].gregorian }, system, names) : `${day} de ${monthName(system, Number(month), names)}`}</h3>
-            <p>Encontré {matches.length === 1 ? "esta equivalencia civil" : `${matches.length} equivalencias civiles`} para la fecha interna. El año del calendario consultado y el año gregoriano se muestran por separado.</p>
+            <p>Encontré {matches.length === 1 ? "esta equivalencia gregoriana" : `${matches.length} equivalencias gregorianas`} para la fecha interna. El año del calendario consultado y el año gregoriano se muestran por separado.</p>
             {matches.map((match) => {
                 const equivalences = systems.map((item) => {
                     const calendar = getCalendar(match.gregorian, item.id, options);
@@ -198,7 +198,7 @@ export function InverseSearch({
                     {onOpenInCalendars && <button type="button" onClick={() => onOpenInCalendars(match.gregorian, system, options, names)}>Abrir en los almanaques conservando este modelo</button>}
                 </article>;
             })}
-            <p className="inverse-civil-note">La fecha gregoriana es una equivalencia calculada con el origen y las reglas indicados; no es una fecha civil canónica fijada por Tolkien.</p>
+            <p className="inverse-civil-note">La fecha gregoriana es una equivalencia calculada con el origen y las reglas indicados; Tolkien no la fijó como fecha de nuestro calendario.</p>
         </section>}
     </section>;
 }

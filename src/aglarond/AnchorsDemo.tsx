@@ -31,8 +31,8 @@ export default function AnchorsDemo() {
     const modelA = anchorData(23, day);
     const modelB = anchorData(anchorB, day);
     const difference = modelB.difference;
-    const change = difference === 0 ? "Las fechas civiles coinciden." :
-        `La fecha civil de B está ${Math.abs(difference)} ${Math.abs(difference) === 1 ? "día" : "días"} ${difference > 0 ? "después" : "antes"}.`;
+    const change = difference === 0 ? "Las fechas gregorianas coinciden." :
+        `La fecha gregoriana de B está ${Math.abs(difference)} ${Math.abs(difference) === 1 ? "día" : "días"} ${difference > 0 ? "después" : "antes"}.`;
 
     return <section className="anchors-demo" aria-label="Ejercicio interactivo: dos cintas del tiempo">
         <div className="anchors-demo-controls">
@@ -57,6 +57,6 @@ export default function AnchorsDemo() {
         <p className="anchors-demo-result" role="status" aria-live="polite" aria-atomic="true">
             El {day} de Afteryule cae el {longCivilDate(modelA.selected)} en A y el {longCivilDate(modelB.selected)} en B. {change}
         </p>
-        <p className="anchors-demo-note">Ejercicio de conteo civil entre diciembre de 2025 y enero de 2026. Las casillas muestran hitos, no una escala continua.</p>
+        <p className="anchors-demo-note">Ejercicio de conteo de días gregorianos entre diciembre de 2025 y enero de 2026. Las casillas muestran hitos, no una escala continua.</p>
     </section>;
 }

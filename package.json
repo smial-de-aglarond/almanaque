@@ -68,7 +68,7 @@
   },
   "scripts": {
     "build:aglarond": "webpack --mode=production --node-env=production --config webpack.aglarond.config.js && python execution/package_aglarond_distribution.py build/aglarond",
-    "preview:aglarond": "python execution/serve_prototype.py",
+    "preview:aglarond": "python -m http.server 8797 --bind 127.0.0.1 --directory build/aglarond",
     "test:aglarond": "jest --runInBand src/aglarond/__tests__",
     "start": "npm run storybook",
     "storybook": "storybook dev -p 9009",

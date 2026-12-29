@@ -17,7 +17,7 @@ Requisitos: Node.js 22 o una versión compatible con el proyecto, npm y Python 3
 
 El sitio se genera en build/aglarond/. El ZIP de fuentes incluye las dependencias y recursos necesarios para reproducir la compilación; omite los originales locales de alta resolución y las notas internas del manuscrito de trabajo. Para servirlo localmente:
 
-    python execution/serve_prototype.py --port 8797 --directory build/aglarond
+    python -m http.server 8797 --bind 127.0.0.1 --directory build/aglarond
 
 Abre http://127.0.0.1:8797/. La compilación incluye el sitio, el Taller, los avisos, la licencia EPL-1.0 y aglarond-source.zip, una copia del código fuente público con los recursos necesarios para reproducir el build.
 

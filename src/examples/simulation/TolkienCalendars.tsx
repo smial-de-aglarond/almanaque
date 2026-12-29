@@ -368,13 +368,13 @@ export const SimulatedTolkienCalendars = (
     const modelDescription = [
         "Alinea la numeración gregoriana con los años de la Segunda Edad. Es una escala de comparación, no una fecha de inicio establecida por Tolkien.",
         "Relaciona las fases lunares observables de 2025–26, desde el hemisferio sur, con los sucesos de la Guerra del Anillo. Es una reconstrucción moderna.",
-        "Usa las fases lunares de 2020–21 como apoyo para releer los sucesos de 3018–19. La cronología interna permanece; cambia la equivalencia civil propuesta.",
+        "Usa las fases lunares de 2020–21 como apoyo para releer los sucesos de 3018–19. La cronología interna permanece; cambia la equivalencia gregoriana propuesta.",
         "Usa las fases lunares de 2017–18 para acompañar la cronología de la Guerra del Anillo. La cercanía de ciclos lunares no fija una fecha canónica.",
         "Relaciona el relato con las fases lunares de 1941–42, época vinculada con la composición de la obra. No significa que los hechos ocurrieran entonces.",
         "Alinea los Años del Sol con años gregorianos para comparar duraciones. El origen elegido es parte del modelo.",
         "Aplica la propuesta de Beda como posible punto de alineación para la Cuarta Edad.",
         "Aplica la propuesta de James Strom, basada en una reconstrucción astronómica moderna.",
-        "Aplica la alineación propuesta por Joe Bartram para relacionar años de la Comarca y años civiles.",
+        "Aplica la alineación propuesta por Joe Bartram para relacionar años de la Comarca y años gregorianos.",
         "Aplica la hipótesis de Paul Sarando basada en Stellarium y su lectura de The Nature of Middle-earth. Es un modelo moderno, no una fecha fijada por Tolkien.",
     ][calendarRules] || "Las fechas de origen se eligieron manualmente. Las correspondencias resultantes dependen de esos puntos de partida.";
     const modelNameEs = [

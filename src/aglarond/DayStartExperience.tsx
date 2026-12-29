@@ -218,7 +218,7 @@ function makeCardData(
         const nextCivil = addSolarCivilDays(date, 1);
         return {
             currentCivil,
-            status: "Aún no llega la próxima medianoche: la Comarca conserva esta fecha civil. Paul Sarando infiere de la cronología del relato que la jornada hobbit cambia entonces; el Apéndice D no lo formula con igual claridad.",
+            status: "Aún no llega la próxima medianoche: la Comarca aún cuenta este mismo día. Paul Sarando infiere de la cronología del relato que la jornada hobbit cambia entonces; el Apéndice D no lo formula con igual claridad.",
             startLabel: `${datePartsLabel(date)} · 00:00 (${place.timeZone})`,
             nextLabel: `${datePartsLabel(nextCivil)} · 00:00 (${place.timeZone})`,
         };
@@ -244,7 +244,7 @@ function makeCardData(
     return {
         currentCivil,
         status: beforeSunrise
-            ? "Gondor todavía conserva la fecha civil anterior; el cambio llega con la salida del Sol."
+            ? "Gondor conserva el día anterior hasta la salida del Sol."
             : "La salida del Sol ya abrió el día narrativo de Gondor.",
         startLabel: boundaryLabel(start || null, place.timeZone),
         nextLabel: boundaryLabel(next || null, place.timeZone),
@@ -852,7 +852,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                     </form>}
                     <button type="button" className="day-start-clear-button" onClick={cancelCityPicker}>Cancelar</button>
                 </div>}
-                <p className="day-start-base-note">La fecha civil principal sigue la del dispositivo. La zona de referencia determina únicamente el cielo y los horarios solares. Modelo activo: <strong>{activeModelDescription(options)}</strong></p>
+                <p className="day-start-base-note">La fecha principal sigue el día local del dispositivo. La zona de referencia determina únicamente el cielo y los horarios solares. Modelo activo: <strong>{activeModelDescription(options)}</strong></p>
                 {geolocationPending && <p className="day-start-feedback" role="status">Esperando la respuesta del navegador; no se comparte ninguna ubicación.</p>}
                 {geoMessage && <p className="day-start-feedback" role="status">{geoMessage}</p>}
                 {candidateCity && candidateSource === "detected" && <div className="day-start-city-confirmation" role="group" aria-label="Confirmación de ciudad detectada">

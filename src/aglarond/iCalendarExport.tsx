@@ -50,7 +50,7 @@ function civilDateKey(date: Date): string {
 function formatIcsDate(date: Date): string {
     const year = date.getFullYear();
     if (year < EXPORTABLE_MIN_YEAR || year > 9999) {
-        throw new RangeError("iCalendar solo admite aquí fechas civiles de los años 0001 a 9999.");
+        throw new RangeError("iCalendar solo admite aquí fechas gregorianas de los años 0001 a 9999.");
     }
     return `${pad(year, 4)}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
 }
@@ -150,7 +150,7 @@ export function calendarExportEvents(
     names: Names
 ): CalendarExportEvent[] {
     if (!Number.isInteger(civilYear) || civilYear < EXPORTABLE_MIN_YEAR || civilYear > EXPORTABLE_MAX_YEAR) {
-        throw new RangeError(`El año civil debe estar entre ${EXPORTABLE_MIN_YEAR} y ${EXPORTABLE_MAX_YEAR}.`);
+        throw new RangeError(`El año gregoriano debe estar entre ${EXPORTABLE_MIN_YEAR} y ${EXPORTABLE_MAX_YEAR}.`);
     }
     if (!selectedSystems.length) return [];
 
@@ -205,7 +205,7 @@ export function createICalendarText(
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         `X-WR-CALNAME:${escapeICalendarText(`Almanaque de Aglarond · ${civilYear}`)}`,
-        "X-WR-CALDESC:Fechas civiles calculadas para un año y una configuración concretos. No se repiten automáticamente en años posteriores.",
+        "X-WR-CALDESC:Equivalencias gregorianas calculadas para un año y una configuración concretos. No se repiten automáticamente en años posteriores.",
     ];
 
     events.forEach((event) => {
@@ -215,7 +215,7 @@ export function createICalendarText(
         const summary = `${systemName} · ${event.label}`;
         const description = [
             `Fecha interna: ${event.label}, año ${event.internalYear} del cómputo.`,
-            `Equivalencia civil calculada: ${civilDate(event.civilDate)}.`,
+            `Equivalencia gregoriana calculada: ${civilDate(event.civilDate)}.`,
             `Modelo de sincronización: ${modelLabel(event.system, options)}.`,
             `Reglas: ${rulesLabel(event.system, options)}.`,
             `Nomenclatura: ${namingLabel(names)}.`,
@@ -329,12 +329,12 @@ export function ICalendarExport({ date, options: initialOptions, names: initialN
             <header className="ical-export-header">
                 <p className="eyebrow">INTEROPERABILIDAD · ARCHIVO .ICS</p>
                 <h2 id="ical-export-title">Exporta un año de calendarios</h2>
-                <p>Prepara eventos de día completo calculados para el año civil elegido. El archivo conserva esta conversión concreta y no repite las fechas automáticamente en años posteriores.</p>
+                <p>Prepara eventos de día completo calculados para el año gregoriano elegido. El archivo conserva esta conversión concreta y no repite las fechas automáticamente en años posteriores.</p>
             </header>
 
             <div className="ical-export-controls">
                 <label>
-                    Año civil gregoriano
+                    Año gregoriano
                     <input
                         type="number"
                         min={EXPORTABLE_MIN_YEAR}
@@ -345,7 +345,7 @@ export function ICalendarExport({ date, options: initialOptions, names: initialN
                         aria-describedby="ical-year-help"
                     />
                 </label>
-                <p id="ical-year-help" className="ical-help">La exportación admite años civiles 1–9998. Las fechas a. C. no se exportan porque no se representa aquí la numeración histórica en un archivo de fechas gregorianas.</p>
+                <p id="ical-year-help" className="ical-help">La exportación admite años gregorianos 1–9998. Las fechas a. C. no se exportan porque no se representa aquí la numeración histórica en un archivo de fechas gregorianas.</p>
 
                 <fieldset>
                     <legend>Cómputos que se incluirán</legend>
@@ -419,7 +419,7 @@ export function ICalendarExport({ date, options: initialOptions, names: initialN
                 </p>
             </div>
 
-            {!validYear && <p className="ical-error" role="alert">Escribe un año civil entre 1 y 9998. El año 0 y las fechas a. C. requieren una convención histórica que iCalendar no expresa en esta herramienta.</p>}
+            {!validYear && <p className="ical-error" role="alert">Escribe un año gregoriano entre 1 y 9998. El año 0 y las fechas a. C. requieren una convención histórica que iCalendar no expresa en esta herramienta.</p>}
             {validYear && !selectedSystems.length && <p className="ical-error" role="alert">Selecciona al menos un cómputo.</p>}
 
             {validYear && selectedSystems.length > 0 && (
@@ -448,7 +448,7 @@ export function ICalendarExport({ date, options: initialOptions, names: initialN
             <details className="ical-format-note">
                 <summary>Qué contiene el archivo</summary>
                 <p>Los eventos son de día completo y usan un fin exclusivo al día siguiente. Cada año exportado contiene fechas calculadas de nuevo; no se agregan repeticiones anuales. La fecha gregoriana es la equivalencia del modelo activo y se incluye junto con el año interno, la regla de intercalación y la nomenclatura.</p>
-                <p>Este formato se ofrece para años civiles 1–9998. No se exportan años a. C.; no se convierten de forma silenciosa al año astronómico.</p>
+                <p>Este formato se ofrece para años gregorianos 1–9998. No se exportan años a. C.; no se convierten de forma silenciosa al año astronómico.</p>
             </details>
         </section>
     );
