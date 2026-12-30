@@ -22,13 +22,46 @@ import {
 } from "./solarLocations";
 import { SolarCycleTimeline } from "./SolarCycleTimeline";
 import chroniclerIcon from "./assets/icono-cronista-lineal.svg";
+import chroniclerDayAnimation from "./assets/cronista/cronista-dia.webp";
+import chroniclerDayStatic from "./assets/cronista/cronista-dia-estatico.webp";
+import chroniclerNightAnimation from "./assets/cronista/cronista-noche.webp";
+import chroniclerNightStatic from "./assets/cronista/cronista-noche-estatico.webp";
+import chroniclerDawnAnimation from "./assets/cronista/cronista-madrugada.webp";
+import chroniclerDawnStatic from "./assets/cronista/cronista-madrugada-estatico.webp";
 import "./DayStartExperience.css";
 
 type ReferencePlace = SolarReferenceCity;
 type ReferenceMode = "automatic" | "saved" | "temporary";
 type CityCandidateSource = "detected" | "manual";
 type SkyScene = "dawn" | "day" | "dusk" | "night" | "no-sun";
-type ReviewScenario = "actual" | "dawn" | "day" | "dusk" | "night" | "juarez-buenos-aires" | "before-midnight" | "after-midnight" | "polar";
+export type ChroniclerAvatarState = "day" | "night" | "madrugada";
+
+const chroniclerAnimatedAssets: Record<ChroniclerAvatarState, string> = {
+    day: chroniclerDayAnimation,
+    night: chroniclerNightAnimation,
+    madrugada: chroniclerDawnAnimation,
+};
+const chroniclerStaticAssets: Record<ChroniclerAvatarState, string> = {
+    day: chroniclerDayStatic,
+    night: chroniclerNightStatic,
+    madrugada: chroniclerDawnStatic,
+};
+const chroniclerAvatarAlt: Record<ChroniclerAvatarState, string> = {
+    day: "El Cronista de las Cavernas saluda con un tarro de cerveza.",
+    night: "El Cronista de las Cavernas lleva un farol durante la noche.",
+    madrugada: "El Cronista de las Cavernas duerme en una banca durante la madrugada.",
+};
+
+// The approved day/night WebP assets contain 29 frames totaling 3.6 seconds.
+const CHRONICLER_GREETING_ANIMATION_MS = 3_600;
+const CHRONICLER_GREETING_INTERVAL_MS = 30_000;
+
+export function chroniclerAvatarState(events: SolarEvents | undefined, now: Date): ChroniclerAvatarState | undefined {
+    if (!events || events.condition !== "normal" || !events.sunrise || !events.sunset) return undefined;
+    if (now.getTime() < events.sunrise.getTime()) return "madrugada";
+    if (now.getTime() < events.sunset.getTime()) return "day";
+    return "night";
+}
 
 function initialSolarReference(timeZoneProvider?: () => string): { timeZone: string; place: ReferencePlace | null; mode: ReferenceMode } {
     let timeZone = "";
@@ -120,9 +153,7 @@ export function sunIllustrationPosition(now: Date, events: SolarEvents | undefin
         progress = .985;
         opacity = instant > sunset ? Math.max(.2, 1 - (instant - sunset) / hour * .72) : .92;
     } else if (instant < sunrise || instant > sunset) {
-        // The review-only daytime palette uses a centered illustrative Sun.
-        // In the automatic scene, this branch is only used by a mismatched
-        // visual override; no astronomical position is being claimed.
+        // A centered Sun here is illustrative only; no astronomical position is claimed.
         progress = .5;
     } else {
         progress = Math.max(0, Math.min(1, (instant - sunrise) / (sunset - sunrise)));
@@ -144,30 +175,6 @@ function nextMidnightAt(now: Date, timeZone: string): Date {
         else low = middle;
     }
     return new Date(high);
-}
-
-function instantForLocalCivilTime(parts: SolarDateParts, hour: number, minute: number, timeZone: string): Date {
-    const target = new Date(0);
-    target.setUTCHours(hour, minute, 0, 0);
-    target.setUTCFullYear(parts.year, parts.month, parts.day);
-    let instant = target.getTime();
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-        const formatted = new Intl.DateTimeFormat("en-US", {
-            timeZone,
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23",
-        }).formatToParts(new Date(instant));
-        const value = (key: Intl.DateTimeFormatPartTypes) => Number(formatted.find((part) => part.type === key)?.value);
-        const wall = new Date(0);
-        wall.setUTCHours(value("hour"), value("minute"), 0, 0);
-        wall.setUTCFullYear(value("year"), value("month") - 1, value("day"));
-        instant += target.getTime() - wall.getTime();
-    }
-    return new Date(instant);
 }
 
 function placeEvents(parts: SolarDateParts, place: ReferencePlace): SolarEvents {
@@ -324,21 +331,22 @@ function activeModelDescription(options: Options): string {
 }
 
 const deviceNow = () => new Date();
-const reviewPolarPlace: ReferencePlace = {
-    id: "review-longyearbyen",
-    label: "Longyearbyen, Svalbard (muestra local)",
-    latitude: 78.2232,
-    longitude: 15.6469,
-    timeZone: "Europe/Oslo",
-    aliases: [],
-};
 
 export function DayStartExperience({ today, manual, options, names, onReturnToToday, nowProvider = deviceNow, timeZoneProvider }: DayStartExperienceProps) {
     const [initialReference] = useState(() => initialSolarReference(timeZoneProvider));
-    const reviewMode = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("review") === "1";
     const [active, setActive] = useState(true);
-    const [reviewScenario, setReviewScenario] = useState<ReviewScenario>("actual");
     const [now, setNow] = useState(() => new Date(nowProvider().getTime()));
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+        typeof window !== "undefined" && typeof window.matchMedia === "function"
+            ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            : false
+    );
+    const [greetingAnimationActive, setGreetingAnimationActive] = useState(false);
+    const [greetingAnimationCycle, setGreetingAnimationCycle] = useState(0);
+    const [skyIsVisible, setSkyIsVisible] = useState(false);
+    const [documentIsVisible, setDocumentIsVisible] = useState(() =>
+        typeof document === "undefined" || document.visibilityState !== "hidden"
+    );
     const [place, setPlace] = useState<ReferencePlace | null>(initialReference.place);
     const [referenceMode, setReferenceMode] = useState<ReferenceMode>(initialReference.mode);
     const [cityPickerOpen, setCityPickerOpen] = useState(false);
@@ -354,6 +362,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     const [automaticResetFailed, setAutomaticResetFailed] = useState(false);
     const [geoMessage, setGeoMessage] = useState("");
     const requestEpoch = useRef(0);
+    const skyFigureRef = useRef<HTMLElement | null>(null);
     const detectDeviceTimeZone = timeZoneProvider || (() => {
         try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }
         catch { return ""; }
@@ -362,6 +371,55 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
 
     useEffect(() => () => {
         requestEpoch.current += 1;
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+        const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const update = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
+        setPrefersReducedMotion(preference.matches);
+        if (typeof preference.addEventListener === "function") {
+            preference.addEventListener("change", update);
+            return () => preference.removeEventListener("change", update);
+        }
+        preference.addListener(update);
+        return () => preference.removeListener(update);
+    }, []);
+
+    useEffect(() => {
+        const target = skyFigureRef.current;
+        if (!active || !target) {
+            setSkyIsVisible(false);
+            return;
+        }
+        if (typeof IntersectionObserver === "undefined") {
+            const updateVisibility = () => {
+                const bounds = target.getBoundingClientRect();
+                const hasLayout = bounds.width > 0 || bounds.height > 0;
+                setSkyIsVisible(!hasLayout || (bounds.bottom > 0 && bounds.top < window.innerHeight));
+            };
+            updateVisibility();
+            window.addEventListener("scroll", updateVisibility, { passive: true });
+            window.addEventListener("resize", updateVisibility);
+            return () => {
+                window.removeEventListener("scroll", updateVisibility);
+                window.removeEventListener("resize", updateVisibility);
+            };
+        }
+        setSkyIsVisible(false);
+        const observer = new IntersectionObserver((entries) => {
+            const entry = entries.find((candidate) => candidate.target === target);
+            if (entry) setSkyIsVisible(entry.isIntersecting && entry.intersectionRatio > 0);
+        }, { threshold: 0.01 });
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [active]);
+
+    useEffect(() => {
+        const updateVisibility = () => setDocumentIsVisible(document.visibilityState !== "hidden");
+        updateVisibility();
+        document.addEventListener("visibilitychange", updateVisibility);
+        return () => document.removeEventListener("visibilitychange", updateVisibility);
     }, []);
 
     const referenceDate = useMemo(() => place ? civilDateAt(now, place.timeZone) : undefined, [now, place]);
@@ -375,7 +433,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     }, [place, referenceDate && partsKey(referenceDate)]);
 
     useEffect(() => {
-        if (!active || manual || (reviewMode && reviewScenario !== "actual")) return;
+        if (!active || manual) return;
         let timeout: number | undefined;
         const update = () => {
             const nextZone = detectDeviceTimeZone();
@@ -426,60 +484,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
             window.removeEventListener("pageshow", recheck);
             document.removeEventListener("visibilitychange", visibility);
         };
-    }, [active, manual, place, place?.timeZone, referenceDate && partsKey(referenceDate), nowProvider, timeZoneProvider, referenceMode, deviceTimeZone, reviewMode, reviewScenario]);
-
-    const chooseReviewScenario = (scenario: ReviewScenario) => {
-        setReviewScenario(scenario);
-        if (scenario === "actual") {
-            const timeZone = detectDeviceTimeZone();
-            const saved = loadSavedSolarCity();
-            setDeviceTimeZone(timeZone);
-            setPlace(saved || cityForTimeZone(timeZone) || null);
-            setReferenceMode(saved ? "saved" : "automatic");
-            setNow(new Date(nowProvider().getTime()));
-            return;
-        }
-        const install = (reference: ReferencePlace, instant: Date, deviceZone: string) => {
-            setDeviceTimeZone(deviceZone);
-            setPlace(reference);
-            setReferenceMode("temporary");
-            setNow(instant);
-            setCityPickerOpen(false);
-            setCandidateCity(null);
-            setCandidateSource(null);
-        };
-        const denver = cityById("denver")!;
-        const buenosAires = cityById("buenos-aires")!;
-        const juarezZone = "America/Ciudad_Juarez";
-        if (scenario === "juarez-buenos-aires") {
-            install(buenosAires, new Date("2027-01-04T01:00:00.000Z"), juarezZone);
-            return;
-        }
-        if (scenario === "before-midnight") {
-            install(buenosAires, instantForLocalCivilTime({ year: 2027, month: 0, day: 3 }, 23, 45, buenosAires.timeZone), juarezZone);
-            return;
-        }
-        if (scenario === "after-midnight") {
-            install(buenosAires, instantForLocalCivilTime({ year: 2027, month: 0, day: 4 }, 0, 15, buenosAires.timeZone), juarezZone);
-            return;
-        }
-        if (scenario === "polar") {
-            install(reviewPolarPlace, instantForLocalCivilTime({ year: 2026, month: 11, day: 28 }, 12, 0, reviewPolarPlace.timeZone), reviewPolarPlace.timeZone);
-            return;
-        }
-        const reviewDate = { year: 2027, month: 5, day: 21 };
-        const solar = placeEvents(reviewDate, denver);
-        if (!solar.sunrise || !solar.sunset) return;
-        const daylight = solar.sunset.getTime() - solar.sunrise.getTime();
-        const instant = scenario === "dawn"
-            ? new Date(solar.sunrise.getTime() + 20 * 60_000)
-            : scenario === "day"
-                ? new Date(solar.sunrise.getTime() + daylight / 2)
-                : scenario === "dusk"
-                    ? new Date(solar.sunset.getTime() - 20 * 60_000)
-                    : new Date(solar.sunset.getTime() + 2 * 60 * 60_000);
-        install(denver, instant, denver.timeZone);
-    };
+    }, [active, manual, place, place?.timeZone, referenceDate && partsKey(referenceDate), nowProvider, timeZoneProvider, referenceMode, deviceTimeZone]);
 
     const invalidateGeolocation = () => {
         requestEpoch.current += 1;
@@ -662,6 +667,38 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     };
 
     const events = adjacentEvents;
+    const selectedChroniclerState = chroniclerAvatarState(events?.current, now);
+    const canAnimateChronicler = active && skyIsVisible && documentIsVisible && !prefersReducedMotion;
+
+    useEffect(() => {
+        if (!selectedChroniclerState || selectedChroniclerState === "madrugada" || !canAnimateChronicler) {
+            setGreetingAnimationActive(false);
+            return;
+        }
+        let cancelled = false;
+        let stopTimeout: number | undefined;
+        let repeatTimeout: number | undefined;
+        const playGreeting = () => {
+            if (cancelled) return;
+            setGreetingAnimationCycle((cycle) => cycle + 1);
+            setGreetingAnimationActive(true);
+            stopTimeout = window.setTimeout(() => setGreetingAnimationActive(false), CHRONICLER_GREETING_ANIMATION_MS);
+            repeatTimeout = window.setTimeout(playGreeting, CHRONICLER_GREETING_INTERVAL_MS);
+        };
+        playGreeting();
+        return () => {
+            cancelled = true;
+            if (stopTimeout !== undefined) window.clearTimeout(stopTimeout);
+            if (repeatTimeout !== undefined) window.clearTimeout(repeatTimeout);
+            setGreetingAnimationActive(false);
+        };
+    }, [selectedChroniclerState, canAnimateChronicler]);
+
+    const useAnimatedChronicler = !!selectedChroniclerState && canAnimateChronicler
+        && (selectedChroniclerState === "madrugada" || greetingAnimationActive);
+    const chroniclerAvatarSource = selectedChroniclerState
+        ? useAnimatedChronicler ? chroniclerAnimatedAssets[selectedChroniclerState] : chroniclerStaticAssets[selectedChroniclerState]
+        : undefined;
     const cards = place && referenceDate && events && !manual
         ? systems.map((system) => {
             const card = makeCardData(system.id, now, referenceDate, place, events.yesterday, events.current, events.tomorrow);
@@ -707,41 +744,39 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     const shortBoundaryLabel = (label: string) => place ? label.replace(` (${place.timeZone})`, "") : label;
     return <section className="day-start-experience" aria-label="El ciclo del día">
         <div className="day-start-controls">
-            <button type="button" className="day-start-toggle" aria-expanded={active} aria-controls="day-start-content" onClick={activate}>
+            <button type="button" className="day-start-toggle" aria-expanded={active} aria-controls={active ? "day-start-content" : undefined} onClick={activate}>
                 {active ? "Ocultar ventana al cielo" : "Explorar el comienzo del día"}
             </button>
             <a className="day-start-guide-link" href="#guia/7">Leer la explicación ampliada en la Guía ↗</a>
         </div>
-        {reviewMode && active && <div className="day-start-review-tools">
-            <strong>Vista local de revisión</strong>
-            <label className="day-start-review-scenario">
-                <span>Escenario local</span>
-                <select value={reviewScenario} onChange={(event) => chooseReviewScenario(event.target.value as ReviewScenario)}>
-                    <option value="actual">Hora y referencia actuales</option>
-                    <option value="dawn">Amanecer · Denver</option>
-                    <option value="day">Día · Denver</option>
-                    <option value="dusk">Ocaso · Denver</option>
-                    <option value="night">Noche · Denver</option>
-                    <option value="juarez-buenos-aires">Ciudad Juárez 18:00 · Buenos Aires 22:00</option>
-                    <option value="before-midnight">Antes de medianoche · Buenos Aires</option>
-                    <option value="after-midnight">Después de medianoche · Buenos Aires</option>
-                    <option value="polar">Noche polar · Longyearbyen</option>
-                </select>
-            </label>
-            <p className="day-start-scene-description">Las muestras son temporales, no se guardan y no cambian preferencias ni cómputos.</p>
-        </div>}
         {active && <div id="day-start-content" className="day-start-content">
-            <figure className="day-start-sky" data-sky-state={skyScene} aria-label={`Paisaje ilustrativo de ${sceneName.toLocaleLowerCase("es-MX")}`}>
+            <figure className="day-start-sky" ref={(element) => { skyFigureRef.current = element; }} data-sky-state={skyScene} aria-label={`Paisaje ilustrativo de ${sceneName.toLocaleLowerCase("es-MX")}`}>
                 <div className="day-start-sky-content">
                     <h2 id="day-start-title" className="day-start-sky-title">El ciclo del día</h2>
                     <div className="day-start-chronicle-signature">
                         <img className="day-start-chronicle-mark" src={chroniclerIcon} alt="" aria-hidden="true" />
                         <span className="day-start-chronicle-credit">El cronista de las cavernas</span>
                     </div>
-                    <p className="day-start-chronicle-message">
+                    <div className="day-start-chronicle-visit">
+                        <div className="day-start-chronicle-avatar-column">
+                            <div
+                                className={`day-start-chronicle-avatar${selectedChroniclerState ? ` is-${selectedChroniclerState}` : " is-unavailable"}`}
+                                data-avatar-state={selectedChroniclerState || "unavailable"}
+                                data-motion={selectedChroniclerState ? useAnimatedChronicler ? "animated" : "static" : "none"}
+                                data-greeting-cycle={greetingAnimationCycle}
+                            >
+                                {selectedChroniclerState && skyIsVisible && chroniclerAvatarSource
+                                    ? <img key={`${selectedChroniclerState}-${useAnimatedChronicler && selectedChroniclerState !== "madrugada" ? greetingAnimationCycle : useAnimatedChronicler ? "loop" : "static"}`} src={chroniclerAvatarSource} width="576" height="384" alt={chroniclerAvatarAlt[selectedChroniclerState]} decoding="async" loading="eager" />
+                                    : selectedChroniclerState
+                                        ? <span className="day-start-chronicle-avatar-placeholder" aria-hidden="true" />
+                                        : <span className="day-start-chronicle-avatar-unavailable" role="note">No asignamos un estado visual sin amanecer y ocaso calculables.</span>}
+                            </div>
+                        </div>
+                        <p className="day-start-chronicle-message">
                         <span className="day-start-chronicle-greeting">{chronicleGreeting} Desde las profundidades de Aglarond te doy la bienvenida.</span>
                         <span className="day-start-chronicle-narrative">{chronicleNarrative}</span>
-                    </p>
+                        </p>
+                    </div>
                     <div className={`day-start-sky-clock-panel ${clocksMatch ? "is-shared" : "is-split"}`} aria-label="Hora del dispositivo y referencia solar">
                         {clocksMatch ? <div className="day-start-sky-clock-cell">
                             <span>Referencia solar · {place?.label}</span>
@@ -790,24 +825,6 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                 </article>)}
                 </section>
             </details>
-            {reviewMode && reviewScenario === "juarez-buenos-aires" && <aside className="day-start-review-case" aria-label="Caso de revisión, 3 de enero de 2027">
-                <div className="day-start-review-case-copy">
-                    <span className="eyebrow">CASO DE REVISIÓN · DATOS FIJOS</span>
-                    <h3>Una noche, dos relojes</h3>
-                    <p>El instante de ejemplo es el mismo: Ciudad Juárez marca las 18:00 y Buenos Aires las 22:00.</p>
-                </div>
-                <div className="day-start-review-clocks">
-                    <p><strong>Dispositivo</strong><span>Ciudad Juárez · 3 ene 2027 · 18:00</span></p>
-                    <p><strong>Referencia solar</strong><span>Buenos Aires · 3 ene 2027 · 22:00</span></p>
-                </div>
-                <p className="day-start-review-toast"><strong>Faltan 3 horas</strong> para el brindis de las 21:00 en la hora del dispositivo.</p>
-                <ul className="day-start-review-boundaries">
-                    <li><strong>Rivendel:</strong> ya comenzó un nuevo día al ponerse el Sol, a las 20:09 (hace 1 h 51 min).</li>
-                    <li><strong>La Comarca:</strong> aún no llega la medianoche; el cambio será a las 00:00 (en 2 h).</li>
-                    <li><strong>Gondor:</strong> el próximo día comenzará al amanecer, a las 05:44 del 4 de enero.</li>
-                </ul>
-                <small>Horarios solares de muestra calculados para Buenos Aires; no alteran la consulta ni las preferencias del lector.</small>
-            </aside>}
             {manual ? <aside className="day-start-manual-note" role="note">
                 <strong>Consulta manual activa.</strong> La fecha elegida en Calendarios permanece intacta. Esta experiencia usa el tiempo real del dispositivo y no sustituye esa consulta.
                 {onReturnToToday && <button type="button" className="text-button" onClick={onReturnToToday}>Volver a Hoy para activar el seguimiento</button>}

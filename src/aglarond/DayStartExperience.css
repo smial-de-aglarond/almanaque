@@ -198,20 +198,6 @@
 .day-start-boundary p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.52; }
 .day-start-boundary p strong, .day-start-boundary p b { color: var(--ink); }
 .day-start-boundary .day-start-next-boundary { padding-top: 8px; border-top: 1px solid rgba(155, 203, 220, .16); }
-.day-start-review-case { display: grid; grid-template-columns: minmax(190px, .9fr) minmax(240px, 1.1fr) minmax(175px, .8fr); align-items: center; gap: 14px 24px; padding: 16px 18px; border: 1px solid rgba(121, 215, 237, .4); border-radius: 10px; background: linear-gradient(110deg, rgba(13, 48, 67, .94), rgba(19, 47, 70, .9)); }
-.day-start-review-case-copy { min-width: 0; }
-.day-start-review-case-copy h3 { margin: 4px 0 6px; font-size: 22px; }
-.day-start-review-case-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.day-start-review-clocks { min-width: 0; display: grid; gap: 6px; }
-.day-start-review-clocks p { display: grid; gap: 2px; margin: 0; }
-.day-start-review-clocks strong { color: var(--blue); font-size: 11px; }
-.day-start-review-clocks span { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.day-start-review-toast { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.day-start-review-toast strong { display: block; color: var(--ink); font: 25px/1.1 Georgia, "Times New Roman", serif; font-variant-numeric: tabular-nums; }
-.day-start-review-boundaries { grid-column: 1 / -1; display: grid; gap: 6px; margin: 0; padding: 12px 0 0; border-top: 1px solid rgba(155, 203, 220, .2); list-style: none; }
-.day-start-review-boundaries li { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.day-start-review-boundaries strong { color: var(--ink); }
-.day-start-review-case > small { grid-column: 1 / -1; color: #9ab7c7; font-size: 10px; line-height: 1.45; }
 .day-start-five-details, .day-start-reference-details { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .day-start-five-details summary, .day-start-reference-details summary { min-height: 46px; display: flex; align-items: center; padding: 9px 2px; color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
 .day-start-five-details > p { max-width: 74ch; margin: 2px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
@@ -229,10 +215,6 @@
 @media (prefers-reduced-motion: reduce) {
     .day-start-sky, .sky-stars, .sky-sun, .sky-moon, .sky-ridge-back, .sky-ridge-mid, .sky-ridge-front, .sky-crystal-river, .sky-crystal-line { transition: none; animation: none; }
 }
-@media (max-width: 900px) {
-    .day-start-review-case { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .day-start-review-toast { grid-column: 1 / -1; }
-}
 @media (max-width: 700px) {
     .day-start-heading { align-items: flex-start; }
     .day-start-clock-strip { grid-template-columns: minmax(0, 1fr); }
@@ -241,8 +223,6 @@
     .day-start-boundary { padding: 12px; }
     .day-start-sky { height: 205px; }
     .day-start-five-detail-list { grid-template-columns: minmax(0, 1fr); }
-    .day-start-review-case { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; }
-    .day-start-review-toast, .day-start-review-boundaries, .day-start-review-case > small { grid-column: 1; }
     .day-start-sky figcaption { align-items: flex-start; flex-direction: column; gap: 3px; }
     .day-start-sky figcaption span { text-align: left; }
 }
@@ -253,12 +233,11 @@
     .day-start-sky-overline { top: 10px; left: 12px; right: 12px; font-size: 11px; }
     .day-start-clock-cell { padding: 11px 12px; }
     .day-start-clock-cell strong { font-size: 18px; }
-    .day-start-review-case-copy h3 { font-size: 20px; }
 }
 
 .day-start-no-sun-sample { margin: -5px 0 0; padding: 10px 12px; border: 1px solid rgba(229, 188, 106, .38); border-radius: 7px; background: rgba(57, 47, 26, .22); color: #f0d9a4; font-size: 12px; line-height: 1.5; }
 
-/* Fase 7A refinement: compact narration, an integrated sky clock, and review-only controls. */
+/* Fase 7A refinement: compact narration and an integrated sky clock. */
 .day-start-experience { margin: 24px 0 22px; }
 .day-start-heading { align-items: center; }
 .day-start-heading h2 { margin: 0; font-size: clamp(23px, 2.7vw, 32px); }
@@ -268,8 +247,6 @@
 .day-start-chronicle-greeting { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.3; }
 .day-start-chronicle h3 { margin: 0; color: var(--ink); font: clamp(17px, 1.8vw, 22px)/1.35 Georgia, "Times New Roman", serif; }
 .day-start-day-message p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
-.day-start-review-tools { display: grid; gap: 7px; padding: 9px 11px; border: 1px dashed rgba(121, 215, 237, .55); border-radius: 7px; background: rgba(7, 25, 39, .7); }
-.day-start-review-tools > strong { color: var(--blue); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
 .day-start-scene-description { margin: 0; }
 .day-start-sky { height: clamp(190px, 22vw, 270px); }
 .day-start-sky-clock-panel { position: absolute; z-index: 2; top: 10px; left: 10px; right: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -293,7 +270,6 @@
 .day-start-boundary-times p { display: grid; gap: 2px; margin: 0; padding-top: 5px; border-top: 1px solid rgba(155, 203, 220, .16); font-size: 11px; line-height: 1.3; }
 .day-start-boundary-times p span { color: var(--muted); font-size: 10px; }
 .day-start-boundary-times p strong { color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.day-start-review-case { gap: 12px 18px; }
 .day-start-five-details summary, .day-start-reference-details summary { min-height: 42px; }
 .sky-sun { transform-origin: 440px 190px; }
 @media (max-width: 700px) {
@@ -320,7 +296,6 @@
     .day-start-chronicle h3 { font-size: 16px; }
     .day-start-boundaries { gap: 6px; }
     .day-start-boundary { padding: 8px 10px; }
-    .day-start-review-case { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Fase 7A · cronista y lectura visual del ciclo, sin cubrir el horizonte. */
@@ -380,10 +355,6 @@
 .day-start-boundary-details .day-start-boundaries { padding: 4px 0 12px; }
 .day-start-boundary-details .day-start-boundary { padding: 10px 11px; }
 .day-start-polar-note { margin: 0; }
-.day-start-review-scenario { min-width: 0; display: grid; grid-template-columns: minmax(115px, .3fr) minmax(0, 1fr); align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
-.day-start-review-scenario > span { color: var(--ink); font-weight: 650; }
-.day-start-review-scenario select { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: #0b2639; color: var(--ink); font: inherit; }
-.day-start-review-scenario select:focus-visible { outline: 3px solid #89e7ff; outline-offset: 3px; }
 @media (max-width: 820px) {
     .day-start-sky-intro { grid-template-columns: minmax(0, 1fr); gap: 11px; }
     .day-start-sky-clock-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -405,10 +376,60 @@
     .day-start-chronicle-greeting { font-size: 14px; }
     .day-start-chronicle h3 { font-size: 17px; }
     .day-start-sky { height: 145px; }
-    .day-start-review-scenario { grid-template-columns: minmax(0, 1fr); gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .day-start-sky, .sky-stars, .sky-sun, .sky-moon, .sky-ridge-back, .sky-ridge-mid, .sky-ridge-front, .sky-frost-caps, .sky-mountain-mist, .sky-ridge-highlight, .sky-crystal-river, .sky-crystal-line { transition: none; animation: none; }
+}
+
+/* Avatar aprobado del Cronista: lienzo 3:2 estable para los tres recursos. */
+.day-start-chronicle-visit {
+    display: grid;
+    grid-template-columns: minmax(230px, 255px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 30px);
+    width: min(100%, 1000px);
+}
+.day-start-chronicle-avatar-column {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-width: 0;
+}
+.day-start-chronicle-avatar {
+    display: grid;
+    place-items: center;
+    width: min(100%, 255px);
+    aspect-ratio: 3 / 2;
+}
+.day-start-chronicle-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 8px rgba(0, 7, 18, .58));
+}
+.day-start-chronicle-avatar-placeholder { display: block; width: 100%; aspect-ratio: 3 / 2; }
+.day-start-chronicle-avatar-unavailable {
+    max-width: 220px;
+    color: #f0e4d3;
+    font-size: 11px;
+    line-height: 1.4;
+    text-shadow: 0 1px 4px rgba(0, 8, 18, .9);
+}
+.day-start-chronicle-visit .day-start-chronicle-message {
+    width: 100%;
+    max-width: 760px;
+    text-align: left;
+}
+@media (max-width: 700px) {
+    .day-start-chronicle-visit { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; width: min(100%, 560px); }
+    .day-start-chronicle-avatar-column { width: 100%; }
+    .day-start-chronicle-avatar { width: min(70vw, 225px); }
+    .day-start-chronicle-visit .day-start-chronicle-message { max-width: 54ch; font-size: 14px; line-height: 1.38; text-align: center; }
+}
+@media (max-width: 380px) {
+    .day-start-chronicle-avatar { width: min(68vw, 205px); }
+    .day-start-chronicle-visit .day-start-chronicle-message { font-size: 13px; line-height: 1.4; }
 }
 
 /* Fase 7A final refinement: leave the illustrated horizon unobstructed. */
@@ -650,7 +671,6 @@
     font-size: 12px;
     line-height: 1.55;
 }
-.day-start-review-tools { margin-bottom: 9px; }
 @media (max-width: 700px) {
     .day-start-controls { flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
     .day-start-controls .day-start-toggle { width: auto; max-width: 100%; }

@@ -4,7 +4,7 @@ import { act } from "react-dom/test-utils";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { dayLabel, defaults, getCalendar, selectedDay, setRivendellScheme } from "../calendar";
-import { chronicleGreetingForDevice, chronicleNarrativeForReference, DayStartExperience, dayStartPlaces, narrativeDateForSystem, sunIllustrationPosition } from "../DayStartExperience";
+import { chroniclerAvatarState, chronicleGreetingForDevice, chronicleNarrativeForReference, DayStartExperience, dayStartPlaces, narrativeDateForSystem, sunIllustrationPosition } from "../DayStartExperience";
 import { civilDateAt, SolarEvents, solarEventsForCivilDate } from "../solarTime";
 import { civilDateFromParts } from "../today";
 
@@ -253,30 +253,266 @@ describe("voz editorial del cronista de las cavernas", () => {
         expect(chronicleNarrativeForReference(new Date(), null, undefined)).toBe(narrative);
     });
 
-    it("simula escenarios con hora y referencia temporales sin guardar preferencias", () => {
-        const previousUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-        window.history.replaceState({}, "", "/?review=1");
+    it("no expone controles locales de prueba en la experiencia normal", () => {
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2027, month: 5, day: 21 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => new Date("2027-06-21T16:00:00.000Z")}
+            timeZoneProvider={() => "America/Denver"}
+        />));
+        expect(host.querySelector(".day-start-review-tools")).toBeNull();
+        expect(host.querySelector(".day-start-review-scenario")).toBeNull();
+        expect(host.textContent).not.toContain("Una noche, dos relojes");
+        expect(host.querySelector(".day-start-sky")?.getAttribute("data-sky-state")).toBe("day");
+    });
+});
+
+describe("animación del Cronista", () => {
+    it("selecciona madrugada, día y noche solo en las transiciones solares calculadas", () => {
+        const sunrise = new Date("2027-06-21T11:00:00.000Z");
+        const sunset = new Date("2027-06-22T03:00:00.000Z");
+        const events: SolarEvents = { sunrise, sunset, condition: "normal" };
+        expect(chroniclerAvatarState(events, new Date(sunrise.getTime() - 1))).toBe("madrugada");
+        expect(chroniclerAvatarState(events, sunrise)).toBe("day");
+        expect(chroniclerAvatarState(events, sunset)).toBe("night");
+        expect(chroniclerAvatarState({ sunrise: null, sunset: null, condition: "polar-day" }, new Date())).toBeUndefined();
+        expect(chroniclerAvatarState({ sunrise: null, sunset: null, condition: "polar-night" }, new Date())).toBeUndefined();
+    });
+
+    it("activa el saludo al entrar, lo detiene a los 3.6 s, repite a los 30 s y cancela temporizadores al salir", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const previousObserver = globalThis.IntersectionObserver;
+        const observers: Array<{ trigger: (visible: boolean) => void }> = [];
+        class ControlledObserver {
+            private target: Element | null = null;
+            constructor(private callback: IntersectionObserverCallback) {}
+            observe(target: Element) { this.target = target; observers.push(this); }
+            disconnect() {}
+            trigger(visible: boolean) {
+                if (!this.target) return;
+                this.callback([{
+                    target: this.target,
+                    isIntersecting: visible,
+                    intersectionRatio: visible ? 1 : 0,
+                } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+            }
+        }
+        Object.defineProperty(globalThis, "IntersectionObserver", {
+            configurable: true,
+            value: ControlledObserver as unknown as typeof IntersectionObserver,
+        });
+        const originalVisibility = Object.getOwnPropertyDescriptor(document, "visibilityState");
+        const setVisibility = (visibility: "visible" | "hidden") => {
+            Object.defineProperty(document, "visibilityState", { configurable: true, value: visibility });
+            act(() => document.dispatchEvent(new Event("visibilitychange")));
+        };
+        const motion = () => host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion");
+        const cycle = () => Number(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle"));
         try {
-            const now = new Date("2027-01-04T01:00:00.000Z");
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 5, day: 21 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => new Date("2027-06-21T16:00:00.000Z")}
+                timeZoneProvider={() => "America/Denver"}
+            />));
+            expect(motion()).toBe("static");
+            const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+            if (!observer) throw new Error("No se creó el observador de visibilidad");
+            act(() => observer.trigger(true));
+            expect(motion()).toBe("animated");
+            expect(cycle()).toBe(1);
+            act(() => jest.advanceTimersByTime(3_600));
+            expect(motion()).toBe("static");
+            act(() => jest.advanceTimersByTime(26_399));
+            expect(cycle()).toBe(1);
+            act(() => jest.advanceTimersByTime(1));
+            expect(motion()).toBe("animated");
+            expect(cycle()).toBe(2);
+            act(() => observer.trigger(false));
+            expect(motion()).toBe("static");
+            act(() => jest.advanceTimersByTime(90_000));
+            expect(cycle()).toBe(2);
+            act(() => observer.trigger(true));
+            expect(motion()).toBe("animated");
+            expect(cycle()).toBe(3);
+            setVisibility("hidden");
+            expect(motion()).toBe("static");
+            act(() => jest.advanceTimersByTime(90_000));
+            expect(cycle()).toBe(3);
+            setVisibility("visible");
+            expect(motion()).toBe("animated");
+            expect(cycle()).toBe(4);
+        } finally {
+            if (originalVisibility) Object.defineProperty(document, "visibilityState", originalVisibility);
+            else delete (document as any).visibilityState;
+            if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
+            else delete (globalThis as any).IntersectionObserver;
+        }
+    });
+
+    it("cambia a madrugada en la medianoche de referencia aunque el dispositivo conserve la fecha anterior", () => {
+        let now = new Date("2027-01-04T02:59:59.000Z");
+        const previousObserver = globalThis.IntersectionObserver;
+        const observers: Array<{ trigger: (visible: boolean) => void }> = [];
+        class ControlledObserver {
+            private target: Element | null = null;
+            constructor(private callback: IntersectionObserverCallback) {}
+            observe(target: Element) { this.target = target; observers.push(this); }
+            disconnect() {}
+            trigger(visible: boolean) {
+                if (!this.target) return;
+                this.callback([{
+                    target: this.target,
+                    isIntersecting: visible,
+                    intersectionRatio: visible ? 1 : 0,
+                } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+            }
+        }
+        Object.defineProperty(globalThis, "IntersectionObserver", {
+            configurable: true,
+            value: ControlledObserver as unknown as typeof IntersectionObserver,
+        });
+        try {
             act(() => root.render(<DayStartExperience
                 today={{ year: 2027, month: 0, day: 3 }}
                 manual={false}
                 options={defaults()}
                 names="appendixD"
-                nowProvider={() => now}
+                nowProvider={() => new Date(now)}
                 timeZoneProvider={() => "America/Ciudad_Juarez"}
             />));
-            const selector = host.querySelector<HTMLSelectElement>(".day-start-review-scenario select");
-            if (!selector) throw new Error("No se encontró el selector de escenarios locales");
-            act(() => {
-                Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(selector, "day");
-                selector.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-            expect(host.querySelector(".day-start-sky")?.getAttribute("data-sky-state")).toBe("day");
-            expect(host.querySelector(".day-start-chronicle-narrative")?.textContent).toContain("El Sol ilumina los caminos");
-            expect(localStorage.getItem("aglarond.day-start.city.v1")).toBeNull();
+            chooseBuenosAires();
+            const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+            if (!observer) throw new Error("No se creó el observador de visibilidad");
+            act(() => observer.trigger(true));
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-avatar-state")).toBe("night");
+            now = new Date("2027-01-04T03:00:00.000Z");
+            act(() => window.dispatchEvent(new Event("focus")));
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-avatar-state")).toBe("madrugada");
+            const deviceCell = Array.from(host.querySelectorAll<HTMLElement>(".day-start-sky-clock-cell"))
+                .find((cell) => cell.textContent?.includes("Hora del dispositivo"));
+            expect(deviceCell?.textContent).toContain("3 de enero de 2027");
+            expect(referenceClockText()).toContain("00:00");
+            expect(referenceClockText()).toContain("4 de enero de 2027");
         } finally {
-            window.history.replaceState({}, "", previousUrl || "/");
+            if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
+            else delete (globalThis as any).IntersectionObserver;
+        }
+    });
+
+    it("mantiene el bucle dormido mientras está visible y lo detiene al ocultar la ventana al cielo", () => {
+        jest.useFakeTimers({ now: new Date("2027-06-21T10:00:00.000Z") });
+        const previousObserver = globalThis.IntersectionObserver;
+        const observers: Array<{ trigger: (visible: boolean) => void }> = [];
+        class ControlledObserver {
+            private target: Element | null = null;
+            constructor(private callback: IntersectionObserverCallback) {}
+            observe(target: Element) { this.target = target; observers.push(this); }
+            disconnect() {}
+            trigger(visible: boolean) {
+                if (!this.target) return;
+                this.callback([{
+                    target: this.target,
+                    isIntersecting: visible,
+                    intersectionRatio: visible ? 1 : 0,
+                } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+            }
+        }
+        Object.defineProperty(globalThis, "IntersectionObserver", {
+            configurable: true,
+            value: ControlledObserver as unknown as typeof IntersectionObserver,
+        });
+        try {
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 5, day: 21 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => new Date("2027-06-21T10:00:00.000Z")}
+                timeZoneProvider={() => "America/Denver"}
+            />));
+            const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+            if (!observer) throw new Error("No se creó el observador de visibilidad");
+            act(() => observer.trigger(true));
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-avatar-state")).toBe("madrugada");
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("animated");
+            const cycle = host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle");
+            act(() => jest.advanceTimersByTime(90_000));
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("animated");
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle")).toBe(cycle);
+            clickButton("Ocultar ventana al cielo");
+            expect(host.querySelector(".day-start-chronicle-avatar")).toBeNull();
+            const toggle = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("Explorar el comienzo del día"));
+            expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+            expect(toggle?.hasAttribute("aria-controls")).toBe(false);
+            expect(host.textContent).toContain("Explorar el comienzo del día");
+            act(() => jest.advanceTimersByTime(90_000));
+            expect(host.querySelector(".day-start-chronicle-avatar")).toBeNull();
+        } finally {
+            if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
+            else delete (globalThis as any).IntersectionObserver;
+        }
+    });
+
+    it("respeta prefers-reduced-motion sin ofrecer un botón de pausa", () => {
+        const previousMatchMedia = window.matchMedia;
+        const previousObserver = globalThis.IntersectionObserver;
+        const observers: Array<{ trigger: (visible: boolean) => void }> = [];
+        class ControlledObserver {
+            private target: Element | null = null;
+            constructor(private callback: IntersectionObserverCallback) {}
+            observe(target: Element) { this.target = target; observers.push(this); }
+            disconnect() {}
+            trigger(visible: boolean) {
+                if (!this.target) return;
+                this.callback([{
+                    target: this.target,
+                    isIntersecting: visible,
+                    intersectionRatio: visible ? 1 : 0,
+                } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+            }
+        }
+        Object.defineProperty(globalThis, "IntersectionObserver", {
+            configurable: true,
+            value: ControlledObserver as unknown as typeof IntersectionObserver,
+        });
+        Object.defineProperty(window, "matchMedia", {
+            configurable: true,
+            value: (query: string) => ({
+                matches: query.includes("prefers-reduced-motion"),
+                media: query,
+                onchange: null,
+                addListener: () => undefined,
+                removeListener: () => undefined,
+                addEventListener: () => undefined,
+                removeEventListener: () => undefined,
+                dispatchEvent: () => false,
+            } as unknown as MediaQueryList),
+        });
+        try {
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 5, day: 21 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => new Date("2027-06-21T16:00:00.000Z")}
+                timeZoneProvider={() => "America/Denver"}
+            />));
+            const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+            if (!observer) throw new Error("No se creó el observador de visibilidad");
+            act(() => observer.trigger(true));
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("static");
+            expect(Array.from(host.querySelectorAll("button")).some((button) => /pausar movimiento/i.test(button.textContent || ""))).toBe(false);
+        } finally {
+            if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
+            else delete (globalThis as any).IntersectionObserver;
+            if (previousMatchMedia) Object.defineProperty(window, "matchMedia", { configurable: true, value: previousMatchMedia });
+            else delete (window as any).matchMedia;
         }
     });
 });

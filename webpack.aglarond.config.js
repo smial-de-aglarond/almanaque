@@ -33,7 +33,7 @@ module.exports = {
                     : rule
             ),
             {
-                test: /\.(png|jpe?g|svg|ico)$/i,
+                test: /\.(png|jpe?g|svg|ico|webp)$/i,
                 type: "asset/resource",
                 generator: { filename: "assets/[name][ext]" },
             },

@@ -33,6 +33,10 @@ Los cinco iconos de calendario (shire.svg, rivendell.svg, stewards.svg, new.svg 
 
 No son emblemas oficiales de Tolkien ni recursos cinematográficos. No se les atribuye una licencia abierta independiente ni permiso de reutilización fuera del proyecto. Su situación es independiente de la EPL-1.0 del software.
 
+## Cronista de las cavernas
+
+Las animaciones WebP del día, la noche y la madrugada, junto con sus versiones estáticas, son aportaciones visuales originales de Aglarond asistidas por IA, según las instrucciones recibidas con los recursos V3. El Cronista es una creación editorial del Almanaque; no es un personaje de Tolkien ni material oficial de Tolkien. Estos recursos se integran para esta edición y no se ofrecen bajo una licencia abierta independiente.
+
 ## Referencias bibliográficas
 
 La referencia principal para los nombres y reglas del Apéndice D es la edición Kindle de *El retorno del Rey* (edición revisada; traducción de Luis Domènech y Matilde Horne), ISBN digital 978-84-450-7793-1. Los créditos de la copia consultada indican © 1980, 2024 Editorial Planeta y primera edición electrónica EPUB de julio de 2010. El Apéndice D se consultó con Bookerly al tamaño mínimo; las páginas Kindle se indican como localizadores secundarios porque cambian según el dispositivo y la configuración. Las notas se identifican también por apéndice y número o tema. [Ficha editorial del ebook](https://www.planetadelibros.com/libro-el-senor-de-los-anillos-3-el-retorno-del-rey/356025?soporte=47931).
