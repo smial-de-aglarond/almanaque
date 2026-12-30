@@ -409,7 +409,9 @@ it("atribuye las formas sindarin modernas y conserva la glosa Wet Month como ref
     ]) {
         const term = glossary.find((item) => item.forms.includes(`Quenya: ${original}`))!;
         expect(term.forms).toContain(sindarin);
-        expect(term.note).toContain("propuesta moderna atribuida a Elaran");
+        expect(term.note).toContain("propuesta lingüística moderna");
+        expect(term.sourceUrl).toBe("https://www.reddit.com/r/sindarin/comments/ctho78/names_for_holidays_new_years_dayeve_midyears_day/");
+        expect(term.source).toContain("no atestiguada por Tolkien");
         expect(term.note).not.toContain("forma sindarin de Tolkien");
     }
     const wet = glossary.find((term) => term.label === "Mes lluvioso")!;

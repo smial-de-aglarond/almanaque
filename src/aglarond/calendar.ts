@@ -433,6 +433,7 @@ export interface GlossaryTerm {
     label: string;
     forms: string;
     source: string;
+    sourceUrl?: string;
     note: string;
     categories: GlossaryCategory[];
     aliases?: string[];
@@ -449,6 +450,7 @@ const appendixDShireSource =
 const modernSindarinHolidays = new Set([
     "Yestarë", "Enderë", "Mettarë", "Loëndë", "Tuilérë", "Yáviérë", "Cormarë",
 ]);
+const elaranHolidayProposalSource = "https://www.reddit.com/r/sindarin/comments/ctho78/names_for_holidays_new_years_dayeve_midyears_day/";
 export const glossary: GlossaryTerm[] = [
     {
         original: "Shire Reckoning",
@@ -615,9 +617,10 @@ export const glossary: GlossaryTerm[] = [
                 : original;
         })(),
         source: modernSindarinHolidays.has(original)
-            ? `${t.origin} · nombre quenya del Apéndice D; la forma sindarin procede de una propuesta moderna atribuida a Elaran y recogida en los datos originales de Paul Sarando. La fuente primaria de Elaran no se cotejó en esta revisión.`
+            ? `${t.origin} · nombre quenya del Apéndice D; la forma sindarin es una propuesta moderna de Elaran, no atestiguada por Tolkien.`
             : `${t.origin} · equivalencia editorial de la etiqueta inglesa`,
-        note: `${t.note}${modernSindarinHolidays.has(original) ? " La forma sindarin no se atribuye a Tolkien: aparece en los datos del proyecto original como una propuesta moderna atribuida a Elaran; su publicación primaria queda pendiente de cotejo." : ""}`,
+        sourceUrl: modernSindarinHolidays.has(original) ? elaranHolidayProposalSource : undefined,
+        note: `${t.note}${modernSindarinHolidays.has(original) ? " Tolkien no proporcionó equivalentes sindarin atestiguados para estas festividades. En su respuesta pública, Elaran propone cognados sindarin directos; son una propuesta lingüística moderna, no formas de Tolkien." : ""}`,
         categories: ["Festividades"] as GlossaryCategory[],
         aliases: [
             original,

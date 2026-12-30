@@ -96,6 +96,21 @@ afterEach(() => {
 });
 
 describe("importación aislada de enlaces compartidos", () => {
+    it("enlaza la propuesta moderna de Elaran a su respuesta pública con aislamiento de pestaña", () => {
+        setLocation("http://localhost/#glosario");
+        renderApp();
+
+        const sourceLink = host.querySelector<HTMLAnchorElement>(
+            '.glossary-list a[href="https://www.reddit.com/r/sindarin/comments/ctho78/names_for_holidays_new_years_dayeve_midyears_day/"]',
+        );
+        expect(sourceLink).not.toBeNull();
+        expect(sourceLink?.textContent).toContain("Respuesta pública de Elaran");
+        expect(sourceLink?.target).toBe("_blank");
+        expect(sourceLink?.rel).toBe("noopener noreferrer");
+        expect(sourceLink?.textContent).toContain("abre otra pestaña");
+        expect(sourceLink?.parentElement?.textContent).toContain("no atestiguada por Tolkien");
+    });
+
     it("abre la fecha compartida en los dos focos y resalta el mismo día", () => {
         saveGeneralPreferences(ownPreferences());
         const storageBefore = window.localStorage.getItem(GENERAL_PREFERENCES_STORAGE_KEY);

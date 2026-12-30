@@ -182,7 +182,7 @@ El loa de Rivendel se organiza en seis períodos, y no todos tienen la misma dur
 
 Los nombres en español son ayudas de lectura; las voces élficas mantienen su identidad. El conjunto suma 360 días. Al comenzar está Yestarë; en el centro, tres Enderi; al cerrar, Mettarë: 360 + 1 + 3 + 1 = 365.
 
-El Apéndice D proporciona los nombres quenya. Las formas sindarin Iestor, Methor, Enedhor, Lawenedh, Ethuilor, Iavassor y Corvor son propuestas lingüísticas modernas de Elaran que aparecen recogidas en el trabajo de Paul Sarando; no deben atribuirse a Tolkien. Las descripciones españolas que acompañan a las estaciones son glosas para orientar al lector, no sustitutos de los nombres élficos.
+El Apéndice D proporciona los nombres quenya. Las formas sindarin Iestor, Methor, Enedhor, Lawenedh, Ethuilor, Iavassor y Corvor son propuestas lingüísticas modernas de Elaran, quien las presenta en una [respuesta pública sobre nombres de festividades](https://www.reddit.com/r/sindarin/comments/ctho78/names_for_holidays_new_years_dayeve_midyears_day/). Elaran aclara que esas formas no están atestiguadas en Tolkien; por ello, se identifican como propuestas modernas y no como nombres canónicos. Las descripciones españolas que acompañan a las estaciones son glosas para orientar al lector, no sustitutos de los nombres élficos.
 
 En la regla tradicional, cada doce años se agregan tres Enderi, y cuando se completa un ciclo de 432 años se omite esa adición. El año elfo bisiesto tiene, por tanto, 368 días. Es la misma idea de corregir el exceso de fracciones del año solar, aunque repartida de otra manera.
 
