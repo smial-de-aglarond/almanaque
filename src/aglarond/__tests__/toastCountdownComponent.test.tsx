@@ -40,6 +40,15 @@ it("actualiza el módulo local al recuperar foco y desaparece en la medianoche d
     expect(host.querySelector(".toast-countdown-home")).toBeNull();
 });
 
+it("oculta Inicio antes del año documentado y conserva 2003 como próximo objetivo compacto", () => {
+    jest.setSystemTime(new Date(2002, 0, 1, 12, 0, 0, 0));
+    act(() => root.render(<ToastCountdown />));
+    expect(host.querySelector(".toast-countdown-home")).toBeNull();
+
+    act(() => root.render(<ToastCountdown mode="compact" />));
+    expect(host.textContent).toContain("3 de enero de 2003, 21:00 hora local");
+});
+
 it("el contador compacto muestra el siguiente brindis aunque la portada esté fuera de ventana", () => {
     jest.setSystemTime(new Date(2027, 0, 4, 0, 0, 0, 0));
     act(() => root.render(<ToastCountdown mode="compact" />));

@@ -50,6 +50,8 @@ export interface CommemorationOccurrence {
 
 export type EfemerideOccurrence = StoryOccurrence | CommemorationOccurrence;
 
+export const PROFESSOR_TOAST_ORIGIN_YEAR = 2003;
+
 // Las fechas internas siguen los hitos del Apéndice B y los pasajes señalados.
 // Su repetición en otro año civil es una proyección de calendario, no una
 // afirmación de que el acontecimiento narrativo volvió a suceder.
@@ -216,7 +218,7 @@ export const civilEfemerides: CivilCommemoration[] = [
         month: 0,
         day: 3,
         category: "community",
-        originYear: 2003,
+        originYear: PROFESSOR_TOAST_ORIGIN_YEAR,
         localTime: { hour: 21, minute: 0 },
         source: "Brindis internacional documentado desde 2003; la Tolkien Society convoca la tradición anual a las 21:00 locales. El anuncio de 2002 respalda esa convocatoria, pero no demuestra que no hubiera brindis anteriores.",
         sourceHref: "https://www.tolkiensociety.org/society/events/toast/",

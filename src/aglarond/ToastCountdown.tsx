@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { PROFESSOR_TOAST_ORIGIN_YEAR } from "./ephemerides";
 
 export interface ToastCountdownState {
     activeWindow: boolean;
@@ -32,8 +33,10 @@ export function getToastCountdownState(now: Date): ToastCountdownState {
     const year = now.getFullYear();
     const start = localWindowStart(year);
     const end = localWindowEnd(year);
-    const currentTarget = localToastTime(year);
-    const activeWindow = now.getTime() >= start.getTime() && now.getTime() < end.getTime();
+    const currentTarget = localToastTime(Math.max(year, PROFESSOR_TOAST_ORIGIN_YEAR));
+    const activeWindow = year >= PROFESSOR_TOAST_ORIGIN_YEAR
+        && now.getTime() >= start.getTime()
+        && now.getTime() < end.getTime();
     const isToastTime = activeWindow && now.getTime() >= currentTarget.getTime();
     const target = currentTarget.getTime() >= now.getTime()
         ? currentTarget
