@@ -87,6 +87,7 @@ const ShireDatePicker = (props: ShireDatePickerProps) => {
                             className="date-time-input simulated-shire-month-picker"
                             value={todayShire.month}
                             onChange={onMonthChanged}
+                            aria-label="Mes hobbit de la fecha consultada"
                         >
                             {ShireMonths.map((month, i) => (
                                 <option key={month.shire} value={i}>
@@ -100,6 +101,7 @@ const ShireDatePicker = (props: ShireDatePickerProps) => {
                             className="date-time-input"
                             value={todayShire.gregorian.toISOString()}
                             onChange={onDayChanged}
+                            aria-label="Día hobbit de la fecha consultada"
                         >
                             {calendar.dates
                                 .filter(
@@ -119,6 +121,7 @@ const ShireDatePicker = (props: ShireDatePickerProps) => {
                         <DateNumberInput
                             value={year - 1600 - 3441}
                             onChange={onYearChanged}
+                            aria-label="Año de la fecha consultada en la Comarca"
                         />
                     </th>
                     {todayEnabled && (

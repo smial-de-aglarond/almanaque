@@ -9,6 +9,7 @@ import { ShireRegionEnum } from "../../ShireReckoning";
 interface ShireRegionPickerProps {
     region: string;
     onRegionChange: React.ChangeEventHandler<HTMLSelectElement>;
+    calendarLabel?: string;
 }
 
 const ShireRegionPicker = (props: ShireRegionPickerProps) => (
@@ -16,6 +17,7 @@ const ShireRegionPicker = (props: ShireRegionPickerProps) => (
         className="shire-region-select"
         value={props.region}
         onChange={props.onRegionChange}
+        aria-label={`Nomenclatura de ${props.calendarLabel || "la Comarca"}`}
     >
         <option value={ShireRegionEnum.TOLKIEN}>Nombres narrativos</option>
         <option value={ShireRegionEnum.SHIRE}>Nombres de la Comarca</option>

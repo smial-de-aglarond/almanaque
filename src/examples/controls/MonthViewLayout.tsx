@@ -11,11 +11,13 @@ import "../../ui/tolkien-calendars.css";
 interface MonthViewLayoutProps {
     layout: MonthLayoutEnum;
     onMonthViewLayoutChange: React.ChangeEventHandler<HTMLSelectElement>;
+    calendarLabel?: string;
 }
 
 const MonthViewLayout = ({
     layout,
     onMonthViewLayoutChange,
+    calendarLabel = "calendario",
 }: MonthViewLayoutProps) => {
     return (
         <div>
@@ -25,6 +27,7 @@ const MonthViewLayout = ({
                 className="month-layout-select"
                 value={layout}
                 onChange={onMonthViewLayoutChange}
+                aria-label={`Orientación del ${calendarLabel}`}
             >
                 <option value={MonthLayoutEnum.VERTICAL}>Vertical</option>
                 <option value={MonthLayoutEnum.HORIZONTAL}>Horizontal</option>

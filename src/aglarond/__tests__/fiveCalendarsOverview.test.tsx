@@ -42,7 +42,7 @@ it("mantiene fija la fecha consultada al navegar períodos en ambos paneles", ()
     act(() => root.render(<FiveCalendarsOverview date={fullYearDate(2026, 11, 25)} initialCompare />));
     const query = host.querySelector(".five-calendars-query")?.textContent;
     const nextPeriod = Array.from(host.querySelectorAll<HTMLButtonElement>(".five-calendars-panels .arrow-button"))
-        .find((button) => button.getAttribute("aria-label") === "Período siguiente");
+        .find((button) => button.getAttribute("aria-label")?.startsWith("Período siguiente del "));
     expect(nextPeriod).toBeDefined();
     act(() => nextPeriod?.click());
     expect(host.querySelector(".five-calendars-query")?.textContent).toBe(query);

@@ -133,6 +133,7 @@ const RivendellCalendarWithControls = (
                             className="rivendell-rules-select"
                             value={calendarRules}
                             onChange={onCalendarRulesChange}
+                            aria-label="Reglas del Cómputo de Rivendel"
                         >
                             <option value={RivendellRulesEnum.TRADITIONAL}>
                                 Reglas tradicionales
@@ -154,12 +155,14 @@ const RivendellCalendarWithControls = (
                             monthView={monthView}
                             yearView={yearView}
                             onMonthViewChange={onMonthViewChange}
+                            calendarLabel="Rivendel"
                         />
                     </th>
                     <th className="rivendell-calendar-controls">
                         <LanguagePicker
                             language={language}
                             onLanguageChange={onLanguageChange}
+                            calendarLabel="Cómputo de Rivendel"
                         />
                     </th>
                 </tr>

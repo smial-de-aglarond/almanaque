@@ -80,6 +80,10 @@ it("mantiene la comparación voluntaria anclada a Hoy aunque haya otra fecha man
     expect(host.querySelector(".home-hero .home-calendar-grid")).not.toBeNull();
     expect(host.querySelector(".home-calendar-group-gondor .home-gondor-active-model")?.textContent).toBe("Cómputo de los Senescales");
     expect(host.querySelectorAll(".home-calendar-group > .home-calendar-card")).toHaveLength(3);
+    const firstCalendarCard = host.querySelector<HTMLButtonElement>(".home-calendar-group > .home-calendar-card");
+    expect(firstCalendarCard?.tagName).toBe("BUTTON");
+    expect(firstCalendarCard?.getAttribute("aria-label")).toContain("Abrir Calendarios:");
+    expect(firstCalendarCard?.hasAttribute("aria-pressed")).toBe(false);
     const gondorAlternatives = host.querySelector<HTMLDetailsElement>(".home-gondor-alternatives");
     expect(gondorAlternatives?.open).toBe(false);
     act(() => gondorAlternatives?.querySelector("summary")?.click());

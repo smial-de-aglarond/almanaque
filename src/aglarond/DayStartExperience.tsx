@@ -330,6 +330,35 @@ function activeModelDescription(options: Options): string {
     return `Comarca y Gondor: ${shire}, reglas ${options.traditional ? "tradicionales" : "gregorianas"}. Rivendel: ${rivendell}, reglas ${options.rivendellRules === "traditional" ? "tradicionales" : "reformadas"}.`;
 }
 
+function DecodedChroniclerAnimation({ src, animationKey }: { src: string; animationKey: string }) {
+    const [decoded, setDecoded] = useState(false);
+    const handleLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+        const image = event.currentTarget;
+        const markDecoded = () => {
+            if (image.isConnected) setDecoded(true);
+        };
+        if (typeof image.decode !== "function") {
+            markDecoded();
+            return;
+        }
+        void image.decode().then(markDecoded).catch(() => undefined);
+    };
+
+    return <img
+        className={`day-start-chronicle-avatar-animation${decoded ? " is-decoded" : ""}`}
+        data-avatar-layer="animated"
+        src={src}
+        width="576"
+        height="384"
+        alt=""
+        aria-hidden="true"
+        data-animation-key={animationKey}
+        decoding="async"
+        loading="eager"
+        onLoad={handleLoad}
+    />;
+}
+
 const deviceNow = () => new Date();
 
 export function DayStartExperience({ today, manual, options, names, onReturnToToday, nowProvider = deviceNow, timeZoneProvider }: DayStartExperienceProps) {
@@ -363,6 +392,13 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     const [geoMessage, setGeoMessage] = useState("");
     const requestEpoch = useRef(0);
     const skyFigureRef = useRef<HTMLElement | null>(null);
+    const skyVisibilityRef = useRef(false);
+    const [skyVisibilityCycle, setSkyVisibilityCycle] = useState(0);
+    const updateSkyVisibility = (visible: boolean) => {
+        if (visible && !skyVisibilityRef.current) setSkyVisibilityCycle((cycle) => cycle + 1);
+        skyVisibilityRef.current = visible;
+        setSkyIsVisible(visible);
+    };
     const detectDeviceTimeZone = timeZoneProvider || (() => {
         try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }
         catch { return ""; }
@@ -389,14 +425,14 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     useEffect(() => {
         const target = skyFigureRef.current;
         if (!active || !target) {
-            setSkyIsVisible(false);
+            updateSkyVisibility(false);
             return;
         }
         if (typeof IntersectionObserver === "undefined") {
             const updateVisibility = () => {
                 const bounds = target.getBoundingClientRect();
                 const hasLayout = bounds.width > 0 || bounds.height > 0;
-                setSkyIsVisible(!hasLayout || (bounds.bottom > 0 && bounds.top < window.innerHeight));
+                updateSkyVisibility(!hasLayout || (bounds.bottom > 0 && bounds.top < window.innerHeight));
             };
             updateVisibility();
             window.addEventListener("scroll", updateVisibility, { passive: true });
@@ -406,10 +442,10 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                 window.removeEventListener("resize", updateVisibility);
             };
         }
-        setSkyIsVisible(false);
+        updateSkyVisibility(false);
         const observer = new IntersectionObserver((entries) => {
             const entry = entries.find((candidate) => candidate.target === target);
-            if (entry) setSkyIsVisible(entry.isIntersecting && entry.intersectionRatio > 0);
+            if (entry) updateSkyVisibility(entry.isIntersecting && entry.intersectionRatio > 0);
         }, { threshold: 0.01 });
         observer.observe(target);
         return () => observer.disconnect();
@@ -696,9 +732,9 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
 
     const useAnimatedChronicler = !!selectedChroniclerState && canAnimateChronicler
         && (selectedChroniclerState === "madrugada" || greetingAnimationActive);
-    const chroniclerAvatarSource = selectedChroniclerState
-        ? useAnimatedChronicler ? chroniclerAnimatedAssets[selectedChroniclerState] : chroniclerStaticAssets[selectedChroniclerState]
-        : undefined;
+    const chroniclerAnimationKey = selectedChroniclerState
+        ? `${selectedChroniclerState}-${selectedChroniclerState === "madrugada" ? "loop" : greetingAnimationCycle}-view${skyVisibilityCycle}`
+        : "";
     const cards = place && referenceDate && events && !manual
         ? systems.map((system) => {
             const card = makeCardData(system.id, now, referenceDate, place, events.yesterday, events.current, events.tomorrow);
@@ -765,11 +801,25 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                                 data-motion={selectedChroniclerState ? useAnimatedChronicler ? "animated" : "static" : "none"}
                                 data-greeting-cycle={greetingAnimationCycle}
                             >
-                                {selectedChroniclerState && skyIsVisible && chroniclerAvatarSource
-                                    ? <img key={`${selectedChroniclerState}-${useAnimatedChronicler && selectedChroniclerState !== "madrugada" ? greetingAnimationCycle : useAnimatedChronicler ? "loop" : "static"}`} src={chroniclerAvatarSource} width="576" height="384" alt={chroniclerAvatarAlt[selectedChroniclerState]} decoding="async" loading="eager" />
-                                    : selectedChroniclerState
-                                        ? <span className="day-start-chronicle-avatar-placeholder" aria-hidden="true" />
-                                        : <span className="day-start-chronicle-avatar-unavailable" role="note">No asignamos un estado visual sin amanecer y ocaso calculables.</span>}
+                                {selectedChroniclerState && skyIsVisible ? <>
+                                    <img
+                                        className="day-start-chronicle-avatar-static"
+                                        data-avatar-layer="static"
+                                        src={chroniclerStaticAssets[selectedChroniclerState]}
+                                        width="576"
+                                        height="384"
+                                        alt={chroniclerAvatarAlt[selectedChroniclerState]}
+                                        decoding="async"
+                                        loading="eager"
+                                    />
+                                    {useAnimatedChronicler && <DecodedChroniclerAnimation
+                                        key={chroniclerAnimationKey}
+                                        animationKey={chroniclerAnimationKey}
+                                        src={chroniclerAnimatedAssets[selectedChroniclerState]}
+                                    />}
+                                </> : selectedChroniclerState
+                                    ? <span className="day-start-chronicle-avatar-placeholder" aria-hidden="true" />
+                                    : <span className="day-start-chronicle-avatar-unavailable" role="note">No asignamos un estado visual sin amanecer y ocaso calculables.</span>}
                             </div>
                         </div>
                         <p className="day-start-chronicle-message">

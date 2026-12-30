@@ -182,7 +182,6 @@ export function HomePage(props: PageCommonProps) {
         key={result.system.id}
         className={`home-calendar-card${compact ? " is-compact" : ""} ${props.activeSystem === result.system.id ? "is-active" : ""}`}
         type="button"
-        aria-pressed={props.activeSystem === result.system.id}
         aria-label={`Abrir Calendarios: ${result.system.short}, ${dayLabel(result.day, result.system.id, props.names)}, año ${result.cal.year.toLocaleString("es-MX", { useGrouping: false })}`}
         onClick={() => props.onOpenCalendar(result.system.id)}>
         <span className="home-calendar-card-top"><CalendarIcon system={result.system.id}/><span>{displayLabel || result.system.short}</span></span>

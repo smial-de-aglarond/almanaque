@@ -384,10 +384,10 @@
 /* Avatar aprobado del Cronista: lienzo 3:2 estable para los tres recursos. */
 .day-start-chronicle-visit {
     display: grid;
-    grid-template-columns: minmax(230px, 255px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
     align-items: center;
     gap: clamp(16px, 2.5vw, 30px);
-    width: min(100%, 1000px);
+    width: min(100%, 1040px);
 }
 .day-start-chronicle-avatar-column {
     display: grid;
@@ -398,16 +398,22 @@
 .day-start-chronicle-avatar {
     display: grid;
     place-items: center;
-    width: min(100%, 255px);
+    width: min(100%, 360px);
     aspect-ratio: 3 / 2;
 }
 .day-start-chronicle-avatar img {
     display: block;
+    grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 3px 8px rgba(0, 7, 18, .58));
 }
+.day-start-chronicle-avatar-animation {
+    opacity: 0;
+    transition: none;
+}
+.day-start-chronicle-avatar-animation.is-decoded { opacity: 1; }
 .day-start-chronicle-avatar-placeholder { display: block; width: 100%; aspect-ratio: 3 / 2; }
 .day-start-chronicle-avatar-unavailable {
     max-width: 220px;
@@ -424,11 +430,11 @@
 @media (max-width: 700px) {
     .day-start-chronicle-visit { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; width: min(100%, 560px); }
     .day-start-chronicle-avatar-column { width: 100%; }
-    .day-start-chronicle-avatar { width: min(70vw, 225px); }
+    .day-start-chronicle-avatar { width: min(100%, 77vw, 290px); }
     .day-start-chronicle-visit .day-start-chronicle-message { max-width: 54ch; font-size: 14px; line-height: 1.38; text-align: center; }
 }
 @media (max-width: 380px) {
-    .day-start-chronicle-avatar { width: min(68vw, 205px); }
+    .day-start-chronicle-avatar { width: min(100%, 84vw, 275px); }
     .day-start-chronicle-visit .day-start-chronicle-message { font-size: 13px; line-height: 1.4; }
 }
 

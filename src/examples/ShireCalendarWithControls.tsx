@@ -121,6 +121,7 @@ const ShireCalendarWithControls = (props: ShireCalendarWithControlsProps) => {
                         <ShireRegionPicker
                             region={region}
                             onRegionChange={onRegionChange}
+                            calendarLabel="la Comarca"
                         />
                     </th>
                     <th className="shire-calendar-controls month-picker-container">
@@ -134,12 +135,14 @@ const ShireCalendarWithControls = (props: ShireCalendarWithControlsProps) => {
                             monthView={monthView}
                             yearView={yearView}
                             onMonthViewChange={onMonthViewChange}
+                            calendarLabel="la Comarca"
                         />
                     </th>
                     <th className="shire-calendar-controls">
                         <MonthViewLayout
                             layout={monthViewLayout}
                             onMonthViewLayoutChange={onMonthViewLayoutChange}
+                            calendarLabel="Cómputo de la Comarca"
                         />
                     </th>
                 </tr>

@@ -154,21 +154,28 @@ export default function TheoreticalContent({ part, chapter, navigate }: { part: 
                         <li>
                             <strong>Frodo y Sam:</strong> en el Libro IV, capítulo 6,
                             dejan Henneth Annûn antes del amanecer y contemplan la Luna
-                            llena. <a href="https://cite.digitaltolkien.com/LR/4.06.001/" target="_blank" rel="noopener noreferrer">Localizador 4.06.001 ↗</a>
+                            llena.{" "}<a href="https://cite.digitaltolkien.com/LR/4.06.001/" target="_blank" rel="noopener noreferrer">LR 4.06.001 ↗</a>
                         </li>
                         <li>
                             <strong>Gandalf y Pippin:</strong> en el Libro V, capítulo
                             1, avanzan hacia Minas Tirith y ven la misma Luna al
                             ponerse; su llegada a la ciudad corresponde al 9 de Rethe.
-                            <a href="https://cite.digitaltolkien.com/LR/5.01.009/" target="_blank" rel="noopener noreferrer">Localizador 5.01.009 ↗</a>
+                            {" "}<a href="https://cite.digitaltolkien.com/LR/5.01.009/" target="_blank" rel="noopener noreferrer">LR 5.01.009 ↗</a>
                         </li>
                         <li>
                             <strong>Aragorn y la Compañía Gris:</strong> el Libro V,
                             capítulo 2, los sitúa en los Senderos de los Muertos desde
                             el alba hasta su llegada a Erech a medianoche.
-                            <a href="https://cite.digitaltolkien.com/LR/5.02.123/" target="_blank" rel="noopener noreferrer">Localizador 5.02.123 ↗</a>
+                            {" "}<a href="https://cite.digitaltolkien.com/LR/5.02.123/" target="_blank" rel="noopener noreferrer">LR 5.02.123 ↗</a>
                         </li>
                     </ul>
+                    <p>
+                        Los identificadores LR del texto principal siguen el formato libro.capítulo.párrafo,
+                        independiente de la paginación de cada edición. Por ejemplo, LR 4.06.001 señala
+                        Libro 4, capítulo 6, párrafo 1. El esquema está documentado por el{" "}
+                        <a href="https://digitaltolkien.com/citation-systems/" target="_blank" rel="noopener noreferrer">Digital Tolkien Project ↗</a>.
+                        Estos enlaces ayudan a localizar los pasajes; no sustituyen el cotejo del texto completo.
+                    </p>
                     <p>
                         La <a href="https://psarando.github.io/shire-reckoning/Lunar_Readalong.html" target="_blank" rel="noopener noreferrer">tabla lunar 2020–21 de Paul Sarando</a>
                         asigna el 8 de Rethe al 27 de febrero de 2021 y lo aproxima a

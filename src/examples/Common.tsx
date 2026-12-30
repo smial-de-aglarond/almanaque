@@ -70,6 +70,7 @@ const DatePicker = (props: DatePickerProps) => {
         label = "Fecha gregoriana:",
         className = "gregorian-date-picker",
     } = props;
+    const controlLabel = (label || "Fecha gregoriana").replace(/[:：]\s*$/, "").trim();
 
     const resetDate = () => {
         props.onDateChanged(new Date());
@@ -117,18 +118,21 @@ const DatePicker = (props: DatePickerProps) => {
                             value={currentDate.getMonth()}
                             onChange={onMonthChanged}
                             monthFormat="long"
+                            aria-label={`Mes de ${controlLabel}`}
                         />
                     </th>
                     <th>
                         <DateNumberInput
                             value={currentDate.getDate()}
                             onChange={onDayChanged}
+                            aria-label={`Día de ${controlLabel}`}
                         />
                     </th>
                     <th>
                         <DateNumberInput
                             value={currentDate.getFullYear()}
                             onChange={onYearChanged}
+                            aria-label={`Año de ${controlLabel}`}
                         />
                     </th>
                     {todayEnabled && (

@@ -24,6 +24,7 @@ import StartReckoningDatePicker from "./StartReckoningDatePicker";
 import { CalendarIcon, CalendarPanel } from "../../aglarond/CalendarPresentation";
 import { Options, System, systems, civilDate } from "../../aglarond/calendar";
 import { RivendellRulesEnum } from "../../RivendellReckoning";
+import { localizeEventDate, shortEventDate } from "./eventDatePresentation";
 
 import { CalendarCellStyle, DatePicker } from "../Common";
 import "../examples.css";
@@ -391,9 +392,10 @@ export const SimulatedTolkienCalendars = (
     ][calendarRules] || "Sincronización personalizada";
     function internalDisplayDate(raw: string) {
         const months: Record<string, string> = { Afteryule: "enero", Solmath: "febrero", Rethe: "marzo", Astron: "abril", Thrimidge: "mayo", Forelithe: "junio", Afterlithe: "julio", Wedmath: "agosto", Halimath: "septiembre", Winterfilth: "octubre", Blotmath: "noviembre", Foreyule: "diciembre" };
-        const shireDate = raw.match(/^III (\d+) (Afteryule|Solmath|Rethe|Astron|Thrimidge|Forelithe|Afterlithe|Wedmath|Halimath|Winterfilth|Blotmath|Foreyule) (\d+)$/);
+        const localized = localizeEventDate(raw);
+        const shireDate = localized.match(/^T\. E\. (\d+) (Afteryule|Solmath|Rethe|Astron|Thrimidge|Forelithe|Afterlithe|Wedmath|Halimath|Winterfilth|Blotmath|Foreyule) (\d+)$/);
         if (shireDate) return `T. E. ${shireDate[1]}, ${shireDate[3]} de ${months[shireDate[2]]}`;
-        return raw.replace(/^III /, "T. E. ").replace(/^II /, "S. E. ").replace(/\b(Afteryule|Solmath|Rethe|Astron|Thrimidge|Forelithe|Afterlithe|Wedmath|Halimath|Winterfilth|Blotmath|Foreyule)\b/g, (month) => months[month]).replace(/\bMid-year's Day\b/, "Día de Año Medio").replace(/\bAutumn\b/, "otoño").replace(/\bSpring\b/, "primavera");
+        return localized.replace(/\b(Afteryule|Solmath|Rethe|Astron|Thrimidge|Forelithe|Afterlithe|Wedmath|Halimath|Winterfilth|Blotmath|Foreyule)\b/g, (month) => months[month]).replace(/\bMid-year's Day\b/, "Día de Año Medio").replace(/\bAutumn\b/, "otoño").replace(/\bSpring\b/, "primavera");
     }
 
     const calendarCards = ([
@@ -634,12 +636,6 @@ function shortEventLabel(label: string): string {
     const first = label.split(/[.;]/)[0];
     return first.length <= 25 ? first : `${first.slice(0, 25).replace(/\s+\S*$/, "")}…`;
 }
-function shortEventDate(date: string): string {
-    const era = /^(III|II|IV)\s+(\d+)/.exec(date);
-    if (era) return `${({ III: "T.E.", II: "S.E.", IV: "C.E." } as Record<string, string>)[era[1]]}${era[2]}`;
-    return date.split(" ").slice(0, 2).join("");
-}
-
 const meta = {
     title: "Shire Reckoning / Middle-earth Simulation",
 

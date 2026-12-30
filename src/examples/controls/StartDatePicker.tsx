@@ -14,6 +14,7 @@ interface StartDatePickerItem {
 interface StartDatePickerProps {
     onCalendarStartChange: (startDate: Date) => void;
     selectedDate: Date;
+    ariaLabel?: string;
 }
 
 const StartDatePicker = (
@@ -41,6 +42,7 @@ const StartDatePicker = (
                 className="first-day-select"
                 value={selectedDate && selectedDate.date.toISOString()}
                 onChange={onDateChanged}
+                aria-label={props.ariaLabel || "Fecha de inicio del cómputo"}
             >
                 {opts}
             </select>
@@ -80,6 +82,7 @@ const ShireStartDatePicker = (props: StartDatePickerProps) => {
             selectedDate={selectedDate}
             startDates={startDates}
             onCalendarStartChange={onCalendarStartChange}
+            ariaLabel={props.ariaLabel || "Fecha de inicio del cómputo de la Comarca"}
         />
     );
 };
@@ -93,6 +96,7 @@ const ICalendarStartDatePicker = (props: StartDatePickerProps) => {
             selectedDate={selectedDate}
             startDates={startDates}
             onCalendarStartChange={onCalendarStartChange}
+            ariaLabel={props.ariaLabel || "Fecha de inicio del cómputo de iCalendar"}
         />
     );
 };
@@ -109,6 +113,7 @@ const RivendellStartDatePicker = (props: StartDatePickerProps) => {
             selectedDate={selectedDate}
             startDates={startDates}
             onCalendarStartChange={onCalendarStartChange}
+            ariaLabel={props.ariaLabel || "Fecha de inicio del cómputo de Rivendel"}
         />
     );
 };

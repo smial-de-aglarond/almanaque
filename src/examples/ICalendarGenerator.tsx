@@ -244,6 +244,7 @@ const ICalendarGenerator = () => {
                             cols={80}
                             value={formatICalendar(calEvents)}
                             readOnly
+                            aria-label="Contenido del archivo iCalendar exportado"
                         />
                     </td>
                 </tr>

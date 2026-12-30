@@ -9,11 +9,13 @@ import { LanguageEnum } from "../../ui/controls/LanguagePicker";
 interface LanguagePickerProps {
     language: LanguageEnum;
     onLanguageChange: React.ChangeEventHandler<HTMLSelectElement>;
+    calendarLabel?: string;
 }
 
 const LanguagePicker = ({
     language,
     onLanguageChange,
+    calendarLabel = "este calendario",
 }: LanguagePickerProps) => {
     return (
         <div>
@@ -23,6 +25,7 @@ const LanguagePicker = ({
                 className="language-select"
                 value={language}
                 onChange={onLanguageChange}
+                aria-label={`Lengua de los nombres del ${calendarLabel}`}
             >
                 <option value={LanguageEnum.ENGLISH}>Inglés de la interfaz</option>
                 <option value={LanguageEnum.QUENYA}>Quenya</option>

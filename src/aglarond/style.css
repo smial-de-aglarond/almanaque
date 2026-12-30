@@ -1662,7 +1662,7 @@ input::-webkit-inner-spin-button {
     .nomenclature > span {
         text-align: left;
         max-width: none;
-        font-size: 9px;
+        font-size: 10px;
         min-height: 30px;
     }
     .date-civil {
@@ -2843,6 +2843,28 @@ body {
     }
     .day-cell.is-selected .civil-small {
         color: black;
+    }
+}
+
+@media (max-width: 340px) {
+    .system-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .system-tabs button {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100%;
+        padding: 9px 3px;
+        gap: 3px;
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .system-tabs button > .calendar-system-icon {
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
     }
 }
 

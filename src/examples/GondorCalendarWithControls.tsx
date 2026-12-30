@@ -143,6 +143,11 @@ const GondorCalendarWithControls = (props: GondorCalendarWithControlsProps) => {
             name: gondorMonth[language],
         });
     }
+    const calendarLabel = reckoning === GondorReckoningEnum.KINGS
+        ? "Cómputo de los Reyes"
+        : reckoning === GondorReckoningEnum.NEW
+            ? "Nuevo Cómputo"
+            : "Cómputo de los Senescales";
 
     return (
         <table className={className}>
@@ -155,11 +160,13 @@ const GondorCalendarWithControls = (props: GondorCalendarWithControlsProps) => {
                         <ShireStartDatePicker
                             selectedDate={startDate}
                             onCalendarStartChange={onCalendarStartChange}
+                            ariaLabel={`Fecha gregoriana de inicio del ${calendarLabel}`}
                         />
                         <select
                             className="gondor-rules-select"
                             value={reckoning}
                             onChange={onStartMonthChange}
+                            aria-label={`Cambiar el cómputo de Gondor (actual: ${calendarLabel})`}
                         >
                             <option value={GondorReckoningEnum.KINGS}>
                                 Cómputo de los Reyes
@@ -183,18 +190,21 @@ const GondorCalendarWithControls = (props: GondorCalendarWithControlsProps) => {
                             monthView={monthView}
                             yearView={yearView}
                             onMonthViewChange={onMonthViewChange}
+                            calendarLabel={calendarLabel}
                         />
                     </th>
                     <th className="gondor-calendar-controls">
                         <LanguagePicker
                             language={language}
                             onLanguageChange={onLanguageChange}
+                            calendarLabel={calendarLabel}
                         />
                     </th>
                     <th className="gondor-calendar-controls">
                         <MonthViewLayout
                             layout={monthViewLayout}
                             onMonthViewLayoutChange={onMonthViewLayoutChange}
+                            calendarLabel={calendarLabel}
                         />
                     </th>
                 </tr>

@@ -62,6 +62,7 @@ const StartReckoningDatePicker = (props: StartDatePickerProps) => {
                         <DateNumberInput
                             value={currentDate.getFullYear()}
                             onChange={onYearChanged}
+                            aria-label="Año gregoriano de inicio del cómputo"
                         />
                     </th>
                 </tr>
@@ -70,12 +71,14 @@ const StartReckoningDatePicker = (props: StartDatePickerProps) => {
                         <DateMonthSelect
                             value={currentDate.getMonth()}
                             onChange={onMonthChanged}
+                            aria-label="Mes gregoriano de inicio del cómputo"
                         />
                     </th>
                     <th>
                         <DateNumberInput
                             value={currentDate.getDate()}
                             onChange={onDayChanged}
+                            aria-label="Día gregoriano de inicio del cómputo"
                         />
                     </th>
                 </tr>

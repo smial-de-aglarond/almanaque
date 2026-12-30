@@ -11,7 +11,7 @@ const names: Record<string, string> = {
     "Sea Day": "Día del Mar", "Valar or Powers Day": "Día de los Valar",
     Spring: "primavera", Summer: "verano", Autumn: "otoño",
     Fading: "declinación", Winter: "invierno", Stirring: "despertar",
-    "New Sun": "Sol Nuevo", "Wet Month": "Mes Húmedo",
+    "New Sun": "Sol Nuevo", "Wet Month": "Mes lluvioso",
     "Windy Month": "Mes Ventoso", "Budding Month": "Mes de los Brotes",
     "Flower Month": "Mes de las Flores", "Sunny Month": "Mes Soleado",
     "Reaping Month": "Mes de la Cosecha", "Hot Month": "Mes Caluroso",

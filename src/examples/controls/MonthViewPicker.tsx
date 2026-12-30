@@ -26,6 +26,7 @@ interface MonthViewPickerProps {
         yearView: boolean
     ) => void;
     monthLabel?: string;
+    calendarLabel?: string;
 }
 
 const MonthViewPicker = (props: MonthViewPickerProps) => {
@@ -102,6 +103,7 @@ const MonthViewPicker = (props: MonthViewPickerProps) => {
         : "mes";
     const thisPeriodLabel = monthLabel === "estación" ? "Esta estación" : "Este mes";
     const monthView = props.yearView ? -1 : props.monthView;
+    const calendarLabel = props.calendarLabel || "este calendario";
 
     const monthViewSelectOptions = props.months.map((month, i) => (
         <option key={i} value={i}>
@@ -119,6 +121,7 @@ const MonthViewPicker = (props: MonthViewPickerProps) => {
                             className="this-year-button"
                             value=""
                             onClick={onViewThisYear}
+                            aria-label={`Mostrar el año completo de ${calendarLabel}`}
                         >
                             <span className="this-year-button-txt">
                                 Este año
@@ -132,6 +135,7 @@ const MonthViewPicker = (props: MonthViewPickerProps) => {
                         <button
                             className="prev-month-button"
                             onClick={prevMonthView}
+                            aria-label={`Período anterior de ${calendarLabel}`}
                         >
                             <span className="prev-month-button-txt">
                                 {"<<"}
@@ -143,6 +147,7 @@ const MonthViewPicker = (props: MonthViewPickerProps) => {
                             className="month-view-select"
                             value={monthView}
                             onChange={onMonthViewChange}
+                            aria-label={`Seleccionar ${monthLabel} o vista anual de ${calendarLabel}`}
                         >
                             <option value="-1">Vista anual</option>
                             {monthViewSelectOptions}
@@ -152,6 +157,7 @@ const MonthViewPicker = (props: MonthViewPickerProps) => {
                         <button
                             className="next-month-button"
                             onClick={nextMonthView}
+                            aria-label={`Período siguiente de ${calendarLabel}`}
                         >
                             <span className="next-month-button-txt">
                                 {">>"}
@@ -165,6 +171,7 @@ const MonthViewPicker = (props: MonthViewPickerProps) => {
                         <button
                             className="this-month-button"
                             onClick={onViewThisMonth}
+                            aria-label={`${monthLabel === "estación" ? "Mostrar la estación actual" : "Mostrar el mes actual"} de ${calendarLabel}`}
                         >
                             <span className="this-month-button-txt">
                                 {thisPeriodLabel}

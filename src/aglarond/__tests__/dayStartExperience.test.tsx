@@ -355,6 +355,73 @@ describe("animación del Cronista", () => {
         }
     });
 
+    it("mantiene el fotograma estático bajo el WebP mientras se decodifica y repite el saludo sin un hueco blanco", async () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const previousObserver = globalThis.IntersectionObserver;
+        const previousDecode = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "decode");
+        const observers: Array<{ trigger: (visible: boolean) => void }> = [];
+        let resolveDecode: (() => void) | undefined;
+        const decodePromise = new Promise<void>((resolve) => { resolveDecode = resolve; });
+        class ControlledObserver {
+            private target: Element | null = null;
+            constructor(private callback: IntersectionObserverCallback) {}
+            observe(target: Element) { this.target = target; observers.push(this); }
+            disconnect() {}
+            trigger(visible: boolean) {
+                if (!this.target) return;
+                this.callback([{
+                    target: this.target,
+                    isIntersecting: visible,
+                    intersectionRatio: visible ? 1 : 0,
+                } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+            }
+        }
+        Object.defineProperty(globalThis, "IntersectionObserver", {
+            configurable: true,
+            value: ControlledObserver as unknown as typeof IntersectionObserver,
+        });
+        // jsdom does not decode files; hold the decode promise to prove the static frame remains visible.
+        Object.defineProperty(HTMLImageElement.prototype, "decode", { configurable: true, value: () => decodePromise });
+        const images = () => Array.from(host.querySelectorAll<HTMLImageElement>(".day-start-chronicle-avatar img"));
+        try {
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 5, day: 21 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => new Date("2027-06-21T16:00:00.000Z")}
+                timeZoneProvider={() => "America/Denver"}
+            />));
+            const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+            if (!observer) throw new Error("No se creó el observador de visibilidad");
+            act(() => observer.trigger(true));
+
+            expect(images().map((image) => image.getAttribute("data-avatar-layer"))).toEqual(["static", "animated"]);
+            expect(images()[1].classList.contains("is-decoded")).toBe(false);
+            act(() => images()[1].dispatchEvent(new Event("load")));
+            expect(images()[0].getAttribute("data-avatar-layer")).toBe("static");
+            expect(images()[1].classList.contains("is-decoded")).toBe(false);
+            await act(async () => {
+                resolveDecode?.();
+                await decodePromise;
+            });
+            expect(images()[1].classList.contains("is-decoded")).toBe(true);
+
+            act(() => jest.advanceTimersByTime(3_600));
+            expect(images().map((image) => image.getAttribute("data-avatar-layer"))).toEqual(["static"]);
+            act(() => jest.advanceTimersByTime(26_400));
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle")).toBe("2");
+            expect(images().map((image) => image.getAttribute("data-avatar-layer"))).toEqual(["static", "animated"]);
+            expect(images()[1].classList.contains("is-decoded")).toBe(false);
+        } finally {
+            if (previousDecode) Object.defineProperty(HTMLImageElement.prototype, "decode", previousDecode);
+            else delete (HTMLImageElement.prototype as any).decode;
+            if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
+            else delete (globalThis as any).IntersectionObserver;
+        }
+    });
+
     it("cambia a madrugada en la medianoche de referencia aunque el dispositivo conserve la fecha anterior", () => {
         let now = new Date("2027-01-04T02:59:59.000Z");
         const previousObserver = globalThis.IntersectionObserver;
@@ -441,6 +508,11 @@ describe("animación del Cronista", () => {
             act(() => observer.trigger(true));
             expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-avatar-state")).toBe("madrugada");
             expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("animated");
+            const firstAnimation = host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]');
+            if (!firstAnimation) throw new Error("No se montó el bucle animado de madrugada");
+            const firstAnimationKey = firstAnimation.getAttribute("data-animation-key");
+            expect(firstAnimationKey).toContain("madrugada-loop");
+            expect(host.querySelector('[data-avatar-layer="static"]')).not.toBeNull();
             const cycle = host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle");
             act(() => jest.advanceTimersByTime(90_000));
             expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("animated");
@@ -453,6 +525,13 @@ describe("animación del Cronista", () => {
             expect(host.textContent).toContain("Explorar el comienzo del día");
             act(() => jest.advanceTimersByTime(90_000));
             expect(host.querySelector(".day-start-chronicle-avatar")).toBeNull();
+            clickButton("Explorar el comienzo del día");
+            const reopenedObserver = observers[observers.length - 1] as ControlledObserver | undefined;
+            if (!reopenedObserver) throw new Error("No se creó un nuevo observador al volver a abrir la ventana");
+            act(() => reopenedObserver.trigger(true));
+            const reopenedAnimation = host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]');
+            expect(reopenedAnimation?.getAttribute("data-animation-key")).not.toBe(firstAnimationKey);
+            expect(reopenedAnimation?.classList.contains("is-decoded")).toBe(false);
         } finally {
             if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
             else delete (globalThis as any).IntersectionObserver;

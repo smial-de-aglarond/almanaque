@@ -579,6 +579,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                         <DatePicker
                             date={currentDate}
                             onDateChanged={onDateChanged}
+                            label="Fecha gregoriana del comparador:"
                         />
                     </td>
                 </tr>
@@ -589,6 +590,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                         <select
                             value={shireSyncScheme}
                             onChange={onShireSyncChange}
+                            aria-label="Sincronización de la Comarca y los cómputos de Gondor"
                         >
                             {shireSyncOptions}
                         </select>
@@ -599,6 +601,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                         <select
                             value={rivendellSyncScheme}
                             onChange={onRivendellSyncChange}
+                            aria-label="Sincronización del Cómputo de Rivendel"
                         >
                             {rivendellSyncOptions}
                         </select>
@@ -611,6 +614,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                             value="shire"
                             checked={shireAlign}
                             onChange={alignChanged}
+                            aria-label="Intentar alinear el año de la Comarca con el de Rivendel"
                         />
                         Intentar alinear el año de la Comarca con el de Rivendel
                     </th>
@@ -620,6 +624,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
                             value="rivendell"
                             checked={rivendellAlign}
                             onChange={alignChanged}
+                            aria-label="Intentar alinear el año de Rivendel con el de la Comarca"
                         />
                         Intentar alinear el año de Rivendel con el de la Comarca
                     </th>

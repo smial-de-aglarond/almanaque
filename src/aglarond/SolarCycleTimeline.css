@@ -319,3 +319,44 @@
     .day-start-sky .solar-cycle-event { width: 104px; }
     .day-start-sky .solar-cycle-now-label { max-width: min(170px, calc(100vw - 20px)); padding: 6px 8px; font-size: 12px; }
 }
+@media (max-width: 700px) {
+    .day-start-sky .solar-cycle-track {
+        margin: 58px 20px 22px;
+    }
+    .day-start-sky .solar-cycle-events {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px 8px;
+        min-height: 0;
+        margin: 0;
+    }
+    .day-start-sky .solar-cycle-event,
+    .day-start-sky .solar-cycle-events .solar-cycle-event.is-sunrise,
+    .day-start-sky .solar-cycle-events .solar-cycle-event.is-sunset,
+    .day-start-sky .solar-cycle-events .solar-cycle-event.is-midnight,
+    .day-start-sky .solar-cycle-events .solar-cycle-event.is-next-sunrise {
+        position: static;
+        box-sizing: border-box;
+        width: auto;
+        max-width: none;
+        min-width: 0;
+        padding: 5px 4px;
+        border-top: 1px solid rgba(155, 203, 220, .28);
+        text-align: center;
+        transform: none;
+    }
+    .day-start-sky .solar-cycle-event::before {
+        display: none;
+    }
+    .day-start-sky .solar-cycle-event-copy {
+        min-width: 0;
+    }
+    .day-start-sky .solar-cycle-event-title,
+    .day-start-sky .solar-cycle-event-detail,
+    .day-start-sky .solar-cycle-event-copy small {
+        overflow-wrap: anywhere;
+    }
+    .day-start-sky .solar-cycle-event-copy strong {
+        font-size: 18px;
+    }
+}
