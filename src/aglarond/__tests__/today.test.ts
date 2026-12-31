@@ -76,6 +76,38 @@ function localCivilPartsInChildTimeZone(timeZone: string, instant: Date) {
     return JSON.parse(result.stdout) as number[];
 }
 
+function nextLocalMidnightInChildTimeZone(timeZone: string, instant: string) {
+    const source = readFileSync(resolve(__dirname, "../today.ts"), "utf8");
+    const compiled = typescript.transpileModule(source, {
+        compilerOptions: {
+            module: typescript.ModuleKind.CommonJS,
+            target: typescript.ScriptTarget.ES2020,
+        },
+    }).outputText;
+    const childScript = [
+        "const compiled = " + JSON.stringify(compiled) + ";",
+        "const loaded = { exports: {} };",
+        "const fakeRequire = (id) => {",
+        "  if (id === 'react') return { useCallback: (fn) => fn, useEffect: () => {}, useState: () => [] };",
+        "  if (id === './calendar') return { dateKey: (date) => [date.getFullYear(), date.getMonth(), date.getDate()].join('-') };",
+        "  throw new Error('Unexpected module: ' + id);",
+        "};",
+        "new Function('exports', 'require', 'module', compiled)(loaded.exports, fakeRequire, loaded);",
+        "const now = new Date(" + JSON.stringify(instant) + ");",
+        "const next = loaded.exports.nextLocalMidnight(now);",
+        "process.stdout.write(JSON.stringify({ parts: [next.getFullYear(), next.getMonth(), next.getDate(), next.getHours(), next.getMinutes(), next.getSeconds(), next.getMilliseconds()], delay: next.getTime() - now.getTime() }));",
+    ].join("\n");
+    const result = spawnSync(process.execPath, ["-e", childScript], {
+        encoding: "utf8",
+        env: { ...process.env, TZ: timeZone },
+    });
+    if (result.error) throw result.error;
+    if (result.status !== 0) {
+        throw new Error(result.stderr || ("Child process failed in " + timeZone + "."));
+    }
+    return JSON.parse(result.stdout) as { parts: number[]; delay: number };
+}
+
 it("obtiene la fecha civil local y calcula la medianoche al cambiar de año", () => {
     inTimeZone("America/Ciudad_Juarez", () => {
         const now = new Date(2026, 11, 31, 23, 59, 30);
@@ -86,21 +118,13 @@ it("obtiene la fecha civil local y calcula la medianoche al cambiar de año", ()
 });
 
 it("calcula la siguiente medianoche local a través de los cambios de horario", () => {
-    inTimeZone("America/Chicago", () => {
-        const beforeSpringForward = new Date(2024, 2, 10, 0, 30);
-        const springMidnight = nextLocalMidnight(beforeSpringForward);
-        expect(parts(springMidnight)).toEqual([2024, 2, 11, 0, 0, 0, 0]);
-        expect(springMidnight.getTime() - beforeSpringForward.getTime()).toBe(
-            22.5 * 60 * 60 * 1000
-        );
+    const spring = nextLocalMidnightInChildTimeZone("America/Chicago", "2024-03-10T06:30:00.000Z");
+    expect(spring.parts).toEqual([2024, 2, 11, 0, 0, 0, 0]);
+    expect(spring.delay).toBe(22.5 * 60 * 60 * 1000);
 
-        const beforeFallBack = new Date(2024, 10, 3, 0, 30);
-        const fallMidnight = nextLocalMidnight(beforeFallBack);
-        expect(parts(fallMidnight)).toEqual([2024, 10, 4, 0, 0, 0, 0]);
-        expect(fallMidnight.getTime() - beforeFallBack.getTime()).toBe(
-            24.5 * 60 * 60 * 1000
-        );
-    });
+    const fall = nextLocalMidnightInChildTimeZone("America/Chicago", "2024-11-03T05:30:00.000Z");
+    expect(fall.parts).toEqual([2024, 10, 4, 0, 0, 0, 0]);
+    expect(fall.delay).toBe(24.5 * 60 * 60 * 1000);
 });
 
 it("mantiene fija la consulta manual al avanzar el día local", () => {

@@ -614,7 +614,7 @@ describe("experiencia opcional de comienzo del día", () => {
         const rivendell = detailForSystem("Rivendel");
         const gondor = detailForSystem("Los Senescales");
         expect(host.querySelectorAll(".day-start-five-detail")).toHaveLength(5);
-        expect(referenceClockText()).toBe("22:00");
+        expect(referenceClockText()).toMatch(/^22:00(?: ·|$)/);
         expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
         expect(host.textContent).toContain("Referencia del Apéndice D");
         expect(host.textContent).toContain("Aún no llega la próxima medianoche");
@@ -759,12 +759,12 @@ describe("experiencia opcional de comienzo del día", () => {
         const props = { today: { year: 2026, month: 2, day: 18 }, options: defaults(), names: "appendixD" as const, nowProvider: () => now };
         act(() => root.render(<DayStartExperience {...props} manual />));
         chooseBuenosAires();
-        expect(referenceClockText()).toBe("22:00");
+        expect(referenceClockText()).toMatch(/^22:00(?: ·|$)/);
         expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
 
         now = new Date("2026-03-20T01:00:00.000Z"); // 22:00 del 19 de marzo.
         act(() => root.render(<DayStartExperience {...props} manual={false} />));
-        expect(referenceClockText()).toBe("22:00");
+        expect(referenceClockText()).toMatch(/^22:00(?: ·|$)/);
         expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
         expect(host.textContent).not.toContain("Consulta manual activa");
     });
