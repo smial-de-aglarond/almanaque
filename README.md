@@ -1,6 +1,12 @@
 # Almanaque de Aglarond · Calendarios de la Tierra Media
 
-Versión 1.0 beta de una guía y herramienta de consulta en español para explorar los calendarios descritos por J. R. R. Tolkien. La edición combina el motor de cálculo de Shire Reckoning con una presentación y un contenido editorial preparados para lectores de México y Latinoamérica.
+La versión 1.1 beta · Arien del Almanaque de Aglarond es una guía y herramienta de consulta en español para explorar los calendarios descritos por J. R. R. Tolkien. La edición combina el motor de cálculo de Shire Reckoning con una presentación y un contenido editorial preparados para lectores de México y Latinoamérica.
+
+## Notas de versión · 1.1 beta · Arien
+
+- El Cronista puede reiniciar su saludo desde el inicio al interactuar con puntero, teclado o toque. Se conserva la animación aprobada, el modo estático para movimiento reducido y el comportamiento continuo de madrugada.
+- Se mantienen intactos los cálculos, las sincronizaciones y las reglas de los calendarios.
+- La etiqueta editorial de esta edición es **1.1 beta · Arien**. El `5.0.7` de `package.json` conserva el número técnico del paquete base y no sustituye la versión del Almanaque.
 
 **Adaptación y coordinación editorial: Ororumer · Smial de Aglarond, Sociedad Tolkiendili de México, A.C.**
 

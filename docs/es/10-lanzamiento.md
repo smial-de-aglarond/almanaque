@@ -1,6 +1,6 @@
 # Instalación, compilación y restauración
 
-Este documento reúne los pasos públicos para reproducir la versión 1.0 beta del Almanaque de Aglarond. La beta conserva noindex,nofollow en sus dos documentos HTML. El workflow solo se activa manualmente y tiene publish: false como valor predeterminado.
+Este documento reúne los pasos públicos para reproducir la versión 1.1 beta · Arien del Almanaque de Aglarond. La beta conserva noindex,nofollow en sus dos documentos HTML. El workflow solo se activa manualmente y tiene publish: false como valor predeterminado.
 
 ## Requisitos
 
