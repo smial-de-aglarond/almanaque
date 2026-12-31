@@ -70,6 +70,9 @@ it("alinea las tres nomenclaturas originales con el origen y las reglas de Aglar
         );
         const calendars = markup.match(/<table class="shire-calendar">[\s\S]*?<\/table>/g) || [];
         expect(calendars).toHaveLength(3);
+        expect((markup.match(/class="annual-calendar-scroll"/g) || [])).toHaveLength(3);
+        expect(markup).toContain('role="region" tabindex="0"');
+        expect(markup).toContain("Calendario anual de la Comarca con nombres de Bree; usa desplazamiento horizontal para recorrerlo");
 
         const expectedDates = aglarond.dates.map((day) => displayGregorian.format(day.gregorian));
         for (const calendar of calendars) {

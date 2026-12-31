@@ -122,6 +122,16 @@
 .workshop-example-frame > table > tbody > tr > th { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 16px !important; border: 1px solid #32536b !important; background: #102d43; border-radius: 4px; box-shadow: 0 12px 36px #020c1640; overflow-x: auto; }
 .workshop-example-frame > table > tbody > tr > td[colspan],
 .workshop-example-frame > table > tbody > tr > td[colSpan] { grid-column: 1 / -1; }
+.historical-workbench > .historical-advanced > table { display: block; width: 100%; max-width: 100%; margin: 0; border: 0; border-spacing: 0; }
+.historical-workbench > .historical-advanced > table > tbody { display: block; }
+.historical-workbench > .historical-advanced > table > tbody > tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 18px; align-items: start; width: 100%; max-width: calc(64rem + 18px); margin: 0 auto 18px; }
+.historical-workbench > .historical-advanced > table > tbody > tr > td { box-sizing: border-box; width: 100%; min-width: 0; max-width: 32rem; justify-self: center; padding: 0 !important; border: 1px solid #32536b !important; border-radius: 4px; background: #102d43; }
+.historical-workbench > .historical-advanced > table > tbody > tr > td[colspan],
+.historical-workbench > .historical-advanced > table > tbody > tr > td[colSpan] { grid-column: 1 / -1; max-width: none; }
+.historical-workbench > .historical-advanced > table > tbody > tr:nth-child(2) > td:nth-child(3):last-child { grid-column: 1 / -1; width: min(100%, 32rem); max-width: 32rem; }
+.historical-workbench > .historical-advanced .annual-calendar-scroll { box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.historical-workbench > .historical-advanced .annual-calendar-scroll:focus-visible { outline: 3px solid #79d7ed; outline-offset: 2px; }
+.historical-workbench > .historical-advanced .shire-calendar { width: 32rem; max-width: none; }
 .workshop-example-frame .shire-calendar,
 .workshop-example-frame .rivendell-calendar,
 .workshop-example-frame .gondor-calendar { box-sizing: border-box; width: min(100%, 35rem); max-width: 100%; margin: 0 auto; table-layout: fixed; border: 1px solid #456c83; border-spacing: 0; background: #102d43; color: #e6f1f7; }
