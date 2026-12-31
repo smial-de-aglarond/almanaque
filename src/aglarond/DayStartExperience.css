@@ -401,6 +401,24 @@
     width: min(100%, 360px);
     aspect-ratio: 3 / 2;
 }
+.day-start-chronicle-avatar-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.day-start-chronicle-avatar-button:focus-visible {
+    outline: 2px solid #83c9df;
+    outline-offset: 4px;
+}
 .day-start-chronicle-avatar img {
     display: block;
     grid-area: 1 / 1;

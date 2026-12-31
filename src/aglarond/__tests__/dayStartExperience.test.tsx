@@ -808,3 +808,255 @@ describe("experiencia opcional de comienzo del día", () => {
         }
     });
 });
+
+describe("saludo manual del Cronista", () => {
+    function installVisibleSkyObserver() {
+        const previousObserver = globalThis.IntersectionObserver;
+        const observers: Array<{ trigger: (visible: boolean) => void }> = [];
+        class ControlledObserver {
+            private target: Element | null = null;
+            constructor(private callback: IntersectionObserverCallback) {}
+            observe(target: Element) { this.target = target; observers.push(this); }
+            disconnect() {}
+            trigger(visible: boolean) {
+                if (!this.target) return;
+                this.callback([{
+                    target: this.target,
+                    isIntersecting: visible,
+                    intersectionRatio: visible ? 1 : 0,
+                } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+            }
+        }
+        Object.defineProperty(globalThis, "IntersectionObserver", {
+            configurable: true,
+            value: ControlledObserver as unknown as typeof IntersectionObserver,
+        });
+        return {
+            show() {
+                const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+                if (!observer) throw new Error("No se creó el observador del paisaje");
+                act(() => observer.trigger(true));
+            },
+            hide() {
+                const observer = observers[observers.length - 1] as ControlledObserver | undefined;
+                if (observer) act(() => observer.trigger(false));
+            },
+            restore() {
+                if (previousObserver) Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: previousObserver });
+                else delete (globalThis as any).IntersectionObserver;
+            },
+        };
+    }
+
+    function dispatchPointer(target: Element, type: string, values: { pointerType: string; pointerId?: number; clientX?: number; clientY?: number }) {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        for (const [key, value] of Object.entries({ pointerId: 1, clientX: 10, clientY: 10, ...values })) {
+            Object.defineProperty(event, key, { configurable: true, value });
+        }
+        act(() => target.dispatchEvent(event));
+    }
+
+    function avatarButton(): HTMLButtonElement {
+        const button = host.querySelector<HTMLButtonElement>(".day-start-chronicle-avatar-button");
+        if (!button) throw new Error("El avatar activo no ofrece su control accesible de saludo");
+        return button;
+    }
+
+    function greetingCycle(): number {
+        return Number(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle"));
+    }
+
+    function renderVisibleAvatar(now: Date, timeZone = "America/Denver") {
+        const observer = installVisibleSkyObserver();
+        act(() => root.render(<DayStartExperience
+            today={{ year: now.getUTCFullYear(), month: now.getUTCMonth(), day: now.getUTCDate() }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => new Date(now)}
+            timeZoneProvider={() => timeZone}
+        />));
+        observer.show();
+        return observer;
+    }
+
+    it("activa una vez por entrada de ratón y permite otro saludo al salir y volver después de terminar", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
+        try {
+            expect(greetingCycle()).toBe(1); // Saludo automático inicial.
+            const avatar = avatarButton();
+            act(() => jest.advanceTimersByTime(3_600));
+
+            dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
+            expect(greetingCycle()).toBe(2);
+            dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
+            act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+            expect(greetingCycle()).toBe(2); // Sin ráfaga por hover repetido ni click posterior.
+
+            act(() => jest.advanceTimersByTime(3_600));
+            dispatchPointer(avatar, "pointerout", { pointerType: "mouse" });
+            dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
+            expect(greetingCycle()).toBe(3);
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("hace un solo saludo por toque y cancela gestos que se convierten en desplazamiento", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
+        try {
+            const avatar = avatarButton();
+            act(() => jest.advanceTimersByTime(3_600));
+
+            dispatchPointer(avatar, "pointerdown", { pointerType: "touch", clientX: 20, clientY: 20 });
+            dispatchPointer(avatar, "pointerup", { pointerType: "touch", clientX: 21, clientY: 20 });
+            expect(greetingCycle()).toBe(2);
+            act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))); // Click sintético.
+            expect(greetingCycle()).toBe(2);
+
+            act(() => jest.advanceTimersByTime(3_600));
+            dispatchPointer(avatar, "pointerdown", { pointerType: "touch", clientX: 20, clientY: 20 });
+            dispatchPointer(avatar, "pointermove", { pointerType: "touch", clientX: 35, clientY: 20 });
+            dispatchPointer(avatar, "pointerup", { pointerType: "touch", clientX: 35, clientY: 20 });
+            expect(greetingCycle()).toBe(2);
+
+            dispatchPointer(avatar, "pointerdown", { pointerType: "touch", clientX: 20, clientY: 20 });
+            dispatchPointer(avatar, "pointercancel", { pointerType: "touch", clientX: 20, clientY: 20 });
+            expect(greetingCycle()).toBe(2);
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("acepta Enter y Espacio nativos, sin superponerse con el temporizador de 30 segundos", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
+        try {
+            const avatar = avatarButton();
+            act(() => jest.advanceTimersByTime(27_000));
+            act(() => avatar.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+            act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
+            expect(greetingCycle()).toBe(2);
+
+            act(() => jest.advanceTimersByTime(3_000)); // El tick automático coincide con un saludo manual.
+            expect(greetingCycle()).toBe(2);
+            act(() => jest.advanceTimersByTime(600));
+            expect(avatar.getAttribute("data-motion")).toBe("static");
+
+            act(() => avatar.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })));
+            act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
+            expect(greetingCycle()).toBe(3);
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("mantiene el avatar diurno/nocturno en el orden de foco y activa la escena al enfocarlo", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const observer = installVisibleSkyObserver();
+        try {
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 5, day: 21 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => new Date("2027-06-21T16:00:00.000Z")}
+                timeZoneProvider={() => "America/Denver"}
+            />));
+            const avatar = avatarButton();
+            expect(avatar.getAttribute("aria-disabled")).toBe("true");
+            act(() => avatar.focus());
+            expect(avatar.getAttribute("aria-disabled")).toBe("false");
+            expect(greetingCycle()).toBe(1);
+            act(() => jest.advanceTimersByTime(3_600));
+            act(() => avatar.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+            act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
+            expect(greetingCycle()).toBe(2);
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("cancela el saludo manual y sus temporizadores al desmontar", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
+        try {
+            const avatar = avatarButton();
+            act(() => jest.advanceTimersByTime(3_600));
+            dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
+            expect(greetingCycle()).toBe(2);
+            expect(jest.getTimerCount()).toBeGreaterThan(0);
+            act(() => root.unmount());
+            expect(jest.getTimerCount()).toBe(0);
+            root = createRoot(host);
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("permite pedir el saludo manual durante la noche", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-01-04T01:00:00.000Z")); // 22:00 en Buenos Aires: noche.
+        const observer = renderVisibleAvatar(new Date("2027-01-04T01:00:00.000Z"), "America/Argentina/Buenos_Aires");
+        try {
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-avatar-state")).toBe("night");
+            const avatar = avatarButton();
+            expect(avatar.getAttribute("aria-label")).toBe("Pedir un saludo al Cronista de las Cavernas");
+            act(() => jest.advanceTimersByTime(3_600));
+            dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
+            expect(greetingCycle()).toBe(2);
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("no ofrece saludos manuales de madrugada y conserva el bucle dormido", () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-01-04T03:00:00.000Z")); // Medianoche en Buenos Aires.
+        const observer = renderVisibleAvatar(new Date("2027-01-04T03:00:00.000Z"), "America/Argentina/Buenos_Aires");
+        try {
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-avatar-state")).toBe("madrugada");
+            expect(host.querySelector(".day-start-chronicle-avatar-button")).toBeNull();
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("animated");
+            expect(host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]')?.getAttribute("data-animation-key")).toContain("madrugada-loop");
+            const cycle = greetingCycle();
+            act(() => jest.advanceTimersByTime(90_000));
+            expect(greetingCycle()).toBe(cycle);
+            expect(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion")).toBe("animated");
+        } finally {
+            observer.restore();
+        }
+    });
+
+    it("mantiene estático el Cronista bajo movimiento reducido", () => {
+        const previousMatchMedia = window.matchMedia;
+        const reducedObserver = installVisibleSkyObserver();
+        Object.defineProperty(window, "matchMedia", {
+            configurable: true,
+            value: () => ({ matches: true, addEventListener: jest.fn(), removeEventListener: jest.fn() }),
+        });
+        try {
+            act(() => root.render(<DayStartExperience
+                today={{ year: 2027, month: 5, day: 21 }}
+                manual={false}
+                options={defaults()}
+                names="appendixD"
+                nowProvider={() => new Date("2027-06-21T16:00:00.000Z")}
+                timeZoneProvider={() => "America/Denver"}
+            />));
+            reducedObserver.show();
+            expect(host.querySelector(".day-start-chronicle-avatar-button")).toBeNull();
+            expect(host.querySelector('[data-avatar-layer="animated"]')).toBeNull();
+        } finally {
+            Object.defineProperty(window, "matchMedia", { configurable: true, value: previousMatchMedia });
+            reducedObserver.restore();
+        }
+    });
+});

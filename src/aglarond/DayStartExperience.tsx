@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { civilDate, dayLabel, getCalendar, selectedDay, systems, Names, Options, System, shireSchemes, rivendellSchemes } from "./calendar";
 import { civilDateFromParts, CivilDateParts } from "./today";
 import {
@@ -372,6 +372,10 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     );
     const [greetingAnimationActive, setGreetingAnimationActive] = useState(false);
     const [greetingAnimationCycle, setGreetingAnimationCycle] = useState(0);
+    const greetingAnimationActiveRef = useRef(false);
+    const greetingStopTimeoutRef = useRef<number | null>(null);
+    const touchGreetingGestureRef = useRef<{ pointerId: number; x: number; y: number; cancelled: boolean } | null>(null);
+    const touchClickSuppressionUntilRef = useRef(0);
     const [skyIsVisible, setSkyIsVisible] = useState(false);
     const [documentIsVisible, setDocumentIsVisible] = useState(() =>
         typeof document === "undefined" || document.visibilityState !== "hidden"
@@ -705,36 +709,130 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     const events = adjacentEvents;
     const selectedChroniclerState = chroniclerAvatarState(events?.current, now);
     const canAnimateChronicler = active && skyIsVisible && documentIsVisible && !prefersReducedMotion;
+    const requestChroniclerGreeting = useCallback(() => {
+        if (!canAnimateChronicler || !selectedChroniclerState || selectedChroniclerState === "madrugada"
+            || greetingAnimationActiveRef.current) return false;
+
+        greetingAnimationActiveRef.current = true;
+        setGreetingAnimationCycle((cycle) => cycle + 1);
+        setGreetingAnimationActive(true);
+        if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
+        greetingStopTimeoutRef.current = window.setTimeout(() => {
+            greetingAnimationActiveRef.current = false;
+            greetingStopTimeoutRef.current = null;
+            setGreetingAnimationActive(false);
+        }, CHRONICLER_GREETING_ANIMATION_MS);
+        return true;
+    }, [canAnimateChronicler, selectedChroniclerState]);
+
+    const manualGreetingAvailable = !!selectedChroniclerState
+        && selectedChroniclerState !== "madrugada"
+        && !prefersReducedMotion;
+    const onChroniclerFocus = () => {
+        // Keyboard focus scrolls the avatar into view; treat that as an explicit visible visit.
+        if (active && documentIsVisible && !prefersReducedMotion) setSkyIsVisible(true);
+    };
+    const onChroniclerPointerEnter = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "mouse") requestChroniclerGreeting();
+    };
+    const onChroniclerPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (!canAnimateChronicler || event.pointerType !== "touch") return;
+        touchGreetingGestureRef.current = {
+            pointerId: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            cancelled: false,
+        };
+    };
+    const onChroniclerPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+        const gesture = touchGreetingGestureRef.current;
+        if (!gesture || event.pointerType !== "touch" || gesture.pointerId !== event.pointerId) return;
+        if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.cancelled = true;
+    };
+    const onChroniclerPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+        const gesture = touchGreetingGestureRef.current;
+        if (!gesture || event.pointerType !== "touch" || gesture.pointerId !== event.pointerId) return;
+        touchGreetingGestureRef.current = null;
+        touchClickSuppressionUntilRef.current = Date.now() + 800;
+        if (!gesture.cancelled) requestChroniclerGreeting();
+    };
+    const onChroniclerPointerCancel = (event: React.PointerEvent<HTMLButtonElement>) => {
+        const gesture = touchGreetingGestureRef.current;
+        if (!gesture || gesture.pointerId !== event.pointerId) return;
+        touchGreetingGestureRef.current = null;
+        touchClickSuppressionUntilRef.current = Date.now() + 800;
+    };
+    const onChroniclerClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        const nativeEvent = event.nativeEvent as MouseEvent & {
+            pointerType?: string;
+            sourceCapabilities?: { firesTouchEvents: boolean } | null;
+        };
+        if (nativeEvent.pointerType === "touch" || nativeEvent.sourceCapabilities?.firesTouchEvents) {
+            touchClickSuppressionUntilRef.current = 0;
+            return;
+        }
+        if (event.detail !== 0) return; // Mouse clicks follow pointerenter; touch already fired at pointerup.
+        if (touchClickSuppressionUntilRef.current > Date.now()) {
+            touchClickSuppressionUntilRef.current = 0;
+            return;
+        }
+        requestChroniclerGreeting(); // Native Enter/Space and assistive-technology activation.
+    };
+    const onChroniclerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+        if (event.key === "Enter" || event.key === " ") touchClickSuppressionUntilRef.current = 0;
+    };
 
     useEffect(() => {
         if (!selectedChroniclerState || selectedChroniclerState === "madrugada" || !canAnimateChronicler) {
+            if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
+            greetingStopTimeoutRef.current = null;
+            greetingAnimationActiveRef.current = false;
             setGreetingAnimationActive(false);
             return;
         }
         let cancelled = false;
-        let stopTimeout: number | undefined;
         let repeatTimeout: number | undefined;
         const playGreeting = () => {
             if (cancelled) return;
-            setGreetingAnimationCycle((cycle) => cycle + 1);
-            setGreetingAnimationActive(true);
-            stopTimeout = window.setTimeout(() => setGreetingAnimationActive(false), CHRONICLER_GREETING_ANIMATION_MS);
+            requestChroniclerGreeting();
             repeatTimeout = window.setTimeout(playGreeting, CHRONICLER_GREETING_INTERVAL_MS);
         };
         playGreeting();
         return () => {
             cancelled = true;
-            if (stopTimeout !== undefined) window.clearTimeout(stopTimeout);
             if (repeatTimeout !== undefined) window.clearTimeout(repeatTimeout);
+            if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
+            greetingStopTimeoutRef.current = null;
+            greetingAnimationActiveRef.current = false;
             setGreetingAnimationActive(false);
         };
-    }, [selectedChroniclerState, canAnimateChronicler]);
+    }, [selectedChroniclerState, canAnimateChronicler, requestChroniclerGreeting]);
 
     const useAnimatedChronicler = !!selectedChroniclerState && canAnimateChronicler
         && (selectedChroniclerState === "madrugada" || greetingAnimationActive);
     const chroniclerAnimationKey = selectedChroniclerState
         ? `${selectedChroniclerState}-${selectedChroniclerState === "madrugada" ? "loop" : greetingAnimationCycle}-view${skyVisibilityCycle}`
         : "";
+    const chroniclerAvatarClass = `day-start-chronicle-avatar${selectedChroniclerState ? ` is-${selectedChroniclerState}` : " is-unavailable"}`;
+    const chroniclerAvatarContent = selectedChroniclerState && skyIsVisible ? <>
+        <img
+            className="day-start-chronicle-avatar-static"
+            data-avatar-layer="static"
+            src={chroniclerStaticAssets[selectedChroniclerState]}
+            width="576"
+            height="384"
+            alt={manualGreetingAvailable ? "" : chroniclerAvatarAlt[selectedChroniclerState]}
+            decoding="async"
+            loading="eager"
+        />
+        {useAnimatedChronicler && <DecodedChroniclerAnimation
+            key={chroniclerAnimationKey}
+            animationKey={chroniclerAnimationKey}
+            src={chroniclerAnimatedAssets[selectedChroniclerState]}
+        />}
+    </> : selectedChroniclerState
+        ? <span className="day-start-chronicle-avatar-placeholder" aria-hidden="true" />
+        : <span className="day-start-chronicle-avatar-unavailable" role="note">No asignamos un estado visual sin amanecer y ocaso calculables.</span>;
     const cards = place && referenceDate && events && !manual
         ? systems.map((system) => {
             const card = makeCardData(system.id, now, referenceDate, place, events.yesterday, events.current, events.tomorrow);
@@ -795,32 +893,32 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                     </div>
                     <div className="day-start-chronicle-visit">
                         <div className="day-start-chronicle-avatar-column">
-                            <div
-                                className={`day-start-chronicle-avatar${selectedChroniclerState ? ` is-${selectedChroniclerState}` : " is-unavailable"}`}
+                            {manualGreetingAvailable ? <button
+                                type="button"
+                                className={`${chroniclerAvatarClass} day-start-chronicle-avatar-button`}
+                                data-avatar-state={selectedChroniclerState || "unavailable"}
+                                data-motion={selectedChroniclerState ? useAnimatedChronicler ? "animated" : "static" : "none"}
+                                data-greeting-cycle={greetingAnimationCycle}
+                                aria-label="Pedir un saludo al Cronista de las Cavernas"
+                                aria-disabled={!canAnimateChronicler}
+                                onFocus={onChroniclerFocus}
+                                onPointerEnter={onChroniclerPointerEnter}
+                                onPointerDown={onChroniclerPointerDown}
+                                onPointerMove={onChroniclerPointerMove}
+                                onPointerUp={onChroniclerPointerUp}
+                                onPointerCancel={onChroniclerPointerCancel}
+                                onKeyDown={onChroniclerKeyDown}
+                                onClick={onChroniclerClick}
+                            >
+                                {chroniclerAvatarContent}
+                            </button> : <div
+                                className={chroniclerAvatarClass}
                                 data-avatar-state={selectedChroniclerState || "unavailable"}
                                 data-motion={selectedChroniclerState ? useAnimatedChronicler ? "animated" : "static" : "none"}
                                 data-greeting-cycle={greetingAnimationCycle}
                             >
-                                {selectedChroniclerState && skyIsVisible ? <>
-                                    <img
-                                        className="day-start-chronicle-avatar-static"
-                                        data-avatar-layer="static"
-                                        src={chroniclerStaticAssets[selectedChroniclerState]}
-                                        width="576"
-                                        height="384"
-                                        alt={chroniclerAvatarAlt[selectedChroniclerState]}
-                                        decoding="async"
-                                        loading="eager"
-                                    />
-                                    {useAnimatedChronicler && <DecodedChroniclerAnimation
-                                        key={chroniclerAnimationKey}
-                                        animationKey={chroniclerAnimationKey}
-                                        src={chroniclerAnimatedAssets[selectedChroniclerState]}
-                                    />}
-                                </> : selectedChroniclerState
-                                    ? <span className="day-start-chronicle-avatar-placeholder" aria-hidden="true" />
-                                    : <span className="day-start-chronicle-avatar-unavailable" role="note">No asignamos un estado visual sin amanecer y ocaso calculables.</span>}
-                            </div>
+                                {chroniclerAvatarContent}
+                            </div>}
                         </div>
                         <p className="day-start-chronicle-message">
                         <span className="day-start-chronicle-greeting">{chronicleGreeting} Desde las profundidades de Aglarond te doy la bienvenida.</span>
