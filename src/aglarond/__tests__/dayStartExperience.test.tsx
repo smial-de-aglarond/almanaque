@@ -311,6 +311,10 @@ describe("animación del Cronista", () => {
         };
         const motion = () => host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-motion");
         const cycle = () => Number(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle"));
+        const markGreetingLoaded = () => {
+            const image = host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]');
+            if (image) act(() => image.dispatchEvent(new Event("load")));
+        };
         try {
             act(() => root.render(<DayStartExperience
                 today={{ year: 2027, month: 5, day: 21 }}
@@ -326,6 +330,7 @@ describe("animación del Cronista", () => {
             act(() => observer.trigger(true));
             expect(motion()).toBe("animated");
             expect(cycle()).toBe(1);
+            markGreetingLoaded();
             act(() => jest.advanceTimersByTime(3_600));
             expect(motion()).toBe("static");
             act(() => jest.advanceTimersByTime(26_399));
@@ -333,6 +338,7 @@ describe("animación del Cronista", () => {
             act(() => jest.advanceTimersByTime(1));
             expect(motion()).toBe("animated");
             expect(cycle()).toBe(2);
+            markGreetingLoaded();
             act(() => observer.trigger(false));
             expect(motion()).toBe("static");
             act(() => jest.advanceTimersByTime(90_000));
@@ -340,6 +346,7 @@ describe("animación del Cronista", () => {
             act(() => observer.trigger(true));
             expect(motion()).toBe("animated");
             expect(cycle()).toBe(3);
+            markGreetingLoaded();
             setVisibility("hidden");
             expect(motion()).toBe("static");
             act(() => jest.advanceTimersByTime(90_000));
@@ -347,6 +354,7 @@ describe("animación del Cronista", () => {
             setVisibility("visible");
             expect(motion()).toBe("animated");
             expect(cycle()).toBe(4);
+            markGreetingLoaded();
         } finally {
             if (originalVisibility) Object.defineProperty(document, "visibilityState", originalVisibility);
             else delete (document as any).visibilityState;
@@ -866,6 +874,11 @@ describe("saludo manual del Cronista", () => {
         return Number(host.querySelector(".day-start-chronicle-avatar")?.getAttribute("data-greeting-cycle"));
     }
 
+    function markActiveGreetingLoaded() {
+        const image = host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]');
+        if (image) act(() => image.dispatchEvent(new Event("load")));
+    }
+
     function renderVisibleAvatar(now: Date, timeZone = "America/Denver") {
         const observer = installVisibleSkyObserver();
         act(() => root.render(<DayStartExperience
@@ -877,31 +890,106 @@ describe("saludo manual del Cronista", () => {
             timeZoneProvider={() => timeZone}
         />));
         observer.show();
+        markActiveGreetingLoaded();
         return observer;
     }
 
-    it("activa una vez por entrada de ratón y permite otro saludo al salir y volver después de terminar", () => {
+    it("reinicia desde el inicio al reentrar con ratón, incluso durante un saludo, sin duplicar la capa", () => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
         const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
         try {
             expect(greetingCycle()).toBe(1); // Saludo automático inicial.
             const avatar = avatarButton();
-            act(() => jest.advanceTimersByTime(3_600));
-
+            const firstAutomaticLayer = host.querySelector('[data-avatar-layer="animated"]');
             dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
             expect(greetingCycle()).toBe(2);
+            markActiveGreetingLoaded();
+            const firstReplayLayer = host.querySelector('[data-avatar-layer="animated"]');
+            expect(firstReplayLayer).not.toBe(firstAutomaticLayer);
+            expect(firstReplayLayer?.getAttribute("data-animation-key")).not.toBe(firstAutomaticLayer?.getAttribute("data-animation-key"));
+            expect(host.querySelectorAll('[data-avatar-layer="animated"]')).toHaveLength(1);
+            expect(host.querySelector('[data-avatar-layer="static"]')).not.toBeNull();
+
+            // Otros pointerovers mientras el puntero sigue dentro no cuentan como una nueva entrada.
             dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
             act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
-            expect(greetingCycle()).toBe(2); // Sin ráfaga por hover repetido ni click posterior.
+            expect(greetingCycle()).toBe(2);
+            expect(host.querySelector('[data-avatar-layer="animated"]')).toBe(firstReplayLayer);
 
-            act(() => jest.advanceTimersByTime(3_600));
             dispatchPointer(avatar, "pointerout", { pointerType: "mouse" });
             dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
             expect(greetingCycle()).toBe(3);
+            markActiveGreetingLoaded();
+            expect(host.querySelector('[data-avatar-layer="animated"]')).not.toBe(firstReplayLayer);
+            expect(host.querySelectorAll('[data-avatar-layer="animated"]')).toHaveLength(1);
         } finally {
             observer.restore();
         }
+    });
+
+    it("descarga el WebP una vez y usa un objeto URL nuevo para cada repetición", async () => {
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
+        const originalFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
+        const originalCreateObjectUrl = Object.getOwnPropertyDescriptor(URL, "createObjectURL");
+        const originalRevokeObjectUrl = Object.getOwnPropertyDescriptor(URL, "revokeObjectURL");
+        const fetchMock = jest.fn(() => Promise.resolve({
+            ok: true,
+            blob: () => Promise.resolve(new Blob(["approved WebP bytes"], { type: "image/webp" })),
+        }));
+        let objectUrlCount = 0;
+        const objectUrls: string[] = [];
+        const revokeMock = jest.fn();
+        Object.defineProperty(globalThis, "fetch", { configurable: true, writable: true, value: fetchMock });
+        Object.defineProperty(URL, "createObjectURL", {
+            configurable: true,
+            value: () => {
+                const objectUrl = `blob:chronicle-test-${++objectUrlCount}`;
+                objectUrls.push(objectUrl);
+                return objectUrl;
+            },
+        });
+        Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeMock });
+
+        const flushBlobLoad = async () => {
+            await act(async () => {
+                for (let index = 0; index < 5; index += 1) await Promise.resolve();
+            });
+        };
+
+        const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
+        try {
+            await flushBlobLoad();
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+            const first = host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]');
+            expect(first?.getAttribute("src")).toBe("blob:chronicle-test-1");
+            expect(host.querySelector('[data-avatar-layer="static"]')).not.toBeNull();
+            markActiveGreetingLoaded();
+
+            const avatar = avatarButton();
+            dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
+            await flushBlobLoad();
+            markActiveGreetingLoaded();
+            const second = host.querySelector<HTMLImageElement>('[data-avatar-layer="animated"]');
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+            expect(second).not.toBe(first);
+            expect(second?.getAttribute("src")).toBe("blob:chronicle-test-2");
+            expect(objectUrls).toEqual(["blob:chronicle-test-1", "blob:chronicle-test-2"]);
+            expect(host.querySelectorAll('[data-avatar-layer="animated"]')).toHaveLength(1);
+        } finally {
+            observer.restore();
+            act(() => root.unmount());
+            root = createRoot(host);
+            if (originalFetch) Object.defineProperty(globalThis, "fetch", originalFetch);
+            else delete (globalThis as any).fetch;
+            if (originalCreateObjectUrl) Object.defineProperty(URL, "createObjectURL", originalCreateObjectUrl);
+            else delete (URL as any).createObjectURL;
+            if (originalRevokeObjectUrl) Object.defineProperty(URL, "revokeObjectURL", originalRevokeObjectUrl);
+            else delete (URL as any).revokeObjectURL;
+        }
+        expect(revokeMock).toHaveBeenCalledWith("blob:chronicle-test-1");
+        expect(revokeMock).toHaveBeenCalledWith("blob:chronicle-test-2");
     });
 
     it("hace un solo saludo por toque y cancela gestos que se convierten en desplazamiento", () => {
@@ -915,6 +1003,7 @@ describe("saludo manual del Cronista", () => {
             dispatchPointer(avatar, "pointerdown", { pointerType: "touch", clientX: 20, clientY: 20 });
             dispatchPointer(avatar, "pointerup", { pointerType: "touch", clientX: 21, clientY: 20 });
             expect(greetingCycle()).toBe(2);
+            markActiveGreetingLoaded();
             act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))); // Click sintético.
             expect(greetingCycle()).toBe(2);
 
@@ -932,7 +1021,7 @@ describe("saludo manual del Cronista", () => {
         }
     });
 
-    it("acepta Enter y Espacio nativos, sin superponerse con el temporizador de 30 segundos", () => {
+    it("reinicia con Enter y Espacio y mueve el siguiente saludo automático 30 segundos después", () => {
         jest.useFakeTimers();
         jest.setSystemTime(new Date("2027-06-21T16:00:00.000Z"));
         const observer = renderVisibleAvatar(new Date("2027-06-21T16:00:00.000Z"));
@@ -942,15 +1031,23 @@ describe("saludo manual del Cronista", () => {
             act(() => avatar.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
             act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
             expect(greetingCycle()).toBe(2);
+            markActiveGreetingLoaded();
 
-            act(() => jest.advanceTimersByTime(3_000)); // El tick automático coincide con un saludo manual.
+            act(() => jest.advanceTimersByTime(3_000)); // Llega el temporizador previo de 30 s.
             expect(greetingCycle()).toBe(2);
             act(() => jest.advanceTimersByTime(600));
             expect(avatar.getAttribute("data-motion")).toBe("static");
 
+            act(() => jest.advanceTimersByTime(26_399));
+            expect(greetingCycle()).toBe(2);
+            act(() => jest.advanceTimersByTime(1)); // 30 s completos desde el saludo manual.
+            expect(greetingCycle()).toBe(3);
+            markActiveGreetingLoaded();
+
             act(() => avatar.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })));
             act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
-            expect(greetingCycle()).toBe(3);
+            expect(greetingCycle()).toBe(4); // Espacio reinicia también durante la repetición automática.
+            markActiveGreetingLoaded();
         } finally {
             observer.restore();
         }
@@ -974,10 +1071,12 @@ describe("saludo manual del Cronista", () => {
             act(() => avatar.focus());
             expect(avatar.getAttribute("aria-disabled")).toBe("false");
             expect(greetingCycle()).toBe(1);
+            markActiveGreetingLoaded();
             act(() => jest.advanceTimersByTime(3_600));
             act(() => avatar.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
             act(() => avatar.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
             expect(greetingCycle()).toBe(2);
+            markActiveGreetingLoaded();
         } finally {
             observer.restore();
         }
@@ -992,6 +1091,7 @@ describe("saludo manual del Cronista", () => {
             act(() => jest.advanceTimersByTime(3_600));
             dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
             expect(greetingCycle()).toBe(2);
+            markActiveGreetingLoaded();
             expect(jest.getTimerCount()).toBeGreaterThan(0);
             act(() => root.unmount());
             expect(jest.getTimerCount()).toBe(0);
@@ -1012,6 +1112,7 @@ describe("saludo manual del Cronista", () => {
             act(() => jest.advanceTimersByTime(3_600));
             dispatchPointer(avatar, "pointerover", { pointerType: "mouse" });
             expect(greetingCycle()).toBe(2);
+            markActiveGreetingLoaded();
         } finally {
             observer.restore();
         }

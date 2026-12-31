@@ -55,6 +55,22 @@ const chroniclerAvatarAlt: Record<ChroniclerAvatarState, string> = {
 // The approved day/night WebP assets contain 29 frames totaling 3.6 seconds.
 const CHRONICLER_GREETING_ANIMATION_MS = 3_600;
 const CHRONICLER_GREETING_INTERVAL_MS = 30_000;
+const chroniclerAnimatedAssetBlobs = new Map<string, Promise<Blob>>();
+
+function cachedChroniclerAnimationBlob(src: string): Promise<Blob> {
+    const cached = chroniclerAnimatedAssetBlobs.get(src);
+    if (cached) return cached;
+
+    const pending = fetch(src).then((response) => {
+        if (!response.ok) throw new Error(`No se pudo cargar la animación del Cronista (${response.status}).`);
+        return response.blob();
+    });
+    chroniclerAnimatedAssetBlobs.set(src, pending);
+    void pending.catch(() => {
+        if (chroniclerAnimatedAssetBlobs.get(src) === pending) chroniclerAnimatedAssetBlobs.delete(src);
+    });
+    return pending;
+}
 
 export function chroniclerAvatarState(events: SolarEvents | undefined, now: Date): ChroniclerAvatarState | undefined {
     if (!events || events.condition !== "normal" || !events.sunrise || !events.sunset) return undefined;
@@ -330,24 +346,70 @@ function activeModelDescription(options: Options): string {
     return `Comarca y Gondor: ${shire}, reglas ${options.traditional ? "tradicionales" : "gregorianas"}. Rivendel: ${rivendell}, reglas ${options.rivendellRules === "traditional" ? "tradicionales" : "reformadas"}.`;
 }
 
-function DecodedChroniclerAnimation({ src, animationKey }: { src: string; animationKey: string }) {
+function DecodedChroniclerAnimation({
+    src,
+    animationKey,
+    replayFromStart = false,
+    onReady,
+}: {
+    src: string;
+    animationKey: string;
+    replayFromStart?: boolean;
+    onReady?: () => void;
+}) {
+    const [replaySrc, setReplaySrc] = useState<string | null>(null);
     const [decoded, setDecoded] = useState(false);
+    useEffect(() => {
+        if (!replayFromStart) return;
+        let cancelled = false;
+        let replayObjectUrl: string | null = null;
+        setReplaySrc(null);
+        setDecoded(false);
+
+        if (typeof fetch !== "function" || typeof URL.createObjectURL !== "function") {
+            setReplaySrc(src);
+            return () => { cancelled = true; };
+        }
+
+        void cachedChroniclerAnimationBlob(src).then((blob) => {
+            if (cancelled) return;
+            replayObjectUrl = URL.createObjectURL(blob);
+            setReplaySrc(replayObjectUrl);
+        }).catch(() => {
+            if (!cancelled) {
+                setReplaySrc(src);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+            if (replayObjectUrl) URL.revokeObjectURL(replayObjectUrl);
+        };
+    }, [src, animationKey, replayFromStart, onReady]);
+
     const handleLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
         const image = event.currentTarget;
         const markDecoded = () => {
-            if (image.isConnected) setDecoded(true);
+            if (image.isConnected) {
+                setDecoded(true);
+                onReady?.();
+            }
         };
         if (typeof image.decode !== "function") {
             markDecoded();
             return;
         }
-        void image.decode().then(markDecoded).catch(() => undefined);
+        void image.decode().then(markDecoded).catch(() => {
+            // Keep the sleeping avatar's previous decode-failure behavior intact.
+            if (onReady) markDecoded();
+        });
     };
 
-    return <img
+    const activeSrc = replayFromStart ? replaySrc : src;
+    return activeSrc ? <img
         className={`day-start-chronicle-avatar-animation${decoded ? " is-decoded" : ""}`}
         data-avatar-layer="animated"
-        src={src}
+        src={activeSrc}
         width="576"
         height="384"
         alt=""
@@ -356,7 +418,7 @@ function DecodedChroniclerAnimation({ src, animationKey }: { src: string; animat
         decoding="async"
         loading="eager"
         onLoad={handleLoad}
-    />;
+    /> : null;
 }
 
 const deviceNow = () => new Date();
@@ -374,6 +436,8 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     const [greetingAnimationCycle, setGreetingAnimationCycle] = useState(0);
     const greetingAnimationActiveRef = useRef(false);
     const greetingStopTimeoutRef = useRef<number | null>(null);
+    const resetAutomaticGreetingTimeoutRef = useRef<(() => void) | null>(null);
+    const mousePointerInsideAvatarRef = useRef(false);
     const touchGreetingGestureRef = useRef<{ pointerId: number; x: number; y: number; cancelled: boolean } | null>(null);
     const touchClickSuppressionUntilRef = useRef(0);
     const [skyIsVisible, setSkyIsVisible] = useState(false);
@@ -709,21 +773,27 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
     const events = adjacentEvents;
     const selectedChroniclerState = chroniclerAvatarState(events?.current, now);
     const canAnimateChronicler = active && skyIsVisible && documentIsVisible && !prefersReducedMotion;
-    const requestChroniclerGreeting = useCallback(() => {
+    const requestChroniclerGreeting = useCallback((manual = false) => {
         if (!canAnimateChronicler || !selectedChroniclerState || selectedChroniclerState === "madrugada"
-            || greetingAnimationActiveRef.current) return false;
+            || (!manual && greetingAnimationActiveRef.current)) return false;
 
         greetingAnimationActiveRef.current = true;
         setGreetingAnimationCycle((cycle) => cycle + 1);
         setGreetingAnimationActive(true);
+        if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
+        greetingStopTimeoutRef.current = null;
+        if (manual) resetAutomaticGreetingTimeoutRef.current?.();
+        return true;
+    }, [canAnimateChronicler, selectedChroniclerState]);
+    const onChroniclerAnimationReady = useCallback(() => {
+        if (!greetingAnimationActiveRef.current) return;
         if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
         greetingStopTimeoutRef.current = window.setTimeout(() => {
             greetingAnimationActiveRef.current = false;
             greetingStopTimeoutRef.current = null;
             setGreetingAnimationActive(false);
         }, CHRONICLER_GREETING_ANIMATION_MS);
-        return true;
-    }, [canAnimateChronicler, selectedChroniclerState]);
+    }, []);
 
     const manualGreetingAvailable = !!selectedChroniclerState
         && selectedChroniclerState !== "madrugada"
@@ -733,7 +803,12 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
         if (active && documentIsVisible && !prefersReducedMotion) setSkyIsVisible(true);
     };
     const onChroniclerPointerEnter = (event: React.PointerEvent<HTMLButtonElement>) => {
-        if (event.pointerType === "mouse") requestChroniclerGreeting();
+        if (event.pointerType !== "mouse" || mousePointerInsideAvatarRef.current) return;
+        mousePointerInsideAvatarRef.current = true;
+        requestChroniclerGreeting(true);
+    };
+    const onChroniclerPointerLeave = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "mouse") mousePointerInsideAvatarRef.current = false;
     };
     const onChroniclerPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
         if (!canAnimateChronicler || event.pointerType !== "touch") return;
@@ -754,7 +829,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
         if (!gesture || event.pointerType !== "touch" || gesture.pointerId !== event.pointerId) return;
         touchGreetingGestureRef.current = null;
         touchClickSuppressionUntilRef.current = Date.now() + 800;
-        if (!gesture.cancelled) requestChroniclerGreeting();
+        if (!gesture.cancelled) requestChroniclerGreeting(true);
     };
     const onChroniclerPointerCancel = (event: React.PointerEvent<HTMLButtonElement>) => {
         const gesture = touchGreetingGestureRef.current;
@@ -776,7 +851,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
             touchClickSuppressionUntilRef.current = 0;
             return;
         }
-        requestChroniclerGreeting(); // Native Enter/Space and assistive-technology activation.
+        requestChroniclerGreeting(true); // Native Enter/Space and assistive-technology activation.
     };
     const onChroniclerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
         if (event.key === "Enter" || event.key === " ") touchClickSuppressionUntilRef.current = 0;
@@ -784,6 +859,8 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
 
     useEffect(() => {
         if (!selectedChroniclerState || selectedChroniclerState === "madrugada" || !canAnimateChronicler) {
+            mousePointerInsideAvatarRef.current = false;
+            resetAutomaticGreetingTimeoutRef.current = null;
             if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
             greetingStopTimeoutRef.current = null;
             greetingAnimationActiveRef.current = false;
@@ -792,14 +869,21 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
         }
         let cancelled = false;
         let repeatTimeout: number | undefined;
+        const scheduleRepeat = () => {
+            if (repeatTimeout !== undefined) window.clearTimeout(repeatTimeout);
+            repeatTimeout = window.setTimeout(playGreeting, CHRONICLER_GREETING_INTERVAL_MS);
+        };
         const playGreeting = () => {
             if (cancelled) return;
             requestChroniclerGreeting();
-            repeatTimeout = window.setTimeout(playGreeting, CHRONICLER_GREETING_INTERVAL_MS);
+            scheduleRepeat();
         };
+        resetAutomaticGreetingTimeoutRef.current = scheduleRepeat;
         playGreeting();
         return () => {
             cancelled = true;
+            mousePointerInsideAvatarRef.current = false;
+            resetAutomaticGreetingTimeoutRef.current = null;
             if (repeatTimeout !== undefined) window.clearTimeout(repeatTimeout);
             if (greetingStopTimeoutRef.current !== null) window.clearTimeout(greetingStopTimeoutRef.current);
             greetingStopTimeoutRef.current = null;
@@ -829,6 +913,8 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
             key={chroniclerAnimationKey}
             animationKey={chroniclerAnimationKey}
             src={chroniclerAnimatedAssets[selectedChroniclerState]}
+            replayFromStart={selectedChroniclerState !== "madrugada"}
+            onReady={selectedChroniclerState !== "madrugada" ? onChroniclerAnimationReady : undefined}
         />}
     </> : selectedChroniclerState
         ? <span className="day-start-chronicle-avatar-placeholder" aria-hidden="true" />
@@ -903,6 +989,7 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                                 aria-disabled={!canAnimateChronicler}
                                 onFocus={onChroniclerFocus}
                                 onPointerEnter={onChroniclerPointerEnter}
+                                onPointerLeave={onChroniclerPointerLeave}
                                 onPointerDown={onChroniclerPointerDown}
                                 onPointerMove={onChroniclerPointerMove}
                                 onPointerUp={onChroniclerPointerUp}
