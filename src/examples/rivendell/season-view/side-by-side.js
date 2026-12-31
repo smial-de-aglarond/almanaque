@@ -27,10 +27,11 @@ export const RivendellCalendarSeasonViewExample = (props) => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    The Reckoning of Rivendell
+                                    Cómputo de Rivendel
                                     <br />
-                                    with defaults (Traditional Rules starting
-                                    from March 22nd, in Quenya)
+                                    Configuración predeterminada (reglas
+                                    tradicionales desde el 22 de marzo, con
+                                    nombres quenya)
                                 </>
                             }
                             date={currentDate}
@@ -41,10 +42,10 @@ export const RivendellCalendarSeasonViewExample = (props) => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    The Reckoning of Rivendell
+                                    Cómputo de Rivendel
                                     <br />
-                                    with Reformed Rules starting from March
-                                    25th, in English
+                                    Reglas reformadas desde el 25 de marzo,
+                                    con nomenclatura en inglés
                                 </>
                             }
                             calendarRules={RivendellCalendar.REFORMED_RULES}
@@ -58,10 +59,10 @@ export const RivendellCalendarSeasonViewExample = (props) => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    The Reckoning of Rivendell
+                                    Cómputo de Rivendel
                                     <br />
-                                    with Reformed Rules starting from March
-                                    20th, in Sindarin
+                                    Reglas reformadas desde el 20 de marzo,
+                                    con nombres sindarin
                                 </>
                             }
                             calendarRules={RivendellCalendar.REFORMED_RULES}

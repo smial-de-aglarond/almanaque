@@ -25,7 +25,7 @@ export const GondorCalendarMonthViewHorizontalExample = (props) => {
                 <tr>
                     <td style={CalendarCellStyle}>
                         <GondorCalendar
-                            caption="Kings' Reckoning in Quenya"
+                            caption="Cómputo de los Reyes · nombres quenya"
                             reckoning={GondorCalendar.RECKONING_KINGS}
                             monthViewLayout={
                                 GondorCalendar.MONTH_VIEW_HORIZONTAL
@@ -36,7 +36,7 @@ export const GondorCalendarMonthViewHorizontalExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <GondorCalendar
-                            caption="Stewards' Reckoning in Sindarin"
+                            caption="Cómputo de los Senescales · nombres sindarin"
                             reckoning={GondorCalendar.RECKONING_STEWARDS}
                             monthViewLayout={
                                 GondorCalendar.MONTH_VIEW_HORIZONTAL
@@ -48,7 +48,7 @@ export const GondorCalendarMonthViewHorizontalExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <GondorCalendar
-                            caption="New Reckoning in English"
+                            caption="Nuevo Cómputo · nomenclatura en inglés"
                             reckoning={GondorCalendar.RECKONING_NEW}
                             monthViewLayout={
                                 GondorCalendar.MONTH_VIEW_HORIZONTAL

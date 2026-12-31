@@ -21,11 +21,11 @@ export const RivendellCalendarHistoricExample = () => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    Potential calendar (in Quenya)
+                                    Calendario posible (con nombres quenya)
                                     <br />
-                                    of the Second Age 1697:
+                                    de S. E. 1697:
                                     <br />
-                                    the year Rivendell was founded
+                                    año de la fundación de Rivendel
                                     <br />
                                     <br />
                                     <br />
@@ -41,13 +41,13 @@ export const RivendellCalendarHistoricExample = () => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    Potential calendar (in English)
+                                    Calendario posible (con nomenclatura en inglés)
                                     <br />
-                                    of the Third Age 2941:
+                                    de T. E. 2941:
                                     <br />
-                                    the year Bilbo finds the One Ring, of the
-                                    death of Smaug, and of The Battle of Five
-                                    Armies.
+                                    año en que Bilbo encuentra el Anillo Único,
+                                    muere Smaug y ocurre la Batalla de los Cinco
+                                    Ejércitos.
                                 </>
                             }
                             language={RivendellCalendar.LANGUAGE_ENGLISH}
@@ -61,12 +61,12 @@ export const RivendellCalendarHistoricExample = () => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    Potential calendar (in Sindarin)
+                                    Calendario posible (con nombres sindarin)
                                     <br />
-                                    of the Third Age 3018~3019:
+                                    de T. E. 3018–3019:
                                     <br />
-                                    "The Great Years" of the War of the Ring and
-                                    the downfall of Barad-dûr.
+                                    Los años de la Guerra del Anillo y la caída
+                                    de Barad-dûr.
                                     <br />
                                     <br />
                                 </>

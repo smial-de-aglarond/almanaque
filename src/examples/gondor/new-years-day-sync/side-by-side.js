@@ -26,17 +26,17 @@ export const GondorCalendarNewYearsDaySyncExample = (props) => {
                 </tr>
                 <tr>
                     <th colSpan="3" style={CaptionCellStyle}>
-                        In Appendix D, Tolkien made a brief comparison of our
-                        calendar with the Shire calendar "if our years began at
-                        the same seasonal point". Presented below is a similar
-                        hypothetical alignment of our calendar with the
-                        calendars of Gondor.
+                        En el Apéndice D, Tolkien comparó brevemente nuestro
+                        calendario con el de la Comarca «si nuestros años
+                        comenzaran en el mismo punto estacional». Aquí se
+                        muestra una alineación hipotética similar con los
+                        cómputos de Gondor.
                     </th>
                 </tr>
                 <tr>
                     <td style={CalendarCellStyle}>
                         <GondorCalendar
-                            caption="New Year's Day Sync: Kings' Reckoning year view in Sindarin"
+                            caption="Alineación de Año Nuevo · vista anual del Cómputo de los Reyes con nombres sindarin"
                             reckoning={GondorCalendar.RECKONING_KINGS}
                             language={GondorCalendar.LANGUAGE_SINDARIN}
                             yearView={true}
@@ -47,7 +47,7 @@ export const GondorCalendarNewYearsDaySyncExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <GondorCalendar
-                            caption="New Year's Day Sync: Stewards' Reckoning year view in English"
+                            caption="Alineación de Año Nuevo · vista anual del Cómputo de los Senescales con nomenclatura en inglés"
                             reckoning={GondorCalendar.RECKONING_STEWARDS}
                             language={GondorCalendar.LANGUAGE_ENGLISH}
                             yearView={true}
@@ -58,7 +58,7 @@ export const GondorCalendarNewYearsDaySyncExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <GondorCalendar
-                            caption="New Year's Day Sync: New Reckoning year view in Quenya"
+                            caption="Alineación de Año Nuevo · vista anual del Nuevo Cómputo con nombres quenya"
                             reckoning={GondorCalendar.RECKONING_NEW}
                             yearView={true}
                             date={currentDate}

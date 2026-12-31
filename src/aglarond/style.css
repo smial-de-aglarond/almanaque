@@ -649,7 +649,8 @@ input::-webkit-inner-spin-button {
     text-align: center;
     padding: 12px 2px;
     border-bottom: 1px solid var(--line);
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 .calendar-grid td {
     border-bottom: 1px solid var(--line);
@@ -664,6 +665,9 @@ input::-webkit-inner-spin-button {
     align-items: center;
     justify-content: center;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     min-height: 67px;
     border-radius: 3px;
     gap: 6px;
@@ -678,7 +682,13 @@ input::-webkit-inner-spin-button {
 .civil-small {
     font-size: 9px;
     color: var(--muted);
-    white-space: nowrap;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.12;
+    text-align: center;
 }
 .day-cell.is-selected {
     background: var(--blue);
@@ -2437,6 +2447,7 @@ input::-webkit-inner-spin-button {
 .historical-workbench-heading { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 0 18px; }
 .historical-workbench-heading h1 { margin: 5px 0 7px; font-size: clamp(1.8rem, 3vw, 2.7rem); }
 .historical-workbench-heading p { max-width: 760px; margin: 0; color: var(--muted, #a9c0d0); }
+.historical-era-key { margin-top: 7px !important; color: #a9c0d0; font-size: .78rem; }
 .historical-controls { display: grid; grid-template-columns: minmax(220px, 1.15fr) minmax(260px, 1.45fr) minmax(200px, 1fr) minmax(170px, .8fr); gap: 12px; padding: 15px; border: 1px solid rgba(121, 196, 221, .25); border-radius: 15px; background: rgba(10, 35, 53, .72); }
 .historical-controls > label, .historical-advanced-grid > label { display: grid; align-content: start; gap: 7px; min-width: 0; color: #d6e9f3; font-size: .87rem; font-weight: 650; }
 .historical-controls select, .historical-controls input, .historical-advanced input { width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px; border: 1px solid rgba(130, 199, 220, .32); border-radius: 9px; color: #edf7fb; background: #102f45; }
@@ -2453,21 +2464,31 @@ input::-webkit-inner-spin-button {
 .historical-epoch-control h3 { margin: 0 0 8px; font-size: .92rem; }
 .historical-epoch-control table { width: 100%; margin: 0 !important; color: #d5e5ed; font-size: .82rem; }
 .historical-epoch-control input, .historical-epoch-control select { max-width: 100%; color: #edf7fb; background: #102f45; border: 1px solid rgba(130, 199, 220, .32); border-radius: 6px; padding: 5px; }
-.historical-calendars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; min-width: 0; }
+.historical-calendars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 35rem), 1fr)); gap: 15px; min-width: 0; align-items: start; container: historical-calendars / inline-size; }
 .historical-calendar-card { min-width: 0; overflow: hidden; border: 1px solid rgba(113, 193, 219, .28); border-radius: 16px; background: rgba(8, 28, 44, .52); }
+.historical-calendar-card:nth-child(5):last-child { grid-column: 1 / -1; justify-self: center; width: 100%; }
 .historical-card-title { display: flex; align-items: center; gap: 11px; padding: 12px 15px 5px; }
 .historical-card-title .calendar-system-icon { width: 31px; height: 31px; color: #74d9ed; flex: 0 0 auto; }
 .historical-card-title h2 { margin: 0; font-size: 1.04rem; }
 .historical-card-title p { margin: 3px 0 0; color: #b4c9d7; font-size: .82rem; }
-.historical-calendar-card > .calendar-paper { margin: 0; border: 0; border-radius: 0 0 15px 15px; box-shadow: none; }
+.historical-calendar-card > .calendar-paper { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; border: 0; border-radius: 0 0 15px 15px; box-shadow: none; }
 .historical-calendar-card .calendar-caption { padding-top: 8px; }
-.historical-calendar-card .calendar-caption { flex-wrap: wrap; gap: 4px 10px; overflow-wrap: anywhere; }
+.historical-calendar-card .calendar-caption { flex-wrap: wrap; gap: 4px 10px; min-width: 0; overflow-wrap: anywhere; }
+.historical-calendar-card .calendar-caption > span,
+.historical-calendar-card .period-heading > div,
+.historical-calendar-card .period-heading h2 { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+.historical-calendar-card .day-cell { padding-inline: 1px; }
+.historical-calendar-card .civil-small { display: block; width: 100%; font-size: .62rem; line-height: 1.1; letter-spacing: 0; }
 .historical-calendar-card .calendar-foot { flex-wrap: wrap; gap: 8px; }
 .historical-calendar-card .return-date { display: none; }
+.aglarond-table-mobile-label { display: none; }
 .historical-workbench button:focus-visible, .historical-workbench select:focus-visible, .historical-workbench input:focus-visible, .historical-workbench summary:focus-visible { outline: 3px solid #81e5f3; outline-offset: 2px; }
-@media (min-width: 1320px) { .historical-calendars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 920px) { .historical-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .historical-context { grid-template-columns: 1fr; } .historical-context-dates { padding: 12px 0 0; border-top: 1px solid rgba(128, 208, 230, .3); border-left: 0; } }
-@media (max-width: 640px) { .historical-workbench { padding: 13px; } .historical-controls, .historical-calendars, .historical-advanced-grid { grid-template-columns: minmax(0, 1fr); } .historical-context { padding: 14px; } .historical-calendar-card .calendar-grid { table-layout: fixed; width: 100%; } .historical-calendar-card .calendar-grid th, .historical-calendar-card .calendar-grid td { min-width: 0; padding: 2px; } .historical-calendar-card .day-cell { min-height: 47px; padding: 3px 1px; } .historical-calendar-card .civil-small { font-size: .58rem; } }
+@media (max-width: 640px) { .historical-workbench { padding: 13px; } .historical-controls, .historical-calendars, .historical-advanced-grid { grid-template-columns: minmax(0, 1fr); } .historical-calendar-card:nth-child(5):last-child { grid-column: auto; width: 100%; } .historical-context { padding: 14px; } .historical-calendar-card .calendar-grid { table-layout: fixed; width: 100%; } .historical-calendar-card .calendar-grid th, .historical-calendar-card .calendar-grid td { min-width: 0; padding: 2px; } .historical-calendar-card .day-cell { min-height: 47px; padding: 3px 1px; } }
+/* Half width only when the calendar container can actually fit two full tracks. */
+@container historical-calendars (min-width: calc(70rem + 15px)) {
+    .historical-calendar-card:nth-child(5):last-child { width: min(100%, calc((100% - 15px) / 2)); }
+}
 @media (max-width: 420px) {
     .historical-controls { padding: 10px; gap: 10px; }
     .historical-controls > label { overflow-wrap: anywhere; }
@@ -3298,4 +3319,20 @@ body {
     .home-hero .home-calendar-card > strong { font-size: 19px; }
     .home-hero .home-calendar-year { font-size: 11px; }
     .home-calendars-details { margin-top: 10px; }
+}
+
+/* Give the complete historical calendars room for two readable panels on
+   desktop, while leaving every other Taller view and the compact home cards
+   on the site's normal content width. */
+main:has(.workshop-shell.historical-focused) { max-width: 1480px; }
+@media (min-width: 921px) and (max-width: 1350px) {
+    main:has(.workshop-shell.historical-focused) { margin-left: 12px; margin-right: 12px; }
+    main:has(.workshop-shell.historical-focused) .workshop-canvas { padding-left: 24px; padding-right: 24px; }
+    main:has(.workshop-shell.historical-focused) .historical-workbench { padding-left: 28px; padding-right: 28px; }
+}
+@media (max-width: 640px) {
+    main:has(.workshop-shell.historical-focused) { margin-left: 8px; margin-right: 8px; }
+    main:has(.workshop-shell.historical-focused) .workshop-canvas { padding-left: 8px; padding-right: 8px; }
+    main:has(.workshop-shell.historical-focused) .historical-workbench { padding-left: 8px; padding-right: 8px; }
+    main:has(.workshop-shell.historical-focused) .historical-calendar-card .civil-small { font-size: .68rem; }
 }

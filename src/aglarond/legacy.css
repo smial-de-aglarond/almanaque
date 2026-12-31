@@ -141,7 +141,7 @@
 .workshop-example-frame .weekday-header { background: #12344b; color: #b9d9e8; }
 .workshop-example-frame .shire-calendar .gregorian-display,
 .workshop-example-frame .rivendell-calendar .gregorian-display,
-.workshop-example-frame .gondor-calendar .gregorian-display { color: #b9d9e8; font-size: .64rem; }
+.workshop-example-frame .gondor-calendar .gregorian-display { box-sizing: border-box; display: block; max-width: 100%; color: #b9d9e8; font-size: .64rem; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; word-break: normal; text-align: center; }
 .workshop-example-frame .shire-calendar .highlight,
 .workshop-example-frame .rivendell-calendar .highlight,
 .workshop-example-frame .gondor-calendar .highlight { background: #1a627e !important; box-shadow: inset 0 0 0 2px #a7ecfa; color: #fff; }
@@ -173,13 +173,38 @@
 .workshop-example-frame .month-picker { max-width: 100%; margin: 0; padding: 0; border-spacing: 8px; }
 .workshop-example-frame .gregorian-date-picker th,
 .workshop-example-frame .month-picker td { width: auto; height: auto; border: 0; background: transparent; color: #e6f1f7; }
-.workshop-example-frame .aglarond-data-table { display: block; max-width: 100%; margin: 20px 0; overflow-x: auto; border: 1px solid #32536b; border-collapse: collapse; background: #102d43; color: #e6f1f7; font: 13px/1.5 "Segoe UI",Arial,sans-serif; }
+.workshop-example-frame .aglarond-data-table-scroll { box-sizing: border-box; width: 100%; max-width: 100%; margin: 20px 0; overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid #32536b; background: #102d43; }
+.workshop-example-frame .aglarond-data-table-scroll:focus-visible { outline: 3px solid #79d7ed; outline-offset: 3px; }
+.workshop-example-frame .aglarond-data-table { width: max-content; min-width: 100%; margin: 0; border: 0; border-collapse: collapse; background: #102d43; color: #e6f1f7; font: 13px/1.5 "Segoe UI",Arial,sans-serif; }
 .workshop-example-frame .aglarond-data-table th,
-.workshop-example-frame .aglarond-data-table td { min-width: 4.5rem; padding: 8px 10px; border: 1px solid #32536b; white-space: nowrap; text-align: left; }
-.workshop-example-frame .aglarond-data-table th { position: sticky; left: 0; background: #153c54; color: #a5e4f3; }
+.workshop-example-frame .aglarond-data-table td { min-width: 6rem; padding: 8px 10px; border: 1px solid #32536b; white-space: normal; overflow-wrap: anywhere; word-break: normal; text-align: left; vertical-align: top; }
+.workshop-example-frame .aglarond-data-table thead th { background: #153c54; color: #a5e4f3; }
+.workshop-example-frame .aglarond-data-table tbody th[scope="row"] { position: sticky; left: 0; background: #153c54; color: #a5e4f3; }
 .workshop-example-frame .aglarond-data-table tr:nth-child(even) td { background: #0d293d; }
 .workshop-example-frame .aglarond-data-table tr:hover td { background: #17445d; }
+.workshop-example-frame .history-perspective-table { width: 100%; min-width: 0; table-layout: fixed; }
+.workshop-example-frame .history-perspective-table th,
+.workshop-example-frame .history-perspective-table td { min-width: 0; padding: 9px 11px; }
+.workshop-example-frame .history-perspective-table th:nth-child(1),
+.workshop-example-frame .history-perspective-table td:nth-child(1) { width: 19%; }
+.workshop-example-frame .history-perspective-table th:nth-child(2),
+.workshop-example-frame .history-perspective-table td:nth-child(2) { width: 30%; }
+.workshop-example-frame .history-perspective-table th:nth-child(3),
+.workshop-example-frame .history-perspective-table td:nth-child(3) { width: 51%; }
+.workshop-example-frame .history-perspective-table .aglarond-table-mobile-label { display: none; }
 .workshop-example-frame :focus-visible { outline: 3px solid #79d7ed; outline-offset: 2px; }
+@media (max-width: 480px) {
+    .workshop-example-frame .aglarond-table-desktop-label { display: none; }
+    .workshop-example-frame .history-perspective-table .aglarond-table-mobile-label { display: inline; }
+    .workshop-example-frame .history-perspective-table th,
+    .workshop-example-frame .history-perspective-table td { padding: 7px 5px; }
+    .workshop-example-frame .history-perspective-table th:nth-child(1),
+    .workshop-example-frame .history-perspective-table td:nth-child(1) { width: 24%; }
+    .workshop-example-frame .history-perspective-table th:nth-child(2),
+    .workshop-example-frame .history-perspective-table td:nth-child(2) { width: 34%; }
+    .workshop-example-frame .history-perspective-table th:nth-child(3),
+    .workshop-example-frame .history-perspective-table td:nth-child(3) { width: 42%; }
+}
 @media (max-width: 600px) {
     .workshop-header {
         padding: 20px;

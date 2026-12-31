@@ -27,10 +27,11 @@ export const RivendellCalendarYearViewExample = (props) => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    The Calendar of Imladris
+                                    Calendario de Imladris
                                     <br />
-                                    Year view with defaults (Traditional Rules
-                                    starting from March 22nd, in Quenya)
+                                    Vista anual con configuración predeterminada
+                                    (reglas tradicionales desde el 22 de marzo,
+                                    con nombres quenya)
                                 </>
                             }
                             yearView={true}
@@ -42,10 +43,10 @@ export const RivendellCalendarYearViewExample = (props) => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    The Calendar of Imladris
+                                    Calendario de Imladris
                                     <br />
-                                    Year view with Reformed Rules starting from
-                                    March 25th, in English
+                                    Vista anual con reglas reformadas desde el
+                                    25 de marzo y nomenclatura en inglés
                                 </>
                             }
                             calendarRules={RivendellCalendar.REFORMED_RULES}
@@ -60,10 +61,10 @@ export const RivendellCalendarYearViewExample = (props) => {
                         <RivendellCalendar
                             caption={
                                 <>
-                                    The Calendar of Imladris
+                                    Calendario de Imladris
                                     <br />
-                                    Year view with Reformed Rules starting from
-                                    March 29th, in Sindarin
+                                    Vista anual con reglas reformadas desde el
+                                    29 de marzo y nombres sindarin
                                 </>
                             }
                             calendarRules={RivendellCalendar.REFORMED_RULES}

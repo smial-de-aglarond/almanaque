@@ -25,7 +25,7 @@ export const ShireCalendarYearViewExample = (props) => {
                 <tr>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="Shire Reckoning year view with Tolkien month and weekday names"
+                            caption="Cómputo de la Comarca · vista anual con los nombres en inglés recogidos por Tolkien"
                             region={ShireCalendar.REGION_NAMES_TOLKIEN}
                             yearView={true}
                             date={currentDate}
@@ -36,7 +36,7 @@ export const ShireCalendarYearViewExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="Shire Reckoning year view with Shire month and weekday names"
+                            caption="Cómputo de la Comarca · vista anual con nombres de la Comarca"
                             yearView={true}
                             date={currentDate}
                             startDate={props.startDate}
@@ -46,7 +46,7 @@ export const ShireCalendarYearViewExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="Shire Reckoning year view with Bree month and weekday names"
+                            caption="Cómputo de la Comarca · vista anual con nombres de Bree"
                             region={ShireCalendar.REGION_NAMES_BREE}
                             yearView={true}
                             date={currentDate}

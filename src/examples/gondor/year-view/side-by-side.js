@@ -27,9 +27,9 @@ export const GondorCalendarYearViewExample = (props) => {
                         <GondorCalendar
                             caption={
                                 <>
-                                    Kings' Reckoning
+                                    Cómputo de los Reyes
                                     <br />
-                                    Year View in Sindarin
+                                    Vista anual con nombres sindarin
                                 </>
                             }
                             reckoning={GondorCalendar.RECKONING_KINGS}
@@ -43,9 +43,9 @@ export const GondorCalendarYearViewExample = (props) => {
                         <GondorCalendar
                             caption={
                                 <>
-                                    Stewards' Reckoning
+                                    Cómputo de los Senescales
                                     <br />
-                                    Year View in English
+                                    Vista anual con nomenclatura en inglés
                                 </>
                             }
                             reckoning={GondorCalendar.RECKONING_STEWARDS}
@@ -59,9 +59,9 @@ export const GondorCalendarYearViewExample = (props) => {
                         <GondorCalendar
                             caption={
                                 <>
-                                    New Reckoning
+                                    Nuevo Cómputo
                                     <br />
-                                    Year View in Quenya
+                                    Vista anual con nombres quenya
                                 </>
                             }
                             reckoning={GondorCalendar.RECKONING_NEW}

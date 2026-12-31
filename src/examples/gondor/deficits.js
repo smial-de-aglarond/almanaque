@@ -84,9 +84,9 @@ export const Deficits = {
         };
 
         const deficitDisplayYear = (year) => {
-            let yearLabel = "S.A.";
+            let yearLabel = "S. E.";
             if (year > 3441) {
-                yearLabel = "T.A.";
+                yearLabel = "T. E.";
                 year -= 3441;
             }
             return `${yearLabel} ${year.toString().padStart(4, " ")}`;
@@ -183,7 +183,7 @@ export const Deficits = {
                 || year === 5801
                 || year === 6461
             ) {
-                const saDisplayYear = `S.A. ${year}`;
+                const saDisplayYear = `S. E. ${year}`;
                 const saDaysElapsed = saYearToDaysElapsed(year);
                 const saDeficit = roundDeficit(saDaysElapsed, realElapsed);
 
@@ -218,6 +218,7 @@ export const Deficits = {
                         "Deficit in days:hrs:min:sec",
                     ]}
                     table={table}
+                    ariaLabel="Déficit calculado en los Cómputos de los Reyes y los Senescales por año de la cronología."
                 />
                 <ul>
                     <li>
@@ -245,6 +246,7 @@ export const Deficits = {
                     rowKeys={deficitMinus1RowKeys}
                     colKeys={["Deficit minus 1 day", "in days:hrs:min:sec"]}
                     table={deficitMinus1Table}
+                    ariaLabel="Déficit hipotético menos un día en años de ajustes especiales del Cómputo de los Senescales."
                 />
                 <p>
                     La tercera tabla prolonga hipotéticamente la Segunda Edad
@@ -261,6 +263,7 @@ export const Deficits = {
                         "in days:hrs:min:sec",
                     ]}
                     table={saTable}
+                    ariaLabel="Proyección hipotética del déficit para años de la Segunda Edad."
                 />
                 <ul>
                     <li>

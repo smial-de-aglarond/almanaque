@@ -26,16 +26,16 @@ export const ShireCalendarNewYearsDaySyncExample = (props) => {
                 </tr>
                 <tr>
                     <th colSpan="3" style={CaptionCellStyle}>
-                        In Appendix D, Tolkien made a brief comparison of our
-                        calendar with the Shire calendar "if our years began at
-                        the same seasonal point". Presented below is an example
-                        of this hypothetical alignment.
+                        En el Apéndice D, Tolkien comparó brevemente nuestro
+                        calendario con el de la Comarca «si nuestros años
+                        comenzaran en el mismo punto estacional». A continuación
+                        se muestra un ejemplo de esa alineación hipotética.
                     </th>
                 </tr>
                 <tr>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="New Year's Day Sync: Shire Reckoning year view with Tolkien month and weekday names"
+                            caption="Alineación de Año Nuevo · vista anual del Cómputo de la Comarca con los nombres en inglés recogidos por Tolkien"
                             region={ShireCalendar.REGION_NAMES_TOLKIEN}
                             yearView={true}
                             date={currentDate}
@@ -45,7 +45,7 @@ export const ShireCalendarNewYearsDaySyncExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="New Year's Day Sync: Shire Reckoning year view with Shire month and weekday names"
+                            caption="Alineación de Año Nuevo · vista anual del Cómputo de la Comarca con nombres de la Comarca"
                             yearView={true}
                             date={currentDate}
                             startDate={newYearSyncDate}
@@ -54,7 +54,7 @@ export const ShireCalendarNewYearsDaySyncExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="New Year's Day Sync: Shire Reckoning year view with Bree month and weekday names"
+                            caption="Alineación de Año Nuevo · vista anual del Cómputo de la Comarca con nombres de Bree"
                             region={ShireCalendar.REGION_NAMES_BREE}
                             yearView={true}
                             date={currentDate}

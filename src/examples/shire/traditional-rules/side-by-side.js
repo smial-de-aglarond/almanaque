@@ -46,11 +46,11 @@ export const ShireCalendarTraditionalRulesExample = () => {
                         <ShireCalendar
                             caption={
                                 <>
-                                    Bree Reckoning for T.A. 1300
+                                    Cómputo de Bree para T. E. 1300
                                     <br />
-                                    (the year Hobbits first settled in Bree)
+                                    (año en que los hobbits se establecieron en Bree)
                                     <br />
-                                    Year view with Bree month and weekday names.
+                                    Vista anual con nombres de meses y días de Bree.
                                 </>
                             }
                             calendarRules={
@@ -67,12 +67,11 @@ export const ShireCalendarTraditionalRulesExample = () => {
                         <ShireCalendar
                             caption={
                                 <>
-                                    Shire Reckoning for T.A. 1601
+                                    Cómputo de la Comarca para T. E. 1601
                                     <br />
-                                    (the year Hobbits first colonized the Shire)
+                                    (año en que los hobbits colonizaron la Comarca)
                                     <br />
-                                    Year view with Shire month and weekday
-                                    names.
+                                    Vista anual con nombres de meses y días de la Comarca.
                                 </>
                             }
                             calendarRules={
@@ -88,12 +87,11 @@ export const ShireCalendarTraditionalRulesExample = () => {
                         <ShireCalendar
                             caption={
                                 <>
-                                    Shire Reckoning for T.A. 3019
+                                    Cómputo de la Comarca para T. E. 3019
                                     <br />
-                                    (date of the destruction of the One Ring)
+                                    (año de la destrucción del Anillo Único)
                                     <br />
-                                    Year view with Tolkien month and weekday
-                                    names.
+                                    Vista anual con los nombres en inglés recogidos por Tolkien.
                                 </>
                             }
                             calendarRules={

@@ -6,9 +6,11 @@ import React from "react";
 
 import { DatesOfInterest } from "./DatesOfInterest";
 import { DisplayTableRows } from "../Common";
+import { displayHistoricalDate } from "./eventDatePresentation";
+import { spanishEventLabel } from "./eventLabels";
 
 const DatesOfInterestHistoryPerspectiveTable = () => {
-    const table = [["Año de la simulación", "Año de la Tierra Media", "Acontecimiento"]];
+    const table = [["Año gregoriano del modelo", "Fecha interna de la cronología", "Acontecimiento"]];
 
     DatesOfInterest.forEach((event) => {
         if (event.label === "") return;
@@ -18,10 +20,14 @@ const DatesOfInterestHistoryPerspectiveTable = () => {
         if (year < 1) {
             year *= -1;
             year++;
-            bce = " a. e. c.";
+            bce = " a. C.";
         }
 
-        table.push([`${year}${bce}`, event.displayDate, event.label]);
+        table.push([
+            `${year}${bce}`,
+            displayHistoricalDate(event.displayDate),
+            spanishEventLabel(event.label, DatesOfInterest.indexOf(event)),
+        ]);
     });
 
     return (
@@ -33,11 +39,20 @@ const DatesOfInterestHistoryPerspectiveTable = () => {
                 fecha establecida por Tolkien.
             </p>
             <p>
-                IV indica la Cuarta Edad; III, la Tercera; II, la Segunda; y
-                Iys, los Años del Sol de la Primera Edad en la notación del
-                simulador original.
+                C. C. significa Cómputo de la Comarca; S. E., Segunda Edad;
+                T. E., Tercera Edad; y C. E., Cuarta Edad. Iys es la abreviatura
+                que conserva el simulador para los Años del Sol de la Primera
+                Edad. Los nombres propios élficos se mantienen en la forma de
+                la fuente; los meses hobbits se muestran con la nomenclatura de
+                la edición en español del Apéndice D.
             </p>
-            <DisplayTableRows rows={table} />
+            <DisplayTableRows
+                rows={table}
+                hasHeader
+                ariaLabel="Perspectiva histórica: año del modelo, fecha interna y acontecimiento"
+                className="history-perspective-table"
+                mobileHeaderLabels={["Año", "Fecha interna", "Acontecimiento"]}
+            />
         </>
     );
 };

@@ -25,7 +25,7 @@ export const ShireCalendarMonthViewHorizontalExample = (props) => {
                 <tr>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="Shire Reckoning horizontal view with Tolkien month and weekday names"
+                            caption="Cómputo de la Comarca · vista horizontal con los nombres en inglés recogidos por Tolkien"
                             region={ShireCalendar.REGION_NAMES_TOLKIEN}
                             monthViewLayout={
                                 ShireCalendar.MONTH_VIEW_HORIZONTAL
@@ -36,7 +36,7 @@ export const ShireCalendarMonthViewHorizontalExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="Shire Reckoning horizontal view with Shire month and weekday names"
+                            caption="Cómputo de la Comarca · vista horizontal con nombres de la Comarca"
                             monthViewLayout={
                                 ShireCalendar.MONTH_VIEW_HORIZONTAL
                             }
@@ -46,7 +46,7 @@ export const ShireCalendarMonthViewHorizontalExample = (props) => {
                     </td>
                     <td style={CalendarCellStyle}>
                         <ShireCalendar
-                            caption="Shire Reckoning horizontal view with Bree month and weekday names"
+                            caption="Cómputo de la Comarca · vista horizontal con nombres de Bree"
                             region={ShireCalendar.REGION_NAMES_BREE}
                             monthViewLayout={
                                 ShireCalendar.MONTH_VIEW_HORIZONTAL

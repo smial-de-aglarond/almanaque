@@ -35,11 +35,11 @@ export const GondorCalendarTraditionalRulesExample = () => {
                         <GondorCalendar
                             caption={
                                 <>
-                                    Kings' Reckoning for S.A. 32
+                                    Cómputo de los Reyes para S. E. 32
                                     <br />
-                                    (first King of Númenor crowned)
+                                    (coronación del primer rey de Númenor)
                                     <br />
-                                    Year view in Sindarin
+                                    Vista anual con nombres sindarin
                                 </>
                             }
                             calendarRules={
@@ -57,11 +57,11 @@ export const GondorCalendarTraditionalRulesExample = () => {
                         <GondorCalendar
                             caption={
                                 <>
-                                    Stewards' Reckoning for T.A. 2060
+                                    Cómputo de los Senescales para T. E. 2060
                                     <br />
-                                    (first year of Stewards' Reckoning)
+                                    (primer año del Cómputo de los Senescales)
                                     <br />
-                                    Year view in English
+                                    Vista anual con nomenclatura en inglés
                                 </>
                             }
                             calendarRules={
@@ -79,11 +79,11 @@ export const GondorCalendarTraditionalRulesExample = () => {
                         <GondorCalendar
                             caption={
                                 <>
-                                    New Reckoning for T.A. 3019
+                                    Nuevo Cómputo para T. E. 3019
                                     <br />
-                                    (date of the destruction of the One Ring)
+                                    (año de la destrucción del Anillo Único)
                                     <br />
-                                    Year view in Quenya
+                                    Vista anual con nombres quenya
                                 </>
                             }
                             calendarRules={

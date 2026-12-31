@@ -79,7 +79,12 @@ const RivendellReckoningNewYearsDayTables = () => {
                 alineados. En este modelo, el primer Yestarë cae el 22 de marzo.
             </p>
             {gregorianTables.map((table, index) => (
-                <DisplayTableRows key={index} rows={table} />
+                <DisplayTableRows
+                    key={index}
+                    rows={table}
+                    rowHeaderFirstColumn
+                    ariaLabel={`Yestarë por fechas gregorianas: años élficos ${index * 432 + 1} a ${(index + 1) * 432}.`}
+                />
             ))}
         </>
     );
@@ -120,7 +125,12 @@ const RivendellShireNewYearsDayTables = () => {
                 se incluyen los días bisiestos milenarios del Cómputo de los Reyes.
             </p>
             {shireTables.map((table, index) => (
-                <DisplayTableRows key={index} rows={table} />
+                <DisplayTableRows
+                    key={index}
+                    rows={table}
+                    rowHeaderFirstColumn
+                    ariaLabel={`Yestarë por fechas de la Comarca: años élficos ${index * 432 + 1} a ${(index + 1) * 432}.`}
+                />
             ))}
         </>
     );
@@ -191,6 +201,7 @@ const RivendellReckoningNewYearsDayShireAlignments = () => {
                 rowKeys={yearsOfInterest}
                 colKeys={reckoningFirstYears}
                 table={table}
+                ariaLabel="Posibles alineaciones de Yestarë: año de la Comarca por fecha de inicio de Rivendel."
             />
         </>
     );

@@ -173,24 +173,64 @@ const Badges = () => (
     </>
 );
 
-const DisplayTableRows = ({ rows }: { rows: React.ReactNode[][] }) => (
-    <table className="aglarond-data-table">
-        <tbody>
-            {rows.map((row, index) => (
-                <tr key={index}>
-                    {row.map((cell, index) => (
-                        <td key={index}>{cell}</td>
+const DisplayTableRows = ({
+    rows,
+    hasHeader = false,
+    ariaLabel = "Tabla de datos del calendario",
+    className,
+    mobileHeaderLabels,
+    rowHeaderFirstColumn = false,
+}: {
+    rows: React.ReactNode[][];
+    hasHeader?: boolean;
+    ariaLabel?: string;
+    className?: string;
+    mobileHeaderLabels?: string[];
+    rowHeaderFirstColumn?: boolean;
+}) => {
+    const header = hasHeader ? rows[0] : undefined;
+    const bodyRows = hasHeader ? rows.slice(1) : rows;
+    return (
+        <div className="aglarond-data-table-scroll" role="region" aria-label={ariaLabel} tabIndex={0}>
+            <table className={`aglarond-data-table${className ? ` ${className}` : ""}`} aria-label={ariaLabel}>
+                {header && (
+                    <thead>
+                        <tr>
+                            {header.map((cell, index) => (
+                                <th
+                                    key={index}
+                                    scope="col"
+                                    aria-label={mobileHeaderLabels?.[index] && typeof cell === "string" ? cell : undefined}
+                                >
+                                    {mobileHeaderLabels?.[index] ? (
+                                        <><span className="aglarond-table-desktop-label">{cell}</span><span className="aglarond-table-mobile-label" aria-hidden="true">{mobileHeaderLabels[index]}</span></>
+                                    ) : cell}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                )}
+                <tbody>
+                    {bodyRows.map((row, rowIndex) => (
+                        <tr key={rowIndex}>
+                            {row.map((cell, cellIndex) => rowHeaderFirstColumn && cellIndex === 0 ? (
+                                <th key={cellIndex} scope="row">{cell}</th>
+                            ) : (
+                                <td key={cellIndex}>{cell}</td>
+                            ))}
+                        </tr>
                     ))}
-                </tr>
-            ))}
-        </tbody>
-    </table>
-);
+                </tbody>
+            </table>
+        </div>
+    );
+};
 
 interface DisplayTableMapProps {
     rowKeys: string[];
     colKeys: string[];
     table: { [row: string]: { [col: string]: React.ReactNode } };
+    ariaLabel?: string;
 }
 const tableHeadingEs: Record<string, string> = {
     "Days Elapsed": "Días transcurridos",
@@ -200,25 +240,29 @@ const tableHeadingEs: Record<string, string> = {
     "Deficit minus 1 day": "Déficit menos un día",
     "in days:hrs:min:sec": "En días:h:min:s",
 };
-const DisplayTableMap = ({ rowKeys, colKeys, table }: DisplayTableMapProps) => (
-    <table className="aglarond-data-table">
-        <tbody>
-            <tr>
-                <th></th>
-                {colKeys.map((head) => (
-                    <th key={head}>{tableHeadingEs[head] || head}</th>
-                ))}
-            </tr>
-            {rowKeys.map((row) => (
-                <tr key={row} style={{ textAlign: "right" }}>
-                    <th>{row}</th>
-                    {colKeys.map((col) => (
-                        <td key={col}>{table[row][col]}</td>
+const DisplayTableMap = ({ rowKeys, colKeys, table, ariaLabel = "Tabla comparativa de cálculos" }: DisplayTableMapProps) => (
+    <div className="aglarond-data-table-scroll" role="region" aria-label={ariaLabel} tabIndex={0}>
+        <table className="aglarond-data-table" aria-label={ariaLabel}>
+            <thead>
+                <tr>
+                    <th scope="col"><span className="sr-only">Año o categoría</span></th>
+                    {colKeys.map((head) => (
+                        <th key={head} scope="col">{tableHeadingEs[head] || head}</th>
                     ))}
                 </tr>
-            ))}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {rowKeys.map((row) => (
+                    <tr key={row}>
+                        <th scope="row">{row}</th>
+                        {colKeys.map((col) => (
+                            <td key={col}>{table[row][col]}</td>
+                        ))}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
 );
 
 export {

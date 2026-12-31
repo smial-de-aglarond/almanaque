@@ -5,7 +5,22 @@ import { System, Names, Options, systems, getCalendar, selectedDay, civilDate, m
 const info = (s: System) => systems.find((x) => x.id === s)!;
 
 export function WeekdayHeaderCell({ name }: { name: string }) {
-    const shortName = `${Array.from(name.trim()).slice(0, 3).join("")}.`;
+    const compactNames: Record<string, string> = {
+        sábado: "sáb.", domingo: "dom.", lunes: "lun.", martes: "mar.",
+        miércoles: "mié.", jueves: "jue.", viernes: "vie.",
+        Dister: "Dist.", Disol: "Diso.", Dilún: "Dilu.", Dimar: "Dima.",
+        Dimer: "Dime.", Dijov: "Dijo.", Dialt: "Dial.",
+        Sterday: "Ster.", Sunday: "Sun.", Monday: "Mon.", Trewsday: "Tre.",
+        Hevensday: "Hev.", Mersday: "Mer.", Highday: "Hig.",
+        Elenya: "Elen.", Anarya: "Anar.", Isilya: "Isil.", Aldúya: "Aldú.",
+        Aldëa: "Aldë.", Menelya: "Mene.", Eärenya: "Eäre.",
+        "Valanya or Tárion": "Val.", "Valanya o Tárion": "Val.",
+        "Día de las Estrellas": "Est.", "Día del Sol": "Sol.",
+        "Día de la Luna": "Lun.", "Día de los Dos Árboles": "Dos Árb.",
+        "Día del Árbol Blanco": "Árbol B.", "Día de los Cielos": "Cie.",
+        "Día del Mar": "Mar.", "Día de los Valar o Poderes": "Val.",
+    };
+    const shortName = compactNames[name] ?? `${Array.from(name.trim()).slice(0, 3).join("")}.`;
     return (
         <th scope="col" aria-label={name} title={name}>
             <span className="weekday-header-full" aria-hidden="true">{name}</span>
