@@ -1,6 +1,6 @@
 # Instalación, compilación y restauración
 
-Este documento reúne los pasos públicos para reproducir la versión 1.1 beta · Arien del Almanaque de Aglarond. La beta conserva noindex,nofollow en sus dos documentos HTML. El workflow solo se activa manualmente y tiene publish: false como valor predeterminado.
+Este documento reúne los pasos públicos para reproducir la versión v1.1 beta «Arien» del Almanaque de Aglarond. Esta beta se publica para revisión y conserva `noindex,nofollow` en sus dos documentos HTML. Esos metadatos piden a los buscadores no indexar el sitio, pero no restringen su acceso. El workflow solo se activa manualmente y tiene `publish: false` como valor predeterminado.
 
 ## Requisitos
 
@@ -26,7 +26,7 @@ Abre http://127.0.0.1:8797/. Las rutas de recursos y los enlaces son relativos p
 
 El workflow .github/workflows/pages.yml requiere ejecución manual. La opción publish: false instala con npm ci, verifica TypeScript, corre Jest, compila el sitio y conserva el resultado como artefacto de revisión. No se configura un disparador de publicación al hacer push.
 
-El job de despliegue solo se ejecuta al elegir publish: true. Para esta beta, mantén publish: false y noindex,nofollow. No habilites GitHub Pages ni retires esos metadatos como parte de la revisión del código.
+El job de despliegue solo se ejecuta al elegir `publish: true`, después de la validación. La publicación de esta beta de revisión fue autorizada expresamente; conserva `noindex,nofollow`. No retires esos metadatos como parte de la revisión del código. Un push por sí solo no despliega el sitio.
 
 ## Restaurar una versión
 

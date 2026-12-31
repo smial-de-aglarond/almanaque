@@ -1,12 +1,13 @@
 # Almanaque de Aglarond · Calendarios de la Tierra Media
 
-La versión 1.1 beta · Arien del Almanaque de Aglarond es una guía y herramienta de consulta en español para explorar los calendarios descritos por J. R. R. Tolkien. La edición combina el motor de cálculo de Shire Reckoning con una presentación y un contenido editorial preparados para lectores de México y Latinoamérica.
+La versión v1.1 beta «Arien» del Almanaque de Aglarond es una guía y herramienta de consulta en español para explorar los calendarios descritos por J. R. R. Tolkien. La edición combina el motor de cálculo de Shire Reckoning con una presentación y un contenido editorial preparados para lectores de México y Latinoamérica. Se ofrece como beta pública para revisión: conserva `noindex,nofollow`, que pide a los buscadores no indexarla, pero no restringe el acceso al sitio.
 
-## Notas de versión · 1.1 beta · Arien
+## Notas de versión · v1.1 beta «Arien»
 
 - El Cronista puede reiniciar su saludo desde el inicio al interactuar con puntero, teclado o toque. Se conserva la animación aprobada, el modo estático para movimiento reducido y el comportamiento continuo de madrugada.
 - Se mantienen intactos los cálculos, las sincronizaciones y las reglas de los calendarios.
-- La etiqueta editorial de esta edición es **1.1 beta · Arien**. El `5.0.7` de `package.json` conserva el número técnico del paquete base y no sustituye la versión del Almanaque.
+- Los controles de fecha del Taller acomodan años negativos y campos numéricos en pantallas angostas.
+- La etiqueta editorial de esta edición es **v1.1 beta «Arien»**. El `5.0.7` de `package.json` conserva el número técnico del paquete base y no sustituye la versión del Almanaque.
 
 **Adaptación y coordinación editorial: Ororumer · Smial de Aglarond, Sociedad Tolkiendili de México, A.C.**
 
@@ -29,7 +30,7 @@ Abre http://127.0.0.1:8797/. La compilación incluye el sitio, el Taller, los av
 
 ## GitHub Actions
 
-.github/workflows/pages.yml se ejecuta manualmente. Con publish: false (valor predeterminado), instala dependencias, verifica TypeScript, ejecuta Jest, compila y carga un artefacto de revisión. El trabajo que despliega GitHub Pages solo se ejecuta si se selecciona expresamente publish: true. La versión beta conserva noindex,nofollow; este repositorio no debe publicarse mediante Pages mientras esa condición permanezca.
+.github/workflows/pages.yml se ejecuta manualmente. Con publish: false (valor predeterminado), instala dependencias, verifica TypeScript, ejecuta Jest, compila y carga un artefacto de revisión. El trabajo que despliega GitHub Pages solo se ejecuta si se selecciona expresamente publish: true. Esta beta pública conserva `noindex,nofollow`; esos metadatos no restringen el acceso, y su retirada queda reservada a una decisión posterior.
 
 ## Licencias y recursos
 

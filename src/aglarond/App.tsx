@@ -972,7 +972,7 @@ export default function App() {
                     ))}
                 </nav>
                 <span className="local-label">
-                    <i /> Versión 1.1 beta · Arien
+                    <i /> Versión v1.1 beta «Arien»
                 </span>
             </header>
             <main id="contenido" tabIndex={-1}>
