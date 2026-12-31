@@ -575,7 +575,7 @@ const TolkienCalendarsExample = (props: TolkienCalendarsExampleProps) => {
         <table>
             <tbody>
                 <tr>
-                    <td colSpan={2}>
+                    <td colSpan={2} className="gregorian-comparison-date-cell">
                         <DatePicker
                             date={currentDate}
                             onDateChanged={onDateChanged}

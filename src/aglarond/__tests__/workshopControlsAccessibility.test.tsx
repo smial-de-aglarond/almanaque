@@ -6,6 +6,8 @@ import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
 import { TolkienCalendarsExample } from "../../examples/TolkienCalendars";
 import ShireDatePicker from "../../examples/simulation/ShireDatePicker";
 import StartReckoningDatePicker from "../../examples/simulation/StartReckoningDatePicker";
+import { DatePicker } from "../../examples/Common";
+import { fullYearDate } from "../../Utils";
 import { CalendarPanel } from "../CalendarPresentation";
 import { defaults } from "../calendar";
 
@@ -73,6 +75,30 @@ it("nombra los campos de fecha de las herramientas históricas heredadas", () =>
         "Mes gregoriano de inicio del cómputo",
         "Día gregoriano de inicio del cómputo",
     ]));
+});
+
+it("mantiene editable el signo y el año negativo en el selector gregoriano", () => {
+    const changed: Date[] = [];
+    act(() => root.render(
+        <DatePicker date={fullYearDate(3954, 2, 14)} onDateChanged={(date) => changed.push(date)} label="Fecha gregoriana" />
+    ));
+
+    const year = host.querySelector<HTMLInputElement>('input[aria-label="Año de Fecha gregoriana"]');
+    expect(year?.type).toBe("text");
+    if (!year) throw new Error("No se encontró el año gregoriano");
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    act(() => {
+        setValue?.call(year, "-");
+        year.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(year.value).toBe("-");
+
+    act(() => {
+        setValue?.call(year, "-3953");
+        year.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(year.value).toBe("-3953");
+    expect(changed.at(-1)?.getFullYear()).toBe(-3953);
 });
 
 it("distingue los controles de vista de dos paneles en el comparador principal", () => {

@@ -122,6 +122,7 @@
 .workshop-example-frame > table > tbody > tr > th { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 16px !important; border: 1px solid #32536b !important; background: #102d43; border-radius: 4px; box-shadow: 0 12px 36px #020c1640; overflow-x: auto; }
 .workshop-example-frame > table > tbody > tr > td[colspan],
 .workshop-example-frame > table > tbody > tr > td[colSpan] { grid-column: 1 / -1; }
+.workshop-example-frame > table > tbody > tr > td.gregorian-comparison-date-cell { overflow: visible; }
 .historical-workbench > .historical-advanced > table { display: block; width: 100%; max-width: 100%; margin: 0; border: 0; border-spacing: 0; }
 .historical-workbench > .historical-advanced > table > tbody { display: block; }
 .historical-workbench > .historical-advanced > table > tbody > tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 18px; align-items: start; width: 100%; max-width: calc(64rem + 18px); margin: 0 auto 18px; }
@@ -183,6 +184,13 @@
 .workshop-example-frame .month-picker { max-width: 100%; margin: 0; padding: 0; border-spacing: 8px; }
 .workshop-example-frame .gregorian-date-picker th,
 .workshop-example-frame .month-picker td { width: auto; height: auto; border: 0; background: transparent; color: #e6f1f7; }
+.workshop-example-frame .gregorian-date-picker { display: block; box-sizing: border-box; width: 100%; border-collapse: collapse; border-spacing: 0; }
+.workshop-example-frame .gregorian-date-picker tbody { display: block; width: 100%; }
+.workshop-example-frame .gregorian-date-picker tr { display: grid; width: 100%; grid-template-columns: max-content minmax(9rem, 1fr) 3.5rem 5.8rem max-content; gap: 8px; align-items: center; }
+.workshop-example-frame .gregorian-date-picker th { display: block; box-sizing: border-box; min-width: 0; padding: 0; }
+.workshop-example-frame .gregorian-date-picker .gregorian-month-picker { box-sizing: border-box; width: 100%; min-width: 0 !important; max-width: 100%; }
+.workshop-example-frame .gregorian-date-picker input.date-time-input { box-sizing: border-box; width: 100%; min-width: 0; padding-inline: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.workshop-example-frame .gregorian-date-picker .today-button { min-width: 3rem; }
 .workshop-example-frame .aglarond-data-table-scroll { box-sizing: border-box; width: 100%; max-width: 100%; margin: 20px 0; overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid #32536b; background: #102d43; }
 .workshop-example-frame .aglarond-data-table-scroll:focus-visible { outline: 3px solid #79d7ed; outline-offset: 3px; }
 .workshop-example-frame .aglarond-data-table { width: max-content; min-width: 100%; margin: 0; border: 0; border-collapse: collapse; background: #102d43; color: #e6f1f7; font: 13px/1.5 "Segoe UI",Arial,sans-serif; }
@@ -234,5 +242,14 @@
     .workshop-example-frame .shire-calendar td,
     .workshop-example-frame .shire-calendar th { height: 2.9rem; padding: 2px; font-size: .7rem; }
     .workshop-example-frame .shire-calendar caption { font-size: 16px; }
-    .workshop-example-frame .gregorian-date-picker { display: block; overflow-x: auto; }
+    .workshop-example-frame .gregorian-date-picker tr { display: flex; flex-flow: row wrap; width: 100%; gap: 8px; justify-content: flex-start; }
+    .workshop-example-frame .gregorian-date-picker th { flex: 0 0 auto; }
+    .workshop-example-frame .gregorian-date-picker th:first-child,
+    .workshop-example-frame .gregorian-date-picker th:nth-child(2) { flex: 0 0 100%; max-width: 100%; }
+    .workshop-example-frame .gregorian-date-picker th:first-child { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+    .workshop-example-frame .gregorian-date-picker th:nth-child(3) { flex-basis: 3rem; }
+    .workshop-example-frame .gregorian-date-picker th:nth-child(4) { flex-basis: 5.8rem; }
+    .workshop-example-frame .gregorian-date-picker th:nth-child(5) { flex-basis: auto; }
+    .workshop-example-frame .gregorian-date-picker input.date-time-input { width: 100%; }
+    .workshop-example-frame .gregorian-date-picker .gregorian-month-picker { width: min(100%, 13rem); }
 }

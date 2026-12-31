@@ -2449,8 +2449,16 @@ input::-webkit-inner-spin-button {
 .historical-workbench-heading p { max-width: 760px; margin: 0; color: var(--muted, #a9c0d0); }
 .historical-era-key { margin-top: 7px !important; color: #a9c0d0; font-size: .78rem; }
 .historical-controls { display: grid; grid-template-columns: minmax(220px, 1.15fr) minmax(260px, 1.45fr) minmax(200px, 1fr) minmax(170px, .8fr); gap: 12px; padding: 15px; border: 1px solid rgba(121, 196, 221, .25); border-radius: 15px; background: rgba(10, 35, 53, .72); }
+.historical-controls--simulation { grid-template-columns: minmax(190px, .95fr) minmax(230px, 1.2fr) minmax(334px, 1.4fr) minmax(160px, .8fr); }
 .historical-controls > label, .historical-advanced-grid > label { display: grid; align-content: start; gap: 7px; min-width: 0; color: #d6e9f3; font-size: .87rem; font-weight: 650; }
 .historical-controls select, .historical-controls input, .historical-advanced input { width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px; border: 1px solid rgba(130, 199, 220, .32); border-radius: 9px; color: #edf7fb; background: #102f45; }
+.historical-controls--simulation .simulated-gregorian-date-picker { display: block; box-sizing: border-box; width: 100%; max-width: 100%; margin: 0; padding: 0; table-layout: fixed; border-collapse: collapse; }
+.historical-controls--simulation .simulated-gregorian-date-picker tbody { display: block; width: 100%; }
+.historical-controls--simulation .simulated-gregorian-date-picker tr { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) 3rem 5.8rem max-content; gap: 6px; align-items: center; }
+.historical-controls--simulation .simulated-gregorian-date-picker th { display: block; box-sizing: border-box; min-width: 0; padding: 0; }
+.historical-controls--simulation .simulated-gregorian-date-picker .gregorian-month-picker { box-sizing: border-box; width: 100%; min-width: 0 !important; max-width: 100%; padding-inline: 7px; }
+.historical-controls--simulation .simulated-gregorian-date-picker input.date-time-input { box-sizing: border-box; width: 100%; min-width: 0; padding-inline: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.historical-controls--simulation .simulated-gregorian-date-picker .today-button { min-width: 3rem; padding-inline: 6px; }
 .historical-context { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 18px; margin: 14px 0; padding: 17px 19px; border: 1px solid rgba(111, 203, 231, .32); border-radius: 15px; background: linear-gradient(115deg, rgba(22, 63, 84, .96), rgba(13, 39, 58, .92)); box-shadow: 0 8px 26px rgba(2, 12, 20, .15); }
 .historical-context h2 { margin: 4px 0 6px; font-size: 1.15rem; }
 .historical-context p { margin: 5px 0; color: #d0e0e9; line-height: 1.5; }
@@ -2483,28 +2491,12 @@ input::-webkit-inner-spin-button {
 .historical-calendar-card .return-date { display: none; }
 .aglarond-table-mobile-label { display: none; }
 .historical-workbench button:focus-visible, .historical-workbench select:focus-visible, .historical-workbench input:focus-visible, .historical-workbench summary:focus-visible { outline: 3px solid #81e5f3; outline-offset: 2px; }
-@media (max-width: 920px) { .historical-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .historical-context { grid-template-columns: 1fr; } .historical-context-dates { padding: 12px 0 0; border-top: 1px solid rgba(128, 208, 230, .3); border-left: 0; } }
-@media (max-width: 640px) { .historical-workbench { padding: 13px; } .historical-controls, .historical-calendars, .historical-advanced-grid { grid-template-columns: minmax(0, 1fr); } .historical-calendar-card:nth-child(5):last-child { grid-column: auto; width: 100%; } .historical-context { padding: 14px; } .historical-calendar-card .calendar-grid { table-layout: fixed; width: 100%; } .historical-calendar-card .calendar-grid th, .historical-calendar-card .calendar-grid td { min-width: 0; padding: 2px; } .historical-calendar-card .day-cell { min-height: 47px; padding: 3px 1px; } }
+@media (max-width: 1050px) { .historical-controls--simulation { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 920px) { .historical-controls:not(.historical-controls--simulation) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .historical-context { grid-template-columns: 1fr; } .historical-context-dates { padding: 12px 0 0; border-top: 1px solid rgba(128, 208, 230, .3); border-left: 0; } }
+@media (max-width: 640px) { .historical-workbench { padding: 13px; } .historical-controls, .historical-calendars, .historical-advanced-grid { grid-template-columns: minmax(0, 1fr); } .historical-calendar-card:nth-child(5):last-child { grid-column: auto; width: 100%; } .historical-context { padding: 14px; } .historical-calendar-card .calendar-grid { table-layout: fixed; width: 100%; } .historical-calendar-card .calendar-grid th, .historical-calendar-card .calendar-grid td { min-width: 0; padding: 2px; } .historical-calendar-card .day-cell { min-height: 47px; padding: 3px 1px; } .historical-controls--simulation .simulated-gregorian-date-picker tr { grid-template-columns: 3rem 5.8rem max-content; gap: 8px; justify-content: start; } .historical-controls--simulation .simulated-gregorian-date-picker th:first-child { grid-column: 1 / -1; } .historical-controls--simulation .simulated-gregorian-date-picker th:nth-child(2) { grid-column: 1; } .historical-controls--simulation .simulated-gregorian-date-picker th:nth-child(3) { grid-column: 2; } .historical-controls--simulation .simulated-gregorian-date-picker th:nth-child(4) { grid-column: 3; } .historical-controls--simulation .simulated-gregorian-date-picker .gregorian-month-picker { width: min(100%, 13rem); font-size: .9rem; } }
 /* Half width only when the calendar container can actually fit two full tracks. */
 @container historical-calendars (min-width: calc(70rem + 15px)) {
     .historical-calendar-card:nth-child(5):last-child { width: min(100%, calc((100% - 15px) / 2)); }
-}
-@media (max-width: 420px) {
-    .historical-controls { padding: 10px; gap: 10px; }
-    .historical-controls > label { overflow-wrap: anywhere; }
-    .historical-controls .simulated-gregorian-date-picker { display: block; width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; }
-    .historical-controls .simulated-gregorian-date-picker tbody { display: block; width: 100%; }
-    .historical-controls .simulated-gregorian-date-picker tr { display: grid; grid-template-columns: minmax(80px, 1fr) 38px 64px 32px; gap: 4px; align-items: center; }
-    .historical-controls .simulated-gregorian-date-picker th { display: block; min-width: 0; padding: 0; }
-    .historical-controls .simulated-gregorian-date-picker th:nth-child(1) { grid-column: 1; }
-    .historical-controls .simulated-gregorian-date-picker th:nth-child(2) { grid-column: 2; }
-    .historical-controls .simulated-gregorian-date-picker th:nth-child(3) { grid-column: 3; }
-    .historical-controls .simulated-gregorian-date-picker th:nth-child(4) { grid-column: 4; }
-    .historical-controls .simulated-gregorian-date-picker .gregorian-month-picker,
-    .historical-controls .simulated-gregorian-date-picker select { width: 100%; min-width: 0; max-width: 100%; padding-inline: 3px; font-size: .76rem; }
-    .historical-controls .simulated-gregorian-date-picker input { width: 100%; min-width: 0; padding-inline: 3px; text-align: center; font-size: .82rem; }
-    .historical-controls .simulated-gregorian-date-picker .today-button { min-width: 32px; padding-inline: 3px; }
-    .historical-controls .simulated-gregorian-date-picker .today-button-txt { font-size: .72rem; }
 }
 .theoretical-content { margin: 38px 0 22px; padding: clamp(16px, 3vw, 28px); border: 1px solid rgba(121, 196, 221, .24); border-radius: 18px; background: rgba(9, 31, 48, .5); }
 .theoretical-content > header { max-width: 830px; margin-bottom: 17px; }

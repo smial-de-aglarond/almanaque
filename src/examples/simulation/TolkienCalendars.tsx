@@ -423,7 +423,7 @@ export const SimulatedTolkienCalendars = (
             <header className="historical-workbench-heading">
                 <div><span className="eyebrow">EL TALLER · CRONOLOGÍA</span><h1>Sincronización histórica</h1><p>Explora cómo una fecha de la cronología se refleja en cada calendario. Las equivalencias gregorianas dependen del modelo elegido.</p><p className="historical-era-key">C. C. = Cómputo de la Comarca · S. E. = Segunda Edad · T. E. = Tercera Edad · C. E. = Cuarta Edad</p></div>
             </header>
-            <div className="historical-controls">
+            <div className="historical-controls historical-controls--simulation">
                 <label>Modelo de sincronización<select value={calendarRules} onChange={onCalendarRulesChange}>{syncOptions}</select></label>
                 <label>Acontecimiento de la cronología<select value={selectedEvent} onChange={onDatesOfInterestChange}>{eventOpts}</select></label>
                 <label>Consultar una fecha<select value={datePickerView} onChange={(event) => setDatePickerView(event.target.value as DatePickerStyle)}><option value={DatePickerStyle.Gregorian}>Fecha gregoriana</option><option value={DatePickerStyle.Shire}>Fecha de la Comarca</option></select>

@@ -17,8 +17,12 @@ interface StartDatePickerProps {
 
 const StartReckoningDatePicker = (props: StartDatePickerProps) => {
     const { startDate: currentDate } = props;
+    const [dayDraft, setDayDraft] = React.useState<string | null>(null);
+    const [yearDraft, setYearDraft] = React.useState<string | null>(null);
 
     const onMonthChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setDayDraft(null);
+        setYearDraft(null);
         const year = currentDate.getFullYear();
         const month = parseInt(event.target.value, 10);
         const day = currentDate.getDate();
@@ -27,19 +31,24 @@ const StartReckoningDatePicker = (props: StartDatePickerProps) => {
     };
 
     const onDayChanged = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value;
+        setDayDraft(value);
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
-        const day = parseInt(event.target.value, 10);
+        const day = Number.parseInt(value, 10);
 
-        onDateChanged(year, month, day);
+        if (Number.isSafeInteger(day)) onDateChanged(year, month, day);
     };
 
     const onYearChanged = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const year = parseInt(event.target.value, 10);
+        const value = event.target.value;
+        setYearDraft(value);
+        if (!/^-?\d+$/.test(value)) return;
+        const year = Number(value);
         const month = currentDate.getMonth();
         const day = currentDate.getDate();
 
-        onDateChanged(year, month, day);
+        if (Number.isSafeInteger(year)) onDateChanged(year, month, day);
     };
 
     const onDateChanged = (year: number, month: number, day: number) => {
@@ -60,8 +69,12 @@ const StartReckoningDatePicker = (props: StartDatePickerProps) => {
                     <th>Año:</th>
                     <th>
                         <DateNumberInput
-                            value={currentDate.getFullYear()}
+                            type="text"
+                            inputMode="text"
+                            className="date-time-input date-time-input--year"
+                            value={yearDraft ?? currentDate.getFullYear()}
                             onChange={onYearChanged}
+                            onBlur={() => setYearDraft(null)}
                             aria-label="Año gregoriano de inicio del cómputo"
                         />
                     </th>
@@ -76,8 +89,9 @@ const StartReckoningDatePicker = (props: StartDatePickerProps) => {
                     </th>
                     <th>
                         <DateNumberInput
-                            value={currentDate.getDate()}
+                            value={dayDraft ?? currentDate.getDate()}
                             onChange={onDayChanged}
+                            onBlur={() => setDayDraft(null)}
                             aria-label="Día gregoriano de inicio del cómputo"
                         />
                     </th>

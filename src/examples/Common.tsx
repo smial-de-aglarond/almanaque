@@ -72,11 +72,18 @@ const DatePicker = (props: DatePickerProps) => {
     } = props;
     const controlLabel = (label || "Fecha gregoriana").replace(/[:：]\s*$/, "").trim();
 
+    const [dayDraft, setDayDraft] = React.useState<string | null>(null);
+    const [yearDraft, setYearDraft] = React.useState<string | null>(null);
+
     const resetDate = () => {
+        setDayDraft(null);
+        setYearDraft(null);
         props.onDateChanged(new Date());
     };
 
     const onMonthChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setDayDraft(null);
+        setYearDraft(null);
         const year = currentDate.getFullYear();
         const month = parseInt(event.target.value, 10);
         const day = currentDate.getDate();
@@ -85,19 +92,24 @@ const DatePicker = (props: DatePickerProps) => {
     };
 
     const onDayChanged = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value;
+        setDayDraft(value);
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
-        const day = parseInt(event.target.value, 10);
+        const day = Number.parseInt(value, 10);
 
-        onDateChanged(year, month, day);
+        if (Number.isSafeInteger(day)) onDateChanged(year, month, day);
     };
 
     const onYearChanged = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const year = parseInt(event.target.value, 10);
+        const value = event.target.value;
+        setYearDraft(value);
+        if (!/^-?\d+$/.test(value)) return;
+        const year = Number(value);
         const month = currentDate.getMonth();
         const day = currentDate.getDate();
 
-        onDateChanged(year, month, day);
+        if (Number.isSafeInteger(year)) onDateChanged(year, month, day);
     };
 
     const onDateChanged = (year: number, month: number, day: number) => {
@@ -123,15 +135,20 @@ const DatePicker = (props: DatePickerProps) => {
                     </th>
                     <th>
                         <DateNumberInput
-                            value={currentDate.getDate()}
+                            value={dayDraft ?? currentDate.getDate()}
                             onChange={onDayChanged}
+                            onBlur={() => setDayDraft(null)}
                             aria-label={`Día de ${controlLabel}`}
                         />
                     </th>
                     <th>
                         <DateNumberInput
-                            value={currentDate.getFullYear()}
+                            type="text"
+                            inputMode="text"
+                            className="date-time-input date-time-input--year"
+                            value={yearDraft ?? currentDate.getFullYear()}
                             onChange={onYearChanged}
+                            onBlur={() => setYearDraft(null)}
                             aria-label={`Año de ${controlLabel}`}
                         />
                     </th>

@@ -40,3 +40,5 @@
 .simulated-shire-date-picker .simulated-shire-month-picker {
     width: 10rem;
 }
+
+.date-time-input--year { box-sizing: border-box; width: 5.8rem; min-width: 5.8rem; }
