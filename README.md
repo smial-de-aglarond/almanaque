@@ -1,4 +1,4 @@
-# Almanaque de Aglarond · Calendarios de la Tierra Media
+# Almanaque de Aglarond · v1.1 beta «Arien»
 
 La versión v1.1 beta «Arien» del Almanaque de Aglarond es una guía y herramienta de consulta en español para explorar los calendarios descritos por J. R. R. Tolkien. La edición combina el motor de cálculo de Shire Reckoning con una presentación y un contenido editorial preparados para lectores de México y Latinoamérica. Se ofrece como beta pública para revisión: conserva `noindex,nofollow`, que pide a los buscadores no indexarla, pero no restringe el acceso al sitio.
 

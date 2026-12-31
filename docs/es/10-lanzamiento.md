@@ -1,6 +1,6 @@
 # Instalación, compilación y restauración
 
-Este documento reúne los pasos públicos para reproducir la versión v1.1 beta «Arien» del Almanaque de Aglarond. Esta beta se publica para revisión y conserva `noindex,nofollow` en sus dos documentos HTML. Esos metadatos piden a los buscadores no indexar el sitio, pero no restringen su acceso. El workflow solo se activa manualmente y tiene `publish: false` como valor predeterminado.
+La denominación de esta publicación es **Almanaque de Aglarond · v1.1 beta «Arien»**. Este documento reúne los pasos para reproducirla. Esta beta se publica para revisión y conserva `noindex,nofollow` en sus dos documentos HTML. Esos metadatos piden a los buscadores no indexar el sitio, pero no restringen su acceso. El workflow solo se activa manualmente y tiene `publish: false` como valor predeterminado.
 
 ## Requisitos
 

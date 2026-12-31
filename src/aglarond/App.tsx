@@ -971,8 +971,8 @@ export default function App() {
                         </a>
                     ))}
                 </nav>
-                <span className="local-label">
-                    <i /> Versión v1.1 beta «Arien»
+                <span className="local-label" aria-label="Almanaque de Aglarond · v1.1 beta «Arien»">
+                    <i /> v1.1 beta «Arien»
                 </span>
             </header>
             <main id="contenido" tabIndex={-1}>
