@@ -5,6 +5,7 @@ import {
     civilEfemerides,
     communityCommemorations,
     CommemorationOccurrence,
+    dailyCivilCommemorationsForDate,
     dailyStoryForDate,
     occurrencesForCivilYear,
     storyEfemerides,
@@ -232,6 +233,73 @@ describe("efemérides y proyecciones civiles", () => {
         expect(yearEnd.onDate).toHaveLength(0);
         expect(yearEnd.next).toBeDefined();
         expect(yearEnd.next!.date.getFullYear()).toBe(2027);
+    });
+
+    it("agrupa todas las efemérides civiles de la siguiente fecha elegible al cruzar el año", () => {
+        for (const date of [fullYearDate(2026, 11, 31), fullYearDate(2027, 0, 1)]) {
+            const result = dailyCivilCommemorationsForDate(date);
+            expect(result.onDate).toHaveLength(0);
+            expect(result.next.map((item) => civilParts(item.date))).toEqual([[2027, 0, 3], [2027, 0, 3]]);
+            expect(result.next.map((item) => item.event.id)).toEqual(expect.arrayContaining([
+                "tolkien-birthday",
+                "professor-toast",
+            ]));
+        }
+    });
+
+    it("muestra juntos los eventos del 3 de enero y no incluye el brindis antes de 2003", () => {
+        const birthday = dailyCivilCommemorationsForDate(fullYearDate(2027, 0, 3));
+        expect(birthday.onDate.map((item) => item.event.id)).toEqual(expect.arrayContaining([
+            "tolkien-birthday",
+            "professor-toast",
+        ]));
+        expect(birthday.onDate).toHaveLength(2);
+
+        const beforeToast = dailyCivilCommemorationsForDate(fullYearDate(2002, 0, 2));
+        expect(beforeToast.next.map((item) => item.event.id)).toEqual(["tolkien-birthday"]);
+        expect(civilParts(beforeToast.next[0].date)).toEqual([2002, 0, 3]);
+
+        const beforeOriginYearEnd = dailyCivilCommemorationsForDate(fullYearDate(2002, 11, 31));
+        expect(beforeOriginYearEnd.next.map((item) => civilParts(item.date))).toEqual([[2003, 0, 3], [2003, 0, 3]]);
+        expect(beforeOriginYearEnd.next.map((item) => item.event.id)).toEqual(expect.arrayContaining([
+            "tolkien-birthday",
+            "professor-toast",
+        ]));
+    });
+
+    it("jumps directly to the first documented occurrence for a year before every origin", () => {
+        const result = dailyCivilCommemorationsForDate(fullYearDate(1800, 11, 31));
+        expect(result.onDate).toHaveLength(0);
+        expect(result.next.map((item) => item.event.id)).toEqual(["tolkien-birthday"]);
+        expect(civilParts(result.next[0].date)).toEqual([1892, 0, 3]);
+    });
+
+    it("finds Tolkien Reading Day after February 29 in a leap year", () => {
+        const result = dailyCivilCommemorationsForDate(fullYearDate(2028, 1, 29));
+        expect(result.onDate).toHaveLength(0);
+        expect(result.next).toHaveLength(1);
+        expect(result.next[0].event.id).toBe("tolkien-reading-day");
+        expect(civilParts(result.next[0].date)).toEqual([2028, 2, 25]);
+    });
+
+    it("uses the supplied Date's local civil parts rather than its UTC date", () => {
+        const instant = new Date("2003-01-03T01:00:00.000Z");
+        const result = dailyCivilCommemorationsForDate(instant);
+        const localDay = civilParts(instant);
+        const utcDay = [instant.getUTCFullYear(), instant.getUTCMonth(), instant.getUTCDate()];
+        if (localDay.some((part, index) => part !== utcDay[index])) {
+            expect(result.onDate).toHaveLength(0);
+            expect(civilParts(result.next[0].date)).toEqual([2003, 0, 3]);
+            expect(result.next.map((item) => item.event.id)).toEqual(expect.arrayContaining([
+                "tolkien-birthday",
+                "professor-toast",
+            ]));
+        } else {
+            expect(result.onDate.map((item) => item.event.id)).toEqual(expect.arrayContaining([
+                "tolkien-birthday",
+                "professor-toast",
+            ]));
+        }
     });
 
     it("solo anuncia una efeméride narrativa el día proyectado del modelo activo", () => {

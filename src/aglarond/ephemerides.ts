@@ -384,6 +384,53 @@ export function yearsElapsedForCivilEvent(event: CivilCommemoration, civilYear: 
     return civilYear - event.originYear;
 }
 
+function civilOccurrencesForYear(year: number): CommemorationOccurrence[] {
+    return civilEfemerides.flatMap((event) => {
+        if (event.originYear !== undefined && year < event.originYear) return [];
+        const date = fullYearDate(year, event.month, event.day);
+        if (!Number.isFinite(date.getTime()) || date.getMonth() !== event.month || date.getDate() !== event.day) return [];
+        return [{ kind: "community" as const, event, date, yearsElapsed: yearsElapsedForCivilEvent(event, year) }];
+    });
+}
+
+function sameCivilDate(left: Date, right: Date): boolean {
+    return left.getFullYear() === right.getFullYear()
+        && left.getMonth() === right.getMonth()
+        && left.getDate() === right.getDate();
+}
+
+/**
+ * Finds Tolkien/legacy observances on a device-local civil date and the next
+ * eligible Gregorian date. Each event is advanced independently so years
+ * before its documented origin do not require an unbounded year-by-year scan.
+ */
+export function dailyCivilCommemorationsForDate(date: Date): {
+    onDate: CommemorationOccurrence[];
+    next: CommemorationOccurrence[];
+} {
+    const year = date.getFullYear();
+    const onDate = civilOccurrencesForYear(year).filter((occurrence) => sameCivilDate(occurrence.date, date));
+    const nextCandidates = civilEfemerides.flatMap((event) => {
+        let occurrenceYear = Math.max(year, event.originYear ?? year);
+        let occurrenceDate = fullYearDate(occurrenceYear, event.month, event.day);
+        if (occurrenceDate.getMonth() !== event.month || occurrenceDate.getDate() !== event.day) return [];
+
+        if (occurrenceDate.getTime() <= date.getTime()) {
+            occurrenceYear = Math.max(occurrenceYear + 1, event.originYear ?? occurrenceYear + 1);
+            occurrenceDate = fullYearDate(occurrenceYear, event.month, event.day);
+        }
+        if (!Number.isFinite(occurrenceDate.getTime()) || occurrenceDate.getMonth() !== event.month || occurrenceDate.getDate() !== event.day) return [];
+        return [{ kind: "community" as const, event, date: occurrenceDate, yearsElapsed: yearsElapsedForCivilEvent(event, occurrenceYear) }];
+    }).filter((occurrence) => occurrence.date.getTime() > date.getTime());
+
+    if (nextCandidates.length === 0) return { onDate, next: [] };
+    const earliestDate = nextCandidates.reduce((earliest, occurrence) => Math.min(earliest, occurrence.date.getTime()), Number.POSITIVE_INFINITY);
+    const next = nextCandidates
+        .filter((occurrence) => occurrence.date.getTime() === earliestDate)
+        .sort((left, right) => left.event.title.localeCompare(right.event.title, "es"));
+    return { onDate, next };
+}
+
 function dayInCivilYear(
     year: number,
     system: System,
@@ -414,13 +461,7 @@ export function occurrencesForCivilYear(year: number, options: Options, names: N
             calendarLabel: dayLabel(entry, event.calendar, names),
         }))
     );
-    const community: CommemorationOccurrence[] = civilEfemerides.flatMap((event) => {
-        if (event.originYear !== undefined && year < event.originYear) return [];
-        const date = fullYearDate(year, event.month, event.day);
-        return Number.isFinite(date.getTime())
-            ? [{ kind: "community" as const, event, date, yearsElapsed: yearsElapsedForCivilEvent(event, year) }]
-            : [];
-    });
+    const community = civilOccurrencesForYear(year);
     return [...stories, ...community].sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 

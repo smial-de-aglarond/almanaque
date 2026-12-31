@@ -19,6 +19,7 @@ import { CalendarIcon } from "./CalendarPresentation";
 import {
     civilDateLabel,
     civilEfemerides,
+    dailyCivilCommemorationsForDate,
     dailyStoryForDate,
     EfemerideOccurrence,
     occurrencesForCivilYear,
@@ -153,11 +154,11 @@ export function HomePage(props: PageCommonProps) {
         const cal = getCalendar(homeDate, system.id, props.options);
         return { system, cal, day: selectedDay(cal, homeDate) };
     }), [homeDate, props.options]);
-    const occurrences = useMemo(() => occurrencesForCivilYear(homeDate.getFullYear(), props.options, props.names), [homeDate.getFullYear(), props.options, props.names]);
-    const dateKey = `${homeDate.getFullYear()}-${homeDate.getMonth()}-${homeDate.getDate()}`;
+    const civilDaily = useMemo(() => dailyCivilCommemorationsForDate(homeDate), [homeDate]);
     const dailyStory = useMemo(() => dailyStoryForDate(homeDate, props.options, props.names), [homeDate, props.options, props.names]);
     const storyToday = dailyStory.onDate;
-    const civilToday = occurrences.filter((item): item is Extract<EfemerideOccurrence, { kind: "community" }> => item.kind === "community" && `${item.date.getFullYear()}-${item.date.getMonth()}-${item.date.getDate()}` === dateKey);
+    const civilToday = civilDaily.onDate;
+    const civilUpcoming = civilDaily.next;
     const upcoming = dailyStory.next;
     const model = syncLabels("shire", props.options);
     const comparisonScheme = props.options.shireSync === 3 ? 1 : 3;
@@ -275,8 +276,16 @@ export function HomePage(props: PageCommonProps) {
             </article>
             <article className="home-daily-panel community-panel">
                 <span className="eyebrow">Tolkien y su legado</span>
-                <h2>{civilToday.length ? "Una fecha para recordar" : "Fechas de lectura, vida y publicaciones"}</h2>
-                {civilToday.length ? civilToday.map((item) => <div className="home-event-summary" key={item.event.id}><strong>{item.event.title}</strong><span>{civilCategoryLabel(item.event.category)} · {item.event.description}</span><span>Fecha gregoriana fija: {civilDate(item.date)}{item.yearsElapsed === undefined ? "" : ` · ${item.yearsElapsed} ${item.yearsElapsed === 1 ? "año" : "años"} desde el origen`}</span></div>) : <p>Los cumpleaños y acontecimientos de la vida de Tolkien, las primeras publicaciones y las fechas de comunidad siguen el calendario gregoriano. No dependen de las sincronizaciones de la Tierra Media.</p>}
+                <h2>{civilToday.length ? "Una fecha para recordar" : civilUpcoming.length ? "La próxima fecha para recordar" : "Fechas de lectura, vida y publicaciones"}</h2>
+                {civilToday.length
+                    ? civilToday.map((item) => <div className="home-event-summary" key={occurrenceRenderKey(item)}><strong>{item.event.title}</strong><span>{civilCategoryLabel(item.event.category)} · {item.event.description}</span><span>Fecha gregoriana fija: {civilDate(item.date)}{item.yearsElapsed === undefined ? "" : ` · ${item.yearsElapsed} ${item.yearsElapsed === 1 ? "año" : "años"} desde el origen`}</span></div>)
+                    : civilUpcoming.length
+                        ? <>
+                            <p>El siguiente día con una fecha de Tolkien o su legado es <strong>{civilDate(civilUpcoming[0].date)}</strong>.</p>
+                            {civilUpcoming.map((item) => <div className="home-event-summary" key={occurrenceRenderKey(item)}><strong>{item.event.title}</strong><span>{civilCategoryLabel(item.event.category)} · {item.event.description}</span><span>Fecha gregoriana fija: {civilDate(item.date)}{item.yearsElapsed === undefined ? "" : ` · ${item.yearsElapsed} ${item.yearsElapsed === 1 ? "año" : "años"} desde el origen`}</span></div>)}
+                        </>
+                        : <p>No hay una fecha posterior registrada en el catálogo.</p>}
+                <p className="ephemeris-note">Estas fechas de vida, publicación y comunidad siguen el calendario gregoriano y son independientes de las sincronizaciones de la Tierra Media.</p>
                 <button type="button" className="text-button" onClick={() => props.navigate("efemerides")}>Ver el calendario de efemérides ↗</button>
             </article>
         </section>

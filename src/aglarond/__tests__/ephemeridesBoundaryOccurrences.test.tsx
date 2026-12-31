@@ -67,6 +67,13 @@ function sharedProps(date: Date) {
     };
 }
 
+function renderLegacyCard(date: Date): HTMLElement {
+    act(() => root.render(<HomePage {...sharedProps(date)}/>));
+    const card = host.querySelector<HTMLElement>(".community-panel");
+    if (!card) throw new Error("No se encontró la tarjeta Tolkien y su legado.");
+    return card;
+}
+
 it("returns both Rethe 25 projections inside civil 2028 for a traditional custom origin", () => {
     expect(ringOccurrenceDates()).toEqual([
         [2028, 0, 1],
@@ -92,6 +99,93 @@ it("shows the December 31 occurrence on Inicio and both dates in the catalog", (
         expect.stringContaining("1 de enero de 2028"),
         expect.stringContaining("31 de diciembre de 2028"),
     ]));
+});
+
+it("shows the next Gregorian legacy date and every event on it from December 31", () => {
+    const card = renderLegacyCard(fullYearDate(2026, 11, 31));
+
+    expect(card.querySelector("h2")?.textContent).toBe("La próxima fecha para recordar");
+    expect(card.textContent).toContain("El siguiente día con una fecha de Tolkien o su legado es 3 de enero de 2027");
+    expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(card.textContent).toContain("El mundo brinda por el Profesor");
+    expect(card.querySelectorAll(".home-event-summary")).toHaveLength(2);
+});
+
+it("shows the next January 3 when January 1 has no civil observance", () => {
+    const card = renderLegacyCard(fullYearDate(2027, 0, 1));
+
+    expect(card.querySelector("h2")?.textContent).toBe("La próxima fecha para recordar");
+    expect(card.textContent).toContain("El siguiente día con una fecha de Tolkien o su legado es 3 de enero de 2027");
+    expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(card.textContent).toContain("El mundo brinda por el Profesor");
+});
+
+it("shows all January 3 events as today's events, with no upcoming-date label", () => {
+    const card = renderLegacyCard(fullYearDate(2027, 0, 3));
+
+    expect(card.querySelector("h2")?.textContent).toBe("Una fecha para recordar");
+    expect(card.textContent).not.toContain("El siguiente día con una fecha de Tolkien o su legado");
+    expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(card.textContent).toContain("El mundo brinda por el Profesor");
+    expect(card.querySelectorAll(".home-event-summary")).toHaveLength(2);
+});
+
+it("does not show the toast before its documented start year", () => {
+    const card = renderLegacyCard(fullYearDate(2002, 0, 2));
+
+    expect(card.querySelector("h2")?.textContent).toBe("La próxima fecha para recordar");
+    expect(card.textContent).toContain("El siguiente día con una fecha de Tolkien o su legado es 3 de enero de 2002");
+    expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(card.textContent).not.toContain("El mundo brinda por el Profesor");
+    expect(card.querySelectorAll(".home-event-summary")).toHaveLength(1);
+});
+
+it("includes the toast at its first eligible year after a December 31 rollover", () => {
+    const card = renderLegacyCard(fullYearDate(2002, 11, 31));
+
+    expect(card.querySelector("h2")?.textContent).toBe("La próxima fecha para recordar");
+    expect(card.textContent).toContain("El siguiente día con una fecha de Tolkien o su legado es 3 de enero de 2003");
+    expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(card.textContent).toContain("El mundo brinda por el Profesor");
+    expect(card.querySelectorAll(".home-event-summary")).toHaveLength(2);
+});
+
+it("shows the next available date after leap day", () => {
+    const card = renderLegacyCard(fullYearDate(2028, 1, 29));
+
+    expect(card.querySelector("h2")?.textContent).toBe("La próxima fecha para recordar");
+    expect(card.textContent).toContain("El siguiente día con una fecha de Tolkien o su legado es 25 de marzo de 2028");
+    expect(card.textContent).toContain("Tolkien Reading Day");
+    expect(card.querySelectorAll(".home-event-summary")).toHaveLength(1);
+});
+
+it("keeps the civil legacy card independent of calendar synchronization changes", () => {
+    const date = fullYearDate(2026, 11, 31);
+    const baseProps = sharedProps(date);
+    act(() => root.render(<HomePage {...baseProps}/>));
+    const before = host.querySelector<HTMLElement>(".community-panel")?.textContent;
+
+    act(() => root.render(<HomePage {...baseProps} options={setShireScheme(baseProps.options, 3)}/>));
+    const after = host.querySelector<HTMLElement>(".community-panel")?.textContent;
+
+    expect(after).toBe(before);
+    expect(after).toContain("El mundo brinda por el Profesor");
+});
+
+it("chooses the card's civil date from local Date parts, not its UTC date", () => {
+    const instant = new Date("2003-01-03T01:00:00.000Z");
+    const card = renderLegacyCard(instant);
+    const localDay = [instant.getFullYear(), instant.getMonth(), instant.getDate()];
+    const utcDay = [instant.getUTCFullYear(), instant.getUTCMonth(), instant.getUTCDate()];
+
+    if (localDay[2] !== utcDay[2] || localDay[1] !== utcDay[1] || localDay[0] !== utcDay[0]) {
+        expect(card.querySelector("h2")?.textContent).toBe("La próxima fecha para recordar");
+        expect(card.textContent).toContain("El siguiente día con una fecha de Tolkien o su legado es 3 de enero de 2003");
+    } else {
+        expect(card.querySelector("h2")?.textContent).toBe("Una fecha para recordar");
+    }
+    expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
+    expect(card.textContent).toContain("El mundo brinda por el Profesor");
 });
 
 it("labels modern dates as Gregorian years and community commemorations", () => {
