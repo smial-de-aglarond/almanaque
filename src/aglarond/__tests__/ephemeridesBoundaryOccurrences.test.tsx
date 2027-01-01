@@ -32,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
     act(() => root.unmount());
     host.remove();
+    jest.useRealTimers();
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
 });
 
@@ -128,6 +129,23 @@ it("shows all January 3 events as today's events, with no upcoming-date label", 
     expect(card.textContent).toContain("Natalicio de J. R. R. Tolkien");
     expect(card.textContent).toContain("El mundo brinda por el Profesor");
     expect(card.querySelectorAll(".home-event-summary")).toHaveLength(2);
+});
+
+it("places one home countdown beside the welcome and before the calendar equivalences", () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2027, 0, 1, 12, 0, 0, 0));
+    act(() => root.render(<HomePage {...sharedProps(fullYearDate(2026, 11, 31))}/>));
+
+    const countdowns = host.querySelectorAll(".home-hero > .toast-countdown-home");
+    const calendarGrid = host.querySelector(".home-hero .home-calendar-grid");
+    expect(countdowns).toHaveLength(1);
+    expect(countdowns[0]?.textContent).toContain("3 DE ENERO DE 2027 · 21:00 HORA LOCAL");
+    expect(countdowns[0]?.textContent).toContain("El mundo brinda por el Profesor");
+    expect(countdowns[0]?.querySelector(".toast-countdown-title")?.tagName).toBe("P");
+    expect(host.querySelector(".home-hero h1")?.textContent).toBe("¿Qué día es hoy en la Tierra Media?");
+    expect(calendarGrid).not.toBeNull();
+    expect(countdowns[0]!.compareDocumentPosition(calendarGrid!) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(host.querySelectorAll(".home-daily-grid .toast-countdown-home")).toHaveLength(0);
 });
 
 it("does not show the toast before its documented start year", () => {

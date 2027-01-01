@@ -88,6 +88,26 @@ it("usa la hora local del dispositivo sin fijar una zona horaria", () => {
     expect(ciudadJuarez.remainingMs).toBe(4 * 3600000);
 });
 
+it("respeta el comienzo y el cierre del brindis en la hora local de España", () => {
+    const previousZone = process.env.TZ;
+    try {
+        process.env.TZ = "Europe/Madrid";
+        const before = getToastCountdownState(new Date(2027, 0, 3, 20, 59, 59, 999));
+        const atToast = getToastCountdownState(new Date(2027, 0, 3, 21, 0, 0, 0));
+        const nextDay = getToastCountdownState(new Date(2027, 0, 4, 0, 0, 0, 0));
+
+        expect(before.activeWindow).toBe(true);
+        expect(before.isToastTime).toBe(false);
+        expect(before.remainingMs).toBe(1);
+        expect(atToast.activeWindow).toBe(true);
+        expect(atToast.isToastTime).toBe(true);
+        expect(nextDay.activeWindow).toBe(false);
+    } finally {
+        if (previousZone === undefined) delete process.env.TZ;
+        else process.env.TZ = previousZone;
+    }
+});
+
 it("no produce una cuenta negativa y compacta apunta al siguiente brindis anual", () => {
     process.env.TZ = "America/Ciudad_Juarez";
     const after = getToastCountdownState(new Date(2027, 0, 3, 21, 0, 1, 0));

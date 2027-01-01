@@ -193,6 +193,7 @@ export function HomePage(props: PageCommonProps) {
     </button>;
     return <div className="daily-home">
         <section className="home-hero">
+            <ToastCountdown />
             <div className="home-hero-copy">
                 <div className="home-hero-intro">
                     <h1>¿Qué día es hoy en la Tierra Media?</h1>
@@ -264,8 +265,6 @@ export function HomePage(props: PageCommonProps) {
             names={props.names}
             onReturnToToday={props.onToday}
         />
-
-        <ToastCountdown />
 
         <section className="home-daily-grid" aria-label="Efemérides de la Tierra Media y Tolkien y su legado para hoy">
             <article className="home-daily-panel">

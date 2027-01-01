@@ -90,8 +90,8 @@ export function ToastCountdown({ mode = "home" }: { mode?: "home" | "compact" })
     if (state.isToastTime) {
         return mode === "home"
             ? <section className="toast-countdown toast-countdown-home" aria-label="Brindis por Tolkien">
-                <span className="eyebrow">3 DE ENERO · 21:00 EN TU HORA LOCAL</span>
-                <h2>El mundo brinda por el Profesor</h2>
+                <span className="eyebrow">3 DE ENERO DE {now.getFullYear()} · 21:00 HORA LOCAL</span>
+                <p className="toast-countdown-title">El mundo brinda por el Profesor</p>
                 <p className="toast-now">¡El Profesor!</p>
                 <p>Levanta una copa con cualquier bebida y brinda en su memoria.</p>
             </section>
@@ -109,11 +109,9 @@ export function ToastCountdown({ mode = "home" }: { mode?: "home" | "compact" })
 
     return mode === "home"
         ? <section className="toast-countdown toast-countdown-home" aria-label="Cuenta regresiva del brindis por Tolkien">
-            <span className="eyebrow">3 DE ENERO · 21:00 EN TU HORA LOCAL</span>
-            <h2>El mundo brinda por el Profesor</h2>
-            <p>La tradición invita a levantar una copa con cualquier bebida y decir «¡El Profesor!».</p>
+            <span className="eyebrow">3 DE ENERO DE {state.target.getFullYear()} · 21:00 HORA LOCAL</span>
+            <p className="toast-countdown-title">El mundo brinda por el Profesor</p>
             {countdown}
-            <span className="toast-target">Próximo brindis: {targetLabel}</span>
         </section>
         : <p className="toast-countdown-compact">Próximo brindis por el Profesor, {targetLabel}: {countdown}</p>;
 }
