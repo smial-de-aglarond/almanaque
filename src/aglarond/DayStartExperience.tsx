@@ -1268,6 +1268,12 @@ export function DayStartExperience({ today, manual, options, names, onReturnToTo
                     <label htmlFor="day-start-city-search">Buscar ciudad, región o país</label>
                     <input id="day-start-city-search" type="search" value={citySearch} onChange={(event) => { setCitySearch(event.currentTarget.value); setCityPickerId(""); setCandidateCity(null); setCandidateSource(null); }} placeholder="Escribe una localidad; por ejemplo Xalapa o Cáceres" aria-controls="day-start-city-select" aria-describedby="day-start-city-search-help" />
                     <small id="day-start-city-search-help" className="day-start-catalog-help">Hasta 12 coincidencias, con región y país. El catálogo de GeoNames puede omitir poblaciones pequeñas.</small>
+                    <small className="day-start-catalog-attribution">
+                        Catálogo: registros seleccionados, normalizados y comprimidos de{" "}
+                        <a href="https://www.geonames.org/export/" target="_blank" rel="noopener noreferrer">GeoNames cities500</a>
+                        {" "}(corte 31 dic 2026), bajo{" "}
+                        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+                    </small>
                     {worldCatalogLoading && <p className="day-start-feedback" role="status">Cargando el catálogo mundial en este dispositivo…</p>}
                     {worldCatalogFailed && <p className="day-start-feedback" role="status">No se pudo cargar el catálogo mundial. Puedes buscar las referencias destacadas o introducir coordenadas.</p>}
                     {citySearchPending && <p className="day-start-feedback" role="status">Buscando coincidencias…</p>}

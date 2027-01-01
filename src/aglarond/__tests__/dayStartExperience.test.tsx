@@ -622,6 +622,27 @@ describe("animación del Cronista", () => {
 });
 
 describe("experiencia opcional de comienzo del día", () => {
+    it("muestra la atribución específica de GeoNames dentro del selector de localidades", () => {
+        act(() => root.render(<DayStartExperience
+            today={{ year: 2026, month: 2, day: 18 }}
+            manual={false}
+            options={defaults()}
+            names="appendixD"
+            nowProvider={() => new Date("2026-03-18T18:00:00.000Z")}
+            timeZoneProvider={() => "America/Denver"}
+        />));
+        clickButton("Elegir otra ciudad");
+        const attribution = host.querySelector<HTMLElement>(".day-start-catalog-attribution");
+        expect(attribution?.textContent).toContain("registros seleccionados, normalizados y comprimidos");
+        expect(attribution?.textContent).toContain("corte 31 dic 2026");
+        const sourceLink = attribution?.querySelector<HTMLAnchorElement>('a[href="https://www.geonames.org/export/"]');
+        const licenseLink = attribution?.querySelector<HTMLAnchorElement>('a[href="https://creativecommons.org/licenses/by/4.0/"]');
+        expect(sourceLink?.textContent).toContain("GeoNames cities500");
+        expect(licenseLink?.textContent).toContain("CC BY 4.0");
+        expect(sourceLink?.rel).toBe("noopener noreferrer");
+        expect(licenseLink?.rel).toBe("noopener noreferrer");
+    });
+
     it("a las 22:00 de Buenos Aires ya cuenta el día siguiente en Rivendel y no en la Comarca", async () => {
         const now = new Date("2026-03-19T01:00:00.000Z"); // 22:00 del 18 de marzo en Buenos Aires.
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" nowProvider={() => now} />));

@@ -603,6 +603,23 @@ function About() {
                     reconoce la participación en esta edición sin atribuir
                     titularidad institucional ni derechos no confirmados.
                 </dd>
+                <dt>Catálogo de localidades GeoNames</dt>
+                <dd>
+                    El buscador solar incorpora una selección de GeoNames{" "}
+                    <em>cities500</em> (corte del 31 de diciembre de 2026). Los
+                    registros seleccionados se normalizaron al formato del
+                    Almanaque y se comprimieron para cargarse bajo demanda al
+                    buscar una ciudad o pedir una sugerencia.{" "}
+                    <External href="https://www.geonames.org/export/">
+                        Fuente y atribución: GeoNames
+                    </External>
+                    . El conjunto de datos se distribuye bajo{" "}
+                    <External href="https://creativecommons.org/licenses/by/4.0/">
+                        Creative Commons Atribución 4.0 Internacional (CC BY 4.0)
+                    </External>
+                    . Esta licencia corresponde a los datos GeoNames; no se
+                    extiende al resto de los contenidos o recursos del Almanaque.
+                </dd>
             </dl>
             <h2>Licencias y emblemas</h2>
             <p>

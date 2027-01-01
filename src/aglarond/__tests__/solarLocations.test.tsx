@@ -143,6 +143,36 @@ describe("catálogo y preferencias de referencia solar", () => {
         expect(searchSolarCityChoices("caceres", world, 1)).toHaveLength(1);
     });
 
+    it("acepta búsquedas compuestas por localidad y región y conserva localidades distintas cercanas a una referencia curada", async () => {
+        const xalapa: WorldSolarCity = {
+            id: "geonames:3526617", name: "Xalapa de Enríquez", asciiName: "Xalapa de Enriquez", admin1: "Veracruz", countryCode: "MX",
+            latitude: 19.527222, longitude: -96.922778, timeZone: "America/Mexico_City",
+        };
+        expect(searchSolarCityChoices("Xalapa, Veracruz", [xalapa])).toEqual([
+            expect.objectContaining({ id: "geonames:3526617", label: "Xalapa de Enríquez, Veracruz, México" }),
+        ]);
+        expect(searchSolarCityChoices("Veracruz Xalapa", [xalapa])).toEqual([
+            expect.objectContaining({ id: "geonames:3526617", label: "Xalapa de Enríquez, Veracruz, México" }),
+        ]);
+        expect(await searchSolarCityChoicesAsync("Xalapa Veracruz", [xalapa])).toEqual(
+            searchSolarCityChoices("Xalapa Veracruz", [xalapa])
+        );
+
+        const nearbyDistinctTown: WorldSolarCity = {
+            id: "geonames:900001", name: "Tlalnepantla de Baz", asciiName: "Tlalnepantla de Baz", admin1: "Estado de México", countryCode: "MX",
+            latitude: 19.5401, longitude: -99.1947, timeZone: "America/Mexico_City",
+        };
+        expect(searchSolarCityChoices("Tlalnepantla Estado de Mexico", [nearbyDistinctTown]).map((city) => city.id))
+            .toContain("geonames:900001");
+
+        const duplicateCuratedCity: WorldSolarCity = {
+            id: "geonames:900002", name: "Ciudad de México", asciiName: "Mexico City", admin1: "Distrito Federal", countryCode: "MX",
+            latitude: 19.4326, longitude: -99.1332, timeZone: "America/Mexico_City",
+        };
+        expect(searchSolarCityChoices("Ciudad de Mexico", [duplicateCuratedCity]).map((city) => city.id))
+            .not.toContain("geonames:900002");
+    });
+
     it("conserva los homónimos globales aunque exista una coincidencia curada exacta", async () => {
         const world: WorldSolarCity[] = [
             { id: "geonames:santiago-cl", name: "Santiago", asciiName: "Santiago", admin1: "Santiago Metropolitan", countryCode: "CL", latitude: -33.4489, longitude: -70.6693, timeZone: "America/Santiago" },

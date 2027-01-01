@@ -173,6 +173,15 @@ function worldMatchRank(value: string, term: string): number {
     return Number.POSITIVE_INFINITY;
 }
 
+function worldCompositeMatchRank(values: readonly string[], term: string): number {
+    const queryWords = term.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    if (queryWords.length < 2 || queryWords.some((word) => word.length < 2)) return Number.POSITIVE_INFINITY;
+    const candidateWords = values.flatMap((value) => normalizeCitySearch(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+    return queryWords.every((word) => candidateWords.some((candidate) => candidate.startsWith(word)))
+        ? 3
+        : Number.POSITIVE_INFINITY;
+}
+
 export function worldSolarCityToReference(entry: WorldSolarCity): SolarReferenceCity | undefined {
     if (!entry || typeof entry.id !== "string" || !entry.id || typeof entry.name !== "string" || !entry.name
         || !validCoordinates(entry.latitude, entry.longitude) || !validTimeZone(entry.timeZone)
@@ -203,7 +212,12 @@ function distanceKm(latitudeA: number, longitudeA: number, latitudeB: number, lo
 
 function worldOverlapsCuratedReference(entry: WorldSolarCity): boolean {
     return (curatedCitiesByTimeZone.get(entry.timeZone) || [])
-        .some((known) => distanceKm(known.latitude, known.longitude, entry.latitude, entry.longitude) < 15);
+        .some((known) => {
+            const entryNames = [entry.name, entry.asciiName].map(normalizeCitySearch).filter(Boolean);
+            const curatedNames = [known.label.split(",")[0] || "", ...known.aliases].map(normalizeCitySearch).filter(Boolean);
+            const sameName = entryNames.some((name) => curatedNames.includes(name));
+            return sameName && distanceKm(known.latitude, known.longitude, entry.latitude, entry.longitude) < 15;
+        });
 }
 
 export function searchSolarCityChoices(
@@ -236,7 +250,14 @@ function addWorldCandidate(
     if (worldLimit <= 0) return;
     const nameRank = Math.min(worldMatchRank(entry.name, term), worldMatchRank(entry.asciiName, term));
     const countryRank = worldMatchRank(localizedCountryName(entry.countryCode), term);
-    let rank = Math.min(nameRank, countryRank);
+    const compositeRank = worldCompositeMatchRank([
+        entry.name,
+        entry.asciiName,
+        entry.admin1,
+        localizedAdminAlias(entry),
+        localizedCountryName(entry.countryCode),
+    ], term);
+    let rank = Math.min(nameRank, countryRank, compositeRank);
     if (!Number.isFinite(rank)) {
         const regionRank = worldMatchRank(entry.admin1, term);
         if (Number.isFinite(regionRank)) rank = regionRank + 2;

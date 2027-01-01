@@ -38,6 +38,9 @@
 .day-start-city-picker select { flex: 1 1 280px; }
 .day-start-city-picker > input { flex: 1 1 220px; }
 .day-start-catalog-help { flex: 1 1 100%; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.day-start-catalog-attribution { flex: 1 1 100%; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.day-start-catalog-attribution a { color: #a5e7f2; text-decoration: underline; text-underline-offset: 2px; }
+.day-start-catalog-attribution a:focus-visible { outline: 2px solid var(--crystal); outline-offset: 2px; }
 .day-start-coordinates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; width: 100%; padding-top: 5px; }
 .day-start-coordinates p { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .day-start-coordinates label { display: grid; flex: 1 1 135px; gap: 4px; min-width: 0; color: var(--muted); font-size: 11px; }
