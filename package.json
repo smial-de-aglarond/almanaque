@@ -27,9 +27,6 @@
     "src/GondorReckoning.ts",
     "src/Utils.ts",
     "README.md",
-    "Middle-earth-simulation.md",
-    "Rivendell_Drift.md",
-    "Kings_Reckoning_Rules_and_Deficit.md",
     "CHANGELOG.md"
   ],
   "devDependencies": {
@@ -67,7 +64,7 @@
     "react-dom": ">=16.8.6"
   },
   "scripts": {
-    "build:aglarond": "webpack --mode=production --node-env=production --config webpack.aglarond.config.js && python execution/package_aglarond_distribution.py build/aglarond",
+    "build:aglarond": "python execution/generate_solar_world_catalog.py && webpack --mode=production --node-env=production --config webpack.aglarond.config.js && python execution/package_aglarond_distribution.py build/aglarond",
     "preview:aglarond": "python -m http.server 8797 --bind 127.0.0.1 --directory build/aglarond",
     "test:aglarond": "jest --runInBand src/aglarond/__tests__",
     "start": "npm run storybook",
@@ -100,7 +97,7 @@
       "src"
     ],
     "moduleNameMapper": {
-      "\\.(svg|png|webp|ico)$": "<rootDir>/src/__mocks__/fileMock.js",
+      "\\.(svg|png|webp|ico|gz)$": "<rootDir>/src/__mocks__/fileMock.js",
       "\\.(css|less)$": "<rootDir>/src/__mocks__/styleMock.js"
     },
     "transform": {

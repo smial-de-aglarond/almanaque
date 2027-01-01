@@ -7,6 +7,10 @@ import { dayLabel, defaults, getCalendar, selectedDay, setRivendellScheme } from
 import { chroniclerAvatarState, chronicleGreetingForDevice, chronicleNarrativeForReference, DayStartExperience, dayStartPlaces, narrativeDateForSystem, sunIllustrationPosition } from "../DayStartExperience";
 import { civilDateAt, SolarEvents, solarEventsForCivilDate } from "../solarTime";
 import { civilDateFromParts } from "../today";
+import { WorldSolarCity } from "../solarLocations";
+
+const mockWorldCatalogRows: WorldSolarCity[] = [];
+jest.mock("../solarWorldCatalog.generated", () => ({ loadWorldSolarCities: async () => mockWorldCatalogRows }));
 
 let host: HTMLDivElement;
 let root: Root;
@@ -35,8 +39,21 @@ function clickButton(label: string) {
     act(() => button.click());
 }
 
-function chooseBuenosAires() {
+async function chooseBuenosAires() {
     clickButton("Elegir otra ciudad");
+    const search = host.querySelector<HTMLInputElement>("#day-start-city-search");
+    if (!search) throw new Error("No se encontró la búsqueda de ciudades");
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    act(() => {
+        setter?.call(search, "Buenos Aires");
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    // La interfaz carga el catálogo mundial únicamente al abrir este selector.
+    await act(async () => {
+        await import("../solarWorldCatalog.generated");
+        await Promise.resolve();
+        await Promise.resolve();
+    });
     const select = host.querySelector<HTMLSelectElement>("#day-start-city-select");
     if (!select) throw new Error("No se encontró el selector de ciudad");
     act(() => {
@@ -68,7 +85,7 @@ describe("voz editorial del cronista de las cavernas", () => {
         condition: "normal",
     };
 
-    it("usa el saludo de la referencia solar y mantiene la voz editorial separada de los relojes", () => {
+    it("usa el saludo de la referencia solar y mantiene la voz editorial separada de los relojes", async () => {
         const sameInstant = new Date("2027-01-04T01:00:00.000Z"); // 18:00 en Ciudad Juárez y 22:00 en Buenos Aires.
         expect(chronicleGreetingForDevice(sameInstant, "America/Ciudad_Juarez")).toBe("¡Buenas tardes, viajero!");
         expect(chronicleGreetingForDevice(sameInstant, buenosAires.timeZone, events)).toBe("¡Buenas noches, viajero!");
@@ -83,7 +100,7 @@ describe("voz editorial del cronista de las cavernas", () => {
             nowProvider={() => sameInstant}
             timeZoneProvider={() => "America/Ciudad_Juarez"}
         />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
         expect(host.querySelector(".day-start-chronicle-greeting")?.textContent).toBe("¡Buenas noches, viajero! Desde las profundidades de Aglarond te doy la bienvenida.");
         expect(host.querySelector(".day-start-chronicle-narrative")?.textContent).toBe(chronicleNarrativeForReference(sameInstant, buenosAires, solarEventsForCivilDate({ year: 2027, month: 0, day: 3 }, buenosAires.latitude, buenosAires.longitude, buenosAires.timeZone)));
         expect(host.querySelector(".day-start-chronicle-narrative")?.textContent).not.toContain("Buenos Aires");
@@ -95,7 +112,7 @@ describe("voz editorial del cronista de las cavernas", () => {
         expect(host.querySelector(".day-start-sky .day-start-sky-solar-times")).toBeNull();
     });
 
-    it("consolida los relojes si coinciden hora y fecha aunque los identificadores IANA difieran", () => {
+    it("consolida los relojes si coinciden hora y fecha aunque los identificadores IANA difieran", async () => {
         const sameInstant = new Date("2027-01-04T01:00:00.000Z");
         act(() => root.render(<DayStartExperience
             today={{ year: 2027, month: 0, day: 3 }}
@@ -105,7 +122,7 @@ describe("voz editorial del cronista de las cavernas", () => {
             nowProvider={() => sameInstant}
             timeZoneProvider={() => "America/Buenos_Aires"}
         />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
         const clockPanel = host.querySelector(".day-start-sky-clock-panel");
         expect(clockPanel?.classList.contains("is-shared")).toBe(true);
         expect(clockPanel?.querySelectorAll(".day-start-sky-clock-cell")).toHaveLength(1);
@@ -113,7 +130,7 @@ describe("voz editorial del cronista de las cavernas", () => {
         expect(clockPanel?.textContent).toContain("America/Argentina/Buenos_Aires");
     });
 
-    it("muestra una sola hora compacta si el dispositivo y la referencia comparten zona", () => {
+    it("muestra una sola hora compacta si el dispositivo y la referencia comparten zona", async () => {
         const sameInstant = new Date("2027-01-04T01:00:00.000Z");
         act(() => root.render(<DayStartExperience
             today={{ year: 2027, month: 0, day: 3 }}
@@ -123,7 +140,7 @@ describe("voz editorial del cronista de las cavernas", () => {
             nowProvider={() => sameInstant}
             timeZoneProvider={() => buenosAires.timeZone}
         />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
         const clockPanel = host.querySelector(".day-start-sky-clock-panel");
         expect(clockPanel?.classList.contains("is-shared")).toBe(true);
         expect(clockPanel?.querySelectorAll(".day-start-sky-clock-cell")).toHaveLength(1);
@@ -145,7 +162,7 @@ describe("voz editorial del cronista de las cavernas", () => {
         expect(host.querySelector(".solar-cycle")).not.toBeNull();
     });
 
-    it("añade las fechas solo cuando dispositivo y referencia están en días civiles distintos", () => {
+    it("añade las fechas solo cuando dispositivo y referencia están en días civiles distintos", async () => {
         const sameInstant = new Date("2027-01-04T03:30:00.000Z"); // 20:30 en Juárez y 00:30 del día 4 en Buenos Aires.
         act(() => root.render(<DayStartExperience
             today={{ year: 2027, month: 0, day: 3 }}
@@ -155,7 +172,7 @@ describe("voz editorial del cronista de las cavernas", () => {
             nowProvider={() => sameInstant}
             timeZoneProvider={() => "America/Ciudad_Juarez"}
         />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
         const panelText = host.querySelector(".day-start-sky-clock-panel")?.textContent || "";
         expect(panelText).toContain("20:30 · 3 de enero de 2027");
         expect(panelText).toContain("Referencia solar · Buenos Aires, Argentina");
@@ -430,7 +447,7 @@ describe("animación del Cronista", () => {
         }
     });
 
-    it("cambia a madrugada en la medianoche de referencia aunque el dispositivo conserve la fecha anterior", () => {
+    it("cambia a madrugada en la medianoche de referencia aunque el dispositivo conserve la fecha anterior", async () => {
         let now = new Date("2027-01-04T02:59:59.000Z");
         const previousObserver = globalThis.IntersectionObserver;
         const observers: Array<{ trigger: (visible: boolean) => void }> = [];
@@ -461,7 +478,7 @@ describe("animación del Cronista", () => {
                 nowProvider={() => new Date(now)}
                 timeZoneProvider={() => "America/Ciudad_Juarez"}
             />));
-            chooseBuenosAires();
+            await chooseBuenosAires();
             const observer = observers[observers.length - 1] as ControlledObserver | undefined;
             if (!observer) throw new Error("No se creó el observador de visibilidad");
             act(() => observer.trigger(true));
@@ -605,10 +622,10 @@ describe("animación del Cronista", () => {
 });
 
 describe("experiencia opcional de comienzo del día", () => {
-    it("a las 22:00 de Buenos Aires ya cuenta el día siguiente en Rivendel y no en la Comarca", () => {
+    it("a las 22:00 de Buenos Aires ya cuenta el día siguiente en Rivendel y no en la Comarca", async () => {
         const now = new Date("2026-03-19T01:00:00.000Z"); // 22:00 del 18 de marzo en Buenos Aires.
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" nowProvider={() => now} />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
 
         const shire = detailForSystem("La Comarca");
         const rivendell = detailForSystem("Rivendel");
@@ -644,14 +661,14 @@ describe("experiencia opcional de comienzo del día", () => {
         expect(narrativeDateForSystem("rivendell", date, afterSunset, events)).toEqual({ year: 2026, month: 2, day: 19 });
     });
 
-    it("actualiza por sí sola la fecha de Rivendel al cruzar la puesta del Sol", () => {
+    it("actualiza por sí sola la fecha de Rivendel al cruzar la puesta del Sol", async () => {
         const place = dayStartPlaces.find((entry) => entry.id === "buenos-aires")!;
         const date = { year: 2026, month: 2, day: 18 };
         const sunset = solarEventsForCivilDate(date, place.latitude, place.longitude, place.timeZone).sunset!;
         const beforeSunset = new Date(sunset.getTime() - 10_000);
         jest.useFakeTimers({ now: beforeSunset });
         act(() => root.render(<DayStartExperience today={date} manual={false} options={defaults()} names="appendixD" />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
 
         const rivendellBefore = detailForSystem("Rivendel");
         act(() => { jest.advanceTimersByTime(10_100); });
@@ -659,11 +676,11 @@ describe("experiencia opcional de comienzo del día", () => {
         expect(detailForSystem("La Comarca")).toContain("año 2026");
     });
 
-    it("actualiza automáticamente la Comarca al cruzar la medianoche local del lugar elegido", () => {
+    it("actualiza automáticamente la Comarca al cruzar la medianoche local del lugar elegido", async () => {
         const justBeforeMidnight = new Date("2026-03-19T02:59:50.000Z"); // 23:59:50 en Buenos Aires.
         jest.useFakeTimers({ now: justBeforeMidnight });
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
 
         const shireBefore = detailForSystem("La Comarca");
         act(() => { jest.advanceTimersByTime(11_000); });
@@ -702,10 +719,10 @@ describe("experiencia opcional de comienzo del día", () => {
         expect(afterSunset).toEqual({ year: 2027, month: 0, day: 1 });
     });
 
-    it("pausa la simulación de tiempo real ante una consulta manual y ofrece volver a Hoy", () => {
+    it("pausa la simulación de tiempo real ante una consulta manual y ofrece volver a Hoy", async () => {
         const returnToToday = jest.fn();
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual options={defaults()} names="appendixD" onReturnToToday={returnToToday} />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
 
         expect(host.textContent).toContain("Consulta manual activa");
         expect(host.textContent).toContain("La fecha elegida en Calendarios permanece intacta");
@@ -740,25 +757,58 @@ describe("experiencia opcional de comienzo del día", () => {
     it("rechaza coordenadas inválidas sin ocultar las alternativas", () => {
         act(() => root.render(<DayStartExperience today={{ year: 2026, month: 2, day: 18 }} manual={false} options={defaults()} names="appendixD" />));
         clickButton("Elegir otra ciudad");
-        clickButton("Introducir coordenadas solo esta sesión");
-        const inputs = Array.from(host.querySelectorAll<HTMLInputElement>(".day-start-coordinates input"));
+        clickButton("Introducir o fijar coordenadas");
+        const latitudeInput = host.querySelector<HTMLInputElement>("#day-start-custom-latitude")!;
+        const longitudeInput = host.querySelector<HTMLInputElement>("#day-start-custom-longitude")!;
         const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
         act(() => {
-            valueSetter?.call(inputs[0], "91");
-            inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
-            valueSetter?.call(inputs[1], "-106");
-            inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
+            valueSetter?.call(latitudeInput, "91");
+            latitudeInput.dispatchEvent(new Event("input", { bubbles: true }));
+            valueSetter?.call(longitudeInput, "-106");
+            longitudeInput.dispatchEvent(new Event("input", { bubbles: true }));
         });
-        clickButton("Usar temporalmente");
+        clickButton("Usar solo esta sesión");
         expect(host.querySelector('[role="alert"]')?.textContent).toContain("latitud entre −90 y 90");
         expect(host.querySelector("#day-start-city-select")).not.toBeNull();
     });
 
-    it("reanuda Hoy con la hora vigente inmediatamente después de una consulta manual", () => {
+    it("sugiere la localidad mundial más cercana aunque una referencia destacada quede dentro de 80 km", async () => {
+        const previousRows = [...mockWorldCatalogRows];
+        const laPlata: WorldSolarCity = {
+            id: "geonames:3432043", name: "La Plata", asciiName: "La Plata", admin1: "Buenos Aires", countryCode: "AR",
+            latitude: -34.92126, longitude: -57.95442, timeZone: "America/Argentina/Buenos_Aires",
+        };
+        const original = Object.getOwnPropertyDescriptor(navigator, "geolocation");
+        mockWorldCatalogRows.splice(0, mockWorldCatalogRows.length, laPlata);
+        Object.defineProperty(navigator, "geolocation", {
+            configurable: true,
+            value: {
+                getCurrentPosition: (success: PositionCallback) => success({
+                    coords: { latitude: laPlata.latitude, longitude: laPlata.longitude, accuracy: 10 },
+                } as GeolocationPosition),
+            },
+        });
+        try {
+            act(() => root.render(<DayStartExperience today={{ year: 2026, month: 11, day: 31 }} manual={false} options={defaults()} names="appendixD" />));
+            clickButton("Detectar mi ciudad");
+            await act(async () => {
+                await import("../solarWorldCatalog.generated");
+                await Promise.resolve();
+                await Promise.resolve();
+            });
+            expect(host.textContent).toContain("Referencia pública cercana: La Plata, Buenos Aires, Argentina (aproximada, a unos 0 km)");
+        } finally {
+            mockWorldCatalogRows.splice(0, mockWorldCatalogRows.length, ...previousRows);
+            if (original) Object.defineProperty(navigator, "geolocation", original);
+            else Reflect.deleteProperty(navigator, "geolocation");
+        }
+    });
+
+    it("reanuda Hoy con la hora vigente inmediatamente después de una consulta manual", async () => {
         let now = new Date("2026-03-19T01:00:00.000Z"); // 22:00 del 18 de marzo en Buenos Aires.
         const props = { today: { year: 2026, month: 2, day: 18 }, options: defaults(), names: "appendixD" as const, nowProvider: () => now };
         act(() => root.render(<DayStartExperience {...props} manual />));
-        chooseBuenosAires();
+        await chooseBuenosAires();
         expect(referenceClockText()).toMatch(/^22:00(?: ·|$)/);
         expect(host.querySelector(".day-start-sky-clock-panel")?.textContent).toContain("Referencia solar · Buenos Aires, Argentina");
 

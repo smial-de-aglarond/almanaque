@@ -20,20 +20,34 @@ module.exports = {
     },
     module: {
         rules: [
-            ...base.module.rules.map((rule) =>
-                rule.test?.test("theme.css")
-                    ? {
-                          ...rule,
-                          use: rule.use.map((loader) =>
-                              loader === MiniCssExtractPlugin.loader
-                                  ? { loader, options: { publicPath: "../" } }
-                                  : loader
-                          ),
-                      }
-                    : rule
-            ),
+            ...base.module.rules.map((rule) => {
+                if (rule.test?.test("theme.css")) {
+                    return {
+                        ...rule,
+                        use: rule.use.map((loader) =>
+                            loader === MiniCssExtractPlugin.loader
+                                ? { loader, options: { publicPath: "../" } }
+                                : loader
+                        ),
+                    };
+                }
+                if (rule.test?.test("sample.ts")) {
+                    return {
+                        ...rule,
+                        options: {
+                            ...(rule.options || {}),
+                            compilerOptions: {
+                                ...((rule.options || {}).compilerOptions || {}),
+                                module: "ESNext",
+                                    moduleResolution: "Node",
+                            },
+                        },
+                    };
+                }
+                return rule;
+            }),
             {
-                test: /\.(png|jpe?g|svg|ico|webp)$/i,
+                test: /\.(png|jpe?g|svg|ico|webp|gz)$/i,
                 type: "asset/resource",
                 generator: { filename: "assets/[name][ext]" },
             },

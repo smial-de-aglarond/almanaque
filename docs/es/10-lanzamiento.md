@@ -18,6 +18,8 @@ Desde la raíz del repositorio:
 
 Webpack genera el sitio en build/aglarond/. El paquete incluye el Almanaque y el Taller, recursos con rutas relativas, favicons, los avisos de terceros, el texto EPL-1.0 y un ZIP fuente reproducible. Para servirlo:
 
+Antes de Webpack, el script del comando regenera el loader y `src/aglarond/assets/solar-world-cities-20261231.json.gz` a partir del snapshot fijado de GeoNames que acompaña al ZIP fuente. La interfaz carga el archivo estático comprimido solo después de que el lector abre la búsqueda de localidades o pulsa «Detectar mi ciudad»; no consulta una API de geocodificación. Los datos GeoNames se atribuyen bajo CC BY 4.0 y sus límites se describen en [data/geonames/README.md](../../data/geonames/README.md).
+
     python -m http.server 8797 --bind 127.0.0.1 --directory build/aglarond
 
 Abre http://127.0.0.1:8797/. Las rutas de recursos y los enlaces son relativos para admitir la raíz de un dominio y un subdirectorio de proyecto.

@@ -434,6 +434,7 @@ export interface GlossaryTerm {
     forms: string;
     source: string;
     sourceUrl?: string;
+    sourceLinkLabel?: string;
     note: string;
     categories: GlossaryCategory[];
     aliases?: string[];
@@ -564,7 +565,9 @@ export const glossary: GlossaryTerm[] = [
         original: "Reformed Rivendell rules",
         label: "Reglas reformadas de Rivendel",
         forms: "Alternativa moderna de consulta · un día medio bisiesto reformado",
-        source: "Regla de consulta propuesta en el motor de Paul Sarando; véase el código original RivendellReckoning.ts y su análisis Rivendell_Drift.md.",
+        source: "Regla de consulta propuesta en el motor de Paul Sarando; el análisis original sobre la deriva está en inglés.",
+        sourceUrl: "https://github.com/psarando/shire-reckoning/blob/main/Rivendell_Drift.md",
+        sourceLinkLabel: "Análisis original de la deriva de Rivendel (inglés)",
         note: "Es una alternativa moderna del motor, no una regla escrita por Tolkien. Usa la secuencia de años bisiestos gregorianos para alinear el loa de la consulta y muestra un «Día medio bisiesto» reformado; no sustituye los Enderi ni la excepción tradicional de 432 años.",
         categories: ["Rivendel", "Conceptos cronológicos"],
         aliases: ["regla reformada", "reglas reformadas", "Enderë reformado", "Reformed Enderë", "día medio bisiesto", "Paul Sarando"],

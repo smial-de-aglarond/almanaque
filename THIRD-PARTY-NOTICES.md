@@ -1,5 +1,11 @@
 # Autoría, procedencia y avisos
 
+## Aviso de independencia y derechos
+
+El Almanaque de Aglarond es una iniciativa independiente dedicada al estudio y la divulgación de la obra de J. R. R. Tolkien. No es una publicación oficial ni está afiliada, patrocinada o avalada por Tolkien Estate, Middle-earth Enterprises o los titulares de los derechos editoriales de sus obras.
+
+Las referencias a nombres, obras, lugares y conceptos del legendarium tienen fines de consulta, estudio y divulgación. Los derechos sobre las obras y marcas de terceros pertenecen a sus respectivos titulares. Las licencias y atribuciones correspondientes al código, los materiales editoriales y las aportaciones de terceros se detallan en nuestros avisos de autoría y procedencia.
+
 ## Shire Reckoning y Paul Sarando
 
 El motor de cálculo de los calendarios fue creado por **Paul Sarando**. Esta edición en español adapta y presenta el proyecto Shire Reckoning con autorización de su autor.
@@ -9,9 +15,17 @@ El motor de cálculo de los calendarios fue creado por **Paul Sarando**. Esta ed
 - [Aplicación original](https://psarando.github.io/shire-reckoning/)
 - [The Shire Reckoning Project](https://shirereckoningproject.wordpress.com/) (blog de investigación en inglés)
 
+Los documentos de análisis y ejemplos originales se consultan en el repositorio de Paul, donde permanecen bajo su control. Esta edición enlaza, sin incluir copias locales, [Kings' Reckoning Rules and Deficit](https://github.com/psarando/shire-reckoning/blob/main/Kings_Reckoning_Rules_and_Deficit.md), [Lunar Readalong](https://github.com/psarando/shire-reckoning/blob/main/Lunar_Readalong.md), [Middle-earth Simulation](https://github.com/psarando/shire-reckoning/blob/main/Middle-earth-simulation.md) y [Rivendell Drift](https://github.com/psarando/shire-reckoning/blob/main/Rivendell_Drift.md). Son recursos complementarios en inglés; no hacen falta para comprender las explicaciones propias del Almanaque. Los enlaces no cambian las licencias ni los permisos aplicables a esos materiales.
+
 Base reutilizada: commit 40335adbff8e866f72cb9e88dadded6bd3cdcdd0, paquete 5.0.7. Se conservan los avisos de copyright y las cabeceras del código original. Los módulos de cálculo src/ShireReckoning.ts, src/RivendellReckoning.ts, src/GondorReckoning.ts y src/Utils.ts no se modificaron. Se adaptaron componentes de interfaz y ejemplos para ofrecer la consulta en español.
 
 El software se distribuye bajo la **Eclipse Public License 1.0 (EPL-1.0)**, según los avisos que acompañan al código. Se incluye el texto íntegro en [licenses/EPL-1.0.html](licenses/EPL-1.0.html). Las dependencias conservan sus propias licencias; sus metadatos están en package-lock.json.
+
+## Catálogo geográfico GeoNames
+
+El buscador local de referencias solares incorpora una versión generada del conjunto de localidades GeoNames `cities500`, snapshot fechado el 31 de diciembre de 2026. GeoNames distribuye estos datos bajo **Creative Commons Attribution 4.0 International (CC BY 4.0)**. La atribución es a GeoNames y su conjunto de datos; la licencia no se extiende a los demás textos, ilustraciones, emblemas o componentes del Almanaque. La fuente fijada, su hash, el mapa administrativo y el generador reproducible se documentan en [data/geonames/README.md](data/geonames/README.md).
+
+El catálogo no garantiza que incluya cada localidad ni la exactitud de todos sus nombres, zonas o puntos de referencia. Las coordenadas incluidas son datos públicos del catálogo y no provienen de visitantes. La aplicación carga su fragmento estático solo cuando la persona abre la búsqueda de localidades o pulsa «Detectar mi ciudad»; no consulta servicios de geocodificación externos.
 
 ## Adaptación y aportaciones editoriales
 

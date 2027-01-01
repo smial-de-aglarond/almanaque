@@ -496,7 +496,7 @@ function Glossary({ navigate, initialQuery = "" }: { navigate: (p: string) => vo
             </div>
         </div>
         <p className="search-count" aria-live="polite">{terms.length} {terms.length === 1 ? "término" : "términos"}</p>
-        <div className="glossary-list">{terms.map((t, i) => <details key={`${t.original}-${i}`}><summary><strong>{t.label}</strong><span>{t.forms}</span></summary><div><p>{t.note}</p><p><strong>Forma inglesa de referencia:</strong> {t.original}</p><p className="category-tags"><strong>Categoría:</strong> {t.categories.join(" · ")}</p>{!!t.positions?.length && <p><strong>Posición semanal:</strong> {t.positions.map(({ calendar, day }) => `${calendar}: día ${day}`).join(" · ")}</p>}{!!t.aliases?.length && <p><strong>Variantes de búsqueda:</strong> {t.aliases.join(" · ")}</p>}<p className="source-label">{t.source}{t.sourceUrl && <> · <External href={t.sourceUrl}>Respuesta pública de Elaran en r/sindarin</External></>}</p></div></details>)}</div>
+        <div className="glossary-list">{terms.map((t, i) => <details key={`${t.original}-${i}`}><summary><strong>{t.label}</strong><span>{t.forms}</span></summary><div><p>{t.note}</p><p><strong>Forma inglesa de referencia:</strong> {t.original}</p><p className="category-tags"><strong>Categoría:</strong> {t.categories.join(" · ")}</p>{!!t.positions?.length && <p><strong>Posición semanal:</strong> {t.positions.map(({ calendar, day }) => `${calendar}: día ${day}`).join(" · ")}</p>}{!!t.aliases?.length && <p><strong>Variantes de búsqueda:</strong> {t.aliases.join(" · ")}</p>}<p className="source-label">{t.source}{t.sourceUrl && <> · <External href={t.sourceUrl}>{t.sourceLinkLabel || "Respuesta pública de Elaran en r/sindarin"}</External></>}</p></div></details>)}</div>
         {!terms.length && <p>No encontramos ese término. Prueba con otra forma del nombre.</p>}
         <p><button type="button" className="text-button" onClick={() => navigate("guia")}>← Volver a la Guía</button></p>
     </div>;
@@ -529,6 +529,11 @@ function About() {
                 Una propuesta en español desde el Smial Aglarond, para acompañar
                 la lectura de los calendarios descritos por J. R. R. Tolkien.
             </p>
+            <section className="project-independence-notice" aria-labelledby="independence-notice-title">
+                <h2 id="independence-notice-title">Aviso de independencia y derechos</h2>
+                <p>El Almanaque de Aglarond es una iniciativa independiente dedicada al estudio y la divulgación de la obra de J. R. R. Tolkien. No es una publicación oficial ni está afiliada, patrocinada o avalada por Tolkien Estate, Middle-earth Enterprises o los titulares de los derechos editoriales de sus obras.</p>
+                <p>Las referencias a nombres, obras, lugares y conceptos del legendarium tienen fines de consulta, estudio y divulgación. Los derechos sobre las obras y marcas de terceros pertenecen a sus respectivos titulares. Las licencias y atribuciones correspondientes al código, los materiales editoriales y las aportaciones de terceros se detallan en nuestros avisos de autoría y procedencia.</p>
+            </section>
             <h2 id="paul-sarando"><External href={authorProfile}>Paul Sarando</External> y el proyecto original</h2>
             <p>
                 Esta edición en español adapta y presenta Shire Reckoning con

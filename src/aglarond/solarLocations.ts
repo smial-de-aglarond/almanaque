@@ -8,7 +8,20 @@ export interface SolarReferenceCity {
     timeZoneAliases?: readonly string[];
 }
 
-/** Public reference points only. Device coordinates are never retained. */
+/** Compact worldwide gazetteer record loaded only after the reader asks for it. */
+export interface WorldSolarCity {
+    id: string;
+    name: string;
+    asciiName: string;
+    admin1: string;
+    countryCode: string;
+    latitude: number;
+    longitude: number;
+    timeZone: string;
+    population?: number;
+}
+
+/** Curated public points; custom coordinates are rounded and saved locally only after an explicit reader action. */
 export const solarReferenceCities: readonly SolarReferenceCity[] = [
     { id: "ciudad-juarez", label: "Ciudad Juárez, Chihuahua", latitude: 31.6904, longitude: -106.4245, timeZone: "America/Ciudad_Juarez", aliases: ["Ciudad Juarez", "Juárez", "Juarez", "Cd. Juárez", "CDJ"] },
     { id: "ciudad-de-mexico", label: "Ciudad de México", latitude: 19.4326, longitude: -99.1332, timeZone: "America/Mexico_City", aliases: ["Mexico City", "CDMX", "Distrito Federal", "México DF", "Mexico DF"] },
@@ -68,8 +81,24 @@ export const solarReferenceCities: readonly SolarReferenceCity[] = [
 ];
 
 export const DAY_START_CITY_STORAGE_KEY = "aglarond.day-start.city.v1";
+/** Versioned, explicit local preference. The v1 key remains readable for migration. */
+export const DAY_START_REFERENCE_STORAGE_KEY = "aglarond.day-start.reference.v2";
 export const MAX_GEOLOCATION_ACCURACY_METERS = 20_000;
 export const MAX_NEAREST_CITY_KILOMETERS = 80;
+export const CUSTOM_SOLAR_REFERENCE_ID = "coordenadas-personalizadas";
+export const CUSTOM_COORDINATE_PRECISION_DEGREES = 0.1;
+
+export interface SavedSolarReference {
+    kind: "catalog" | "custom";
+    place: SolarReferenceCity;
+}
+
+export interface CustomSolarReferenceInput {
+    latitude: number;
+    longitude: number;
+    timeZone: string;
+    name?: string;
+}
 
 const timeZoneMap = new Map<string, SolarReferenceCity>();
 for (const city of solarReferenceCities) {
@@ -87,6 +116,12 @@ timeZoneMap.set("US/Eastern", solarReferenceCities.find((city) => city.id === "n
 timeZoneMap.set("US/Pacific", solarReferenceCities.find((city) => city.id === "los-angeles")!);
 
 const cityMap = new Map(solarReferenceCities.map((city) => [city.id, city]));
+const curatedCitiesByTimeZone = new Map<string, SolarReferenceCity[]>();
+for (const city of solarReferenceCities) {
+    const group = curatedCitiesByTimeZone.get(city.timeZone) || [];
+    group.push(city);
+    curatedCitiesByTimeZone.set(city.timeZone, group);
+}
 
 export function cityById(id: unknown): SolarReferenceCity | undefined {
     return typeof id === "string" ? cityMap.get(id) : undefined;
@@ -106,38 +141,54 @@ export function searchSolarCities(query: string): readonly SolarReferenceCity[] 
     return solarReferenceCities.filter((city) => normalizeCitySearch(`${city.label} ${city.aliases.join(" ")}`).includes(term));
 }
 
-export function loadSavedSolarCity(storage?: Pick<Storage, "getItem">): SolarReferenceCity | undefined {
-    try {
-        const source = storage || (typeof window !== "undefined" ? window.localStorage : undefined);
-        if (!source) return undefined;
-        return cityById(source.getItem(DAY_START_CITY_STORAGE_KEY));
-    } catch {
-        return undefined;
-    }
+function localizedAdminAlias(entry: WorldSolarCity): string {
+    if (entry.countryCode === "ES" && normalizeCitySearch(entry.admin1) === "canary islands") return "Canarias";
+    return "";
 }
 
-export function saveSolarCity(cityId: string, storage?: Pick<Storage, "setItem">): boolean {
-    const city = cityById(cityId);
-    if (!city) return false;
-    try {
-        const target = storage || (typeof window !== "undefined" ? window.localStorage : undefined);
-        if (!target) return false;
-        target.setItem(DAY_START_CITY_STORAGE_KEY, city.id);
-        return true;
-    } catch {
-        return false;
-    }
+const countryNameCache = new Map<string, string>();
+let spanishCountryNames: { of(code: string): string | undefined } | undefined;
+try {
+    const DisplayNames = (Intl as unknown as { DisplayNames?: new (locales: string[], options: { type: "region" }) => { of(code: string): string | undefined } }).DisplayNames;
+    if (DisplayNames) spanishCountryNames = new DisplayNames(["es-MX"], { type: "region" });
+} catch {
+    // A two-letter country code remains a usable fallback in older browsers.
 }
 
-export function clearSavedSolarCity(storage?: Pick<Storage, "removeItem">): boolean {
-    try {
-        const target = storage || (typeof window !== "undefined" ? window.localStorage : undefined);
-        if (!target) return false;
-        target.removeItem(DAY_START_CITY_STORAGE_KEY);
-        return true;
-    } catch {
-        return false;
-    }
+function localizedCountryName(code: string): string {
+    const cached = countryNameCache.get(code);
+    if (cached) return cached;
+    let country = code;
+    try { country = spanishCountryNames?.of(code) || code; } catch { /* keep the ISO code */ }
+    countryNameCache.set(code, country);
+    return country;
+}
+
+function worldMatchRank(value: string, term: string): number {
+    const normalized = normalizeCitySearch(value);
+    if (!normalized) return Number.POSITIVE_INFINITY;
+    if (normalized === term) return 0;
+    if (normalized.startsWith(term)) return 1;
+    if (normalized.split(/[^\p{L}\p{N}]+/u).some((word) => word.startsWith(term))) return 2;
+    return Number.POSITIVE_INFINITY;
+}
+
+export function worldSolarCityToReference(entry: WorldSolarCity): SolarReferenceCity | undefined {
+    if (!entry || typeof entry.id !== "string" || !entry.id || typeof entry.name !== "string" || !entry.name
+        || !validCoordinates(entry.latitude, entry.longitude) || !validTimeZone(entry.timeZone)
+        || !/^[A-Z]{2}$/.test(entry.countryCode)) return undefined;
+    const country = localizedCountryName(entry.countryCode);
+    const region = localizedAdminAlias(entry) || entry.admin1;
+    const details = [region, country].filter((value) => !!value && normalizeCitySearch(value) !== normalizeCitySearch(entry.name));
+    const label = [entry.name, ...details].join(", ");
+    return {
+        id: entry.id.startsWith("geonames:") ? entry.id : `geonames:${entry.id}`,
+        label,
+        latitude: entry.latitude,
+        longitude: entry.longitude,
+        timeZone: entry.timeZone,
+        aliases: entry.asciiName && entry.asciiName !== entry.name ? [entry.asciiName] : [],
+    };
 }
 
 function distanceKm(latitudeA: number, longitudeA: number, latitudeB: number, longitudeB: number): number {
@@ -148,6 +199,285 @@ function distanceKm(latitudeA: number, longitudeA: number, latitudeB: number, lo
         + Math.cos(radians(latitudeA)) * Math.cos(radians(latitudeB)) * Math.sin(dLongitude / 2) ** 2;
     const bounded = Math.min(1, Math.max(0, a));
     return 6_371 * 2 * Math.atan2(Math.sqrt(bounded), Math.sqrt(Math.max(0, 1 - bounded)));
+}
+
+function worldOverlapsCuratedReference(entry: WorldSolarCity): boolean {
+    return (curatedCitiesByTimeZone.get(entry.timeZone) || [])
+        .some((known) => distanceKm(known.latitude, known.longitude, entry.latitude, entry.longitude) < 15);
+}
+
+export function searchSolarCityChoices(
+    query: string,
+    worldwide: readonly WorldSolarCity[] | undefined,
+    limit = 12
+): readonly SolarReferenceCity[] {
+    const term = normalizeCitySearch(query);
+    const curated = solarReferenceCities.filter((city) => !term || normalizeCitySearch(`${city.label} ${city.aliases.join(" ")}`).includes(term));
+    const curatedResults = curated.slice(0, limit);
+    const exactCurated = term ? curated.filter((city) => normalizeCitySearch(city.label.split(",")[0]) === term
+        || city.aliases.some((alias) => normalizeCitySearch(alias) === term)) : [];
+    const preferredCurated = exactCurated.length ? exactCurated.slice(0, limit) : curatedResults;
+    if (!worldwide || !term || preferredCurated.length >= limit) return preferredCurated.slice(0, limit);
+
+    const curatedIds = new Set(curated.map((city) => city.id));
+    const worldLimit = Math.max(0, limit - preferredCurated.length);
+    const candidates: Array<{ entry: WorldSolarCity; rank: number }> = [];
+    for (const entry of worldwide) addWorldCandidate(entry, term, curatedIds, candidates, worldLimit);
+    return finishWorldSearch(preferredCurated, candidates);
+}
+
+function addWorldCandidate(
+    entry: WorldSolarCity,
+    term: string,
+    curatedIds: ReadonlySet<string>,
+    candidates: Array<{ entry: WorldSolarCity; rank: number }>,
+    worldLimit: number
+): void {
+    if (worldLimit <= 0) return;
+    const nameRank = Math.min(worldMatchRank(entry.name, term), worldMatchRank(entry.asciiName, term));
+    const countryRank = worldMatchRank(localizedCountryName(entry.countryCode), term);
+    let rank = Math.min(nameRank, countryRank);
+    if (!Number.isFinite(rank)) {
+        const regionRank = worldMatchRank(entry.admin1, term);
+        if (Number.isFinite(regionRank)) rank = regionRank + 2;
+        else {
+            const aliasRank = worldMatchRank(localizedAdminAlias(entry), term);
+            if (Number.isFinite(aliasRank)) rank = aliasRank + 2;
+        }
+    }
+    if (!Number.isFinite(rank)) return;
+    const stableId = entry.id.startsWith("geonames:") ? entry.id : `geonames:${entry.id}`;
+    if (curatedIds.has(stableId) || worldOverlapsCuratedReference(entry)) return;
+    const population = Number.isFinite(entry.population) ? entry.population! : 0;
+    const insertion = candidates.findIndex((item) => item.rank > rank
+        || (item.rank === rank && (Number.isFinite(item.entry.population) ? item.entry.population! : 0) < population)
+        || (item.rank === rank && (Number.isFinite(item.entry.population) ? item.entry.population! : 0) === population
+            && item.entry.name.localeCompare(entry.name, "es-MX") > 0));
+    if (insertion < 0) {
+        if (candidates.length < worldLimit) candidates.push({ entry, rank });
+    } else {
+        candidates.splice(insertion, 0, { entry, rank });
+        if (candidates.length > worldLimit) candidates.pop();
+    }
+}
+
+function finishWorldSearch(
+    curatedResults: readonly SolarReferenceCity[],
+    candidates: readonly { entry: WorldSolarCity; rank: number }[]
+): readonly SolarReferenceCity[] {
+    const worldResults = candidates.map(({ entry }) => worldSolarCityToReference(entry))
+        .filter((place): place is SolarReferenceCity => !!place);
+    return [...curatedResults, ...worldResults];
+}
+
+/** Search in short event-loop slices so typing across the world catalogue never freezes the interface. */
+export async function searchSolarCityChoicesAsync(
+    query: string,
+    worldwide: readonly WorldSolarCity[] | undefined,
+    limit = 12,
+    isCancelled: () => boolean = () => false
+): Promise<readonly SolarReferenceCity[] | undefined> {
+    const term = normalizeCitySearch(query);
+    const curated = solarReferenceCities.filter((city) => !term || normalizeCitySearch(`${city.label} ${city.aliases.join(" ")}`).includes(term));
+    const curatedResults = curated.slice(0, limit);
+    const exactCurated = term ? curated.filter((city) => normalizeCitySearch(city.label.split(",")[0]) === term
+        || city.aliases.some((alias) => normalizeCitySearch(alias) === term)) : [];
+    const preferredCurated = exactCurated.length ? exactCurated.slice(0, limit) : curatedResults;
+    if (!worldwide || !term || preferredCurated.length >= limit) return preferredCurated.slice(0, limit);
+
+    const curatedIds = new Set(curated.map((city) => city.id));
+    const worldLimit = Math.max(0, limit - preferredCurated.length);
+    const candidates: Array<{ entry: WorldSolarCity; rank: number }> = [];
+    const chunkSize = 3_000;
+    for (let start = 0; start < worldwide.length; start += chunkSize) {
+        if (isCancelled()) return undefined;
+        const end = Math.min(worldwide.length, start + chunkSize);
+        for (let index = start; index < end; index += 1) {
+            const entry = worldwide[index];
+            if (entry) addWorldCandidate(entry, term, curatedIds, candidates, worldLimit);
+        }
+        if (end < worldwide.length) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+    return isCancelled() ? undefined : finishWorldSearch(preferredCurated, candidates);
+}
+
+export function loadSavedSolarCity(storage?: Pick<Storage, "getItem">): SolarReferenceCity | undefined {
+    const saved = loadSavedSolarReference(storage);
+    return saved?.kind === "catalog" && cityById(saved.place.id) ? saved.place : undefined;
+}
+
+function localStorageOr(storage: Partial<Pick<Storage, "getItem" | "setItem">> | undefined): Partial<Pick<Storage, "getItem" | "setItem">> | undefined {
+    return storage || (typeof window !== "undefined" ? window.localStorage : undefined);
+}
+
+const timeZoneValidation = new Map<string, boolean>();
+function validTimeZone(value: unknown): value is string {
+    if (typeof value !== "string" || !value.trim()) return false;
+    const cached = timeZoneValidation.get(value);
+    if (cached !== undefined) return cached;
+    try {
+        new Intl.DateTimeFormat("en", { timeZone: value });
+        timeZoneValidation.set(value, true);
+        return true;
+    } catch {
+        timeZoneValidation.set(value, false);
+        return false;
+    }
+}
+
+export function isValidSolarTimeZone(value: string): boolean {
+    return validTimeZone(value);
+}
+
+function validCoordinates(latitude: unknown, longitude: unknown): latitude is number {
+    return typeof latitude === "number" && Number.isFinite(latitude) && Math.abs(latitude) <= 90
+        && typeof longitude === "number" && Number.isFinite(longitude) && Math.abs(longitude) <= 180;
+}
+
+export function roundSolarCoordinate(value: number): number {
+    if (!Number.isFinite(value)) return value;
+    const rounded = Math.round(value / CUSTOM_COORDINATE_PRECISION_DEGREES) * CUSTOM_COORDINATE_PRECISION_DEGREES;
+    const normalized = Object.is(rounded, -0) ? 0 : rounded;
+    return Number(normalized.toFixed(1));
+}
+
+export function normalizeCustomReferenceName(value: unknown): string {
+    if (typeof value !== "string") return "";
+    return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+function catalogSnapshot(place: SolarReferenceCity): Record<string, unknown> | undefined {
+    if (typeof place.id !== "string" || !place.id || typeof place.label !== "string" || !place.label
+        || !validCoordinates(place.latitude, place.longitude) || !validTimeZone(place.timeZone)) return undefined;
+    return {
+        id: place.id,
+        label: place.label,
+        latitude: place.latitude,
+        longitude: place.longitude,
+        timeZone: place.timeZone,
+        aliases: Array.isArray(place.aliases) ? place.aliases.filter((alias) => typeof alias === "string").slice(0, 20) : [],
+    };
+}
+
+export function loadSavedSolarReference(storage?: Partial<Pick<Storage, "getItem" | "setItem">>): SavedSolarReference | undefined {
+    try {
+        const source = localStorageOr(storage);
+        if (!source || typeof source.getItem !== "function") return undefined;
+        const versioned = source.getItem?.(DAY_START_REFERENCE_STORAGE_KEY);
+        if (versioned) {
+            try {
+                const value = JSON.parse(versioned) as Record<string, unknown>;
+                if (value.version === 2 && value.kind === "catalog" && value.place && typeof value.place === "object") {
+                    const placeValue = value.place as Record<string, unknown>;
+                    const snapshot = catalogSnapshot({
+                        id: placeValue.id as string,
+                        label: placeValue.label as string,
+                        latitude: placeValue.latitude as number,
+                        longitude: placeValue.longitude as number,
+                        timeZone: placeValue.timeZone as string,
+                        aliases: Array.isArray(placeValue.aliases) ? placeValue.aliases as string[] : [],
+                    });
+                    if (snapshot) return { kind: "catalog", place: snapshot as unknown as SolarReferenceCity };
+                }
+                if (value.version === 2 && value.kind === "custom"
+                    && validCoordinates(value.latitude, value.longitude) && validTimeZone(value.timeZone)) {
+                    const latitude = roundSolarCoordinate(value.latitude);
+                    const longitude = roundSolarCoordinate(value.longitude as number);
+                    if (validCoordinates(latitude, longitude)) {
+                        const name = normalizeCustomReferenceName(value.name);
+                        const timeZone = value.timeZone;
+                        return {
+                            kind: "custom",
+                            place: {
+                                id: CUSTOM_SOLAR_REFERENCE_ID,
+                                label: name || "Referencia personalizada",
+                                latitude,
+                                longitude,
+                                timeZone,
+                                aliases: [],
+                            },
+                        };
+                    }
+                }
+            } catch {
+                // Ignore corrupt/unknown v2 data and try the validated v1 fallback.
+            }
+        }
+
+        const legacy = cityById(source.getItem?.(DAY_START_CITY_STORAGE_KEY));
+        if (!legacy) return undefined;
+        // Best-effort migration preserves stable curated IDs. If storage is read-only,
+        // the valid legacy value still works for this session.
+        if (storage && typeof storage.setItem === "function") {
+            try { saveSolarReference(legacy, storage as Pick<Storage, "setItem">); } catch { /* retain v1 as fallback */ }
+        } else if (typeof window !== "undefined") {
+            try { saveSolarReference(legacy); } catch { /* retain v1 as fallback */ }
+        }
+        return { kind: "catalog", place: legacy };
+    } catch {
+        return undefined;
+    }
+}
+
+export function saveSolarCity(cityId: string, storage?: Pick<Storage, "setItem">): boolean {
+    const city = cityById(cityId);
+    if (!city) return false;
+    return saveSolarReference(city, storage);
+}
+
+export function saveSolarReference(place: SolarReferenceCity, storage?: Partial<Pick<Storage, "setItem" | "removeItem">>): boolean {
+    const snapshot = catalogSnapshot(place);
+    if (!snapshot) return false;
+    try {
+        const target = storage || (typeof window !== "undefined" ? window.localStorage : undefined);
+        if (!target || typeof target.setItem !== "function") return false;
+        target.setItem(DAY_START_REFERENCE_STORAGE_KEY, JSON.stringify({ version: 2, kind: "catalog", place: snapshot }));
+        // Keep a valid curated choice available to older versions. Worldwide IDs
+        // are represented by the self-contained v2 snapshot instead.
+        if (cityById(place.id)) {
+            try { target.setItem(DAY_START_CITY_STORAGE_KEY, place.id); } catch { /* v2 already committed */ }
+        } else try { target.removeItem?.(DAY_START_CITY_STORAGE_KEY); } catch { /* v2 has priority */ }
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function saveCustomSolarReference(input: CustomSolarReferenceInput, storage?: Partial<Pick<Storage, "setItem" | "removeItem">>): boolean {
+    if (!validCoordinates(input.latitude, input.longitude) || !validTimeZone(input.timeZone)) return false;
+    const latitude = roundSolarCoordinate(input.latitude);
+    const longitude = roundSolarCoordinate(input.longitude);
+    if (!validCoordinates(latitude, longitude)) return false;
+    const name = normalizeCustomReferenceName(input.name);
+    const value = JSON.stringify({
+        version: 2,
+        kind: "custom",
+        name,
+        latitude,
+        longitude,
+        timeZone: input.timeZone,
+    });
+    try {
+        const target = storage || (typeof window !== "undefined" ? window.localStorage : undefined);
+        if (!target || typeof target.setItem !== "function") return false;
+        target.setItem(DAY_START_REFERENCE_STORAGE_KEY, value);
+        try { target.removeItem?.(DAY_START_CITY_STORAGE_KEY); } catch { /* v2 has priority */ }
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function clearSavedSolarCity(storage?: Pick<Storage, "removeItem">): boolean {
+    try {
+        const target = storage || (typeof window !== "undefined" ? window.localStorage : undefined);
+        if (!target) return false;
+        target.removeItem(DAY_START_REFERENCE_STORAGE_KEY);
+        target.removeItem(DAY_START_CITY_STORAGE_KEY);
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 export type NearbyCityResult =
@@ -164,6 +494,38 @@ export function nearestReferenceCity(latitude: number, longitude: number, accura
     for (const city of solarReferenceCities) {
         const distance = distanceKm(latitude, longitude, city.latitude, city.longitude);
         if (!nearest || distance < nearest.distanceKm) nearest = { city, distanceKm: distance };
+    }
+    return nearest && nearest.distanceKm <= MAX_NEAREST_CITY_KILOMETERS
+        ? { ok: true, ...nearest }
+        : { ok: false, reason: "no-nearby-city" };
+}
+
+export function nearestWorldReferenceCity(
+    latitude: number,
+    longitude: number,
+    accuracyMeters: number,
+    worldwide: readonly WorldSolarCity[]
+): NearbyCityResult {
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracyMeters)
+        || Math.abs(latitude) > 90 || Math.abs(longitude) > 180 || accuracyMeters < 0) {
+        return { ok: false, reason: "invalid" };
+    }
+    if (accuracyMeters > MAX_GEOLOCATION_ACCURACY_METERS) return { ok: false, reason: "imprecise" };
+    const curated = nearestReferenceCity(latitude, longitude, accuracyMeters);
+    let nearest: { city: SolarReferenceCity; distanceKm: number } | undefined = curated.ok
+        ? { city: curated.city, distanceKm: curated.distanceKm }
+        : undefined;
+    for (const entry of worldwide) {
+        if (!validCoordinates(entry.latitude, entry.longitude)) continue;
+        const distance = distanceKm(latitude, longitude, entry.latitude, entry.longitude);
+        if (!nearest || distance < nearest.distanceKm) {
+            const city = worldSolarCityToReference(entry);
+            if (!city) continue;
+            nearest = {
+                city,
+                distanceKm: distance,
+            };
+        }
     }
     return nearest && nearest.distanceKm <= MAX_NEAREST_CITY_KILOMETERS
         ? { ok: true, ...nearest }

@@ -15,13 +15,14 @@ SOURCE_FILES = (
     ".gitignore",
     "README.md",
     "Bases_teoricas_Almanaque_de_Aglarond.md",
-    "Kings_Reckoning_Rules_and_Deficit.md",
-    "Lunar_Readalong.md",
-    "Middle-earth-simulation.md",
-    "Rivendell_Drift.md",
     "THIRD-PARTY-NOTICES.md",
     ".github/workflows/pages.yml",
     "docs/es/10-lanzamiento.md",
+    "data/geonames/README.md",
+    "data/geonames/catalog-manifest.json",
+    "data/geonames/cities500-20261231.zip",
+    "data/geonames/admin1CodesASCII-20261231.txt",
+    "data/geonames/geonames-readme-20261231.txt",
     "package.json",
     "package-lock.json",
     "tsconfig.json",
@@ -29,6 +30,7 @@ SOURCE_FILES = (
     "webpack.aglarond.config.js",
     "execution/markdown-public-loader.js",
     "execution/package_aglarond_distribution.py",
+    "execution/generate_solar_world_catalog.py",
     "licenses/EPL-1.0.html",
 )
 PRIVATE_MARKERS = (
@@ -55,7 +57,15 @@ REQUIRED_SOURCE_INPUTS = {
     "src/aglarond/assets/sociedad-tolkiendili-blanco-optimized.png",
     "src/aglarond/assets/favicon.ico",
     "src/aglarond/assets/favicon.svg",
+    "src/aglarond/assets/solar-world-cities-20261231.json.gz",
     "Bases_teoricas_Almanaque_de_Aglarond.md",
+    "data/geonames/README.md",
+    "data/geonames/catalog-manifest.json",
+    "data/geonames/cities500-20261231.zip",
+    "data/geonames/admin1CodesASCII-20261231.txt",
+    "data/geonames/geonames-readme-20261231.txt",
+    "execution/generate_solar_world_catalog.py",
+    "src/aglarond/solarWorldCatalog.generated.ts",
 }
 
 

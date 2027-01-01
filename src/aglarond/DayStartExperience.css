@@ -37,10 +37,12 @@
 .day-start-city-picker label { color: var(--ink); font-size: 12px; font-weight: 650; }
 .day-start-city-picker select { flex: 1 1 280px; }
 .day-start-city-picker > input { flex: 1 1 220px; }
+.day-start-catalog-help { flex: 1 1 100%; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .day-start-coordinates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; width: 100%; padding-top: 5px; }
 .day-start-coordinates p { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.day-start-coordinates label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; }
-.day-start-coordinates input { width: 150px; }
+.day-start-coordinates label { display: grid; flex: 1 1 135px; gap: 4px; min-width: 0; color: var(--muted); font-size: 11px; }
+.day-start-coordinates input { width: 100%; min-width: 125px; }
+.day-start-custom-actions { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
 .day-start-error { flex: 1 1 100%; margin: 0; color: #ffc0b3; font-size: 12px; }
 .day-start-city-confirmation p { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .day-start-city-confirmation p strong { color: var(--ink); }
@@ -102,7 +104,10 @@
     .day-start-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .day-start-coordinates label { min-width: 0; }
     .day-start-coordinates input { width: 100%; }
-    .day-start-coordinates p, .day-start-coordinates button, .day-start-error { grid-column: 1 / -1; }
+    .day-start-coordinates label:first-of-type, .day-start-coordinates label:last-of-type,
+    .day-start-coordinates p, .day-start-custom-actions, .day-start-error { grid-column: 1 / -1; }
+    .day-start-custom-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .day-start-custom-actions button { width: 100%; }
     .day-start-cards { grid-template-columns: minmax(0, 1fr); }
     .day-start-timebar-mark { min-width: 75px; font-size: 9px; }
     .day-start-midnight { min-width: 65px; }
